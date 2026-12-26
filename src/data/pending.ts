@@ -2,7 +2,7 @@
 import type { Pending } from '../lib/pending.ts';
 import { chatRulesPending } from './chat-rules.ts';
 import { companyPending } from './company.ts';
-import { measurePending, runPending } from './measure.ts';
+import { runPending } from './measure.ts';
 import { russiaPending } from './russia.ts';
 
-export const PENDING: readonly Pending[] = [...chatRulesPending(), ...companyPending(), ...measurePending(), ...runPending(), ...russiaPending()];
+export const PENDING: readonly Pending[] = [...chatRulesPending(), ...companyPending(), ...runPending(), ...russiaPending()];

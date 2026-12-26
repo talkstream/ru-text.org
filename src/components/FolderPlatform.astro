@@ -8,7 +8,8 @@ import Platform from './Platform.astro';
 import { PHRASE_EN } from '../data/en/copy';
 import { PHRASE, PLATFORM_LABELS } from '../lib/copy';
 import { localeOf } from '../lib/locale';
-import { COMMANDS, SHARED, TSV_PLATFORM, copyTo, onWindows, pathsFor } from '../lib/install-facts';
+import WinFolder from './WinFolder.astro';
+import { COMMANDS, SHARED, TSV_PLATFORM, copyTo, pathsFor } from '../lib/install-facts';
 import { loadInstallPaths } from '../lib/install-paths';
 import { REPO } from '../lib/site';
 import { OUTSIDE } from '../lib/links';
@@ -24,6 +25,10 @@ const project = pathsFor(rows, TSV_PLATFORM[id] as string, 'project');
 const inside = user.length === 0;
 /** Where the copy goes: the shared folder where the program reads it, otherwise its own. */
 const folder = user.includes(SHARED) ? SHARED : (inside ? project : user)[0];
+/** The phrase asks for an installation for all projects; a program that reads a project alone is given the folder of the project instead. */
+const phrase = inside ? PHRASE.replace('глобально', `в папку ${folder} этого проекта`) : PHRASE;
+const phraseEn = inside ? PHRASE_EN.replace('for all projects', `into the ${folder} folder of this project`) : PHRASE_EN;
+if (inside && (phrase === PHRASE || phraseEn === PHRASE_EN)) throw new Error('the install phrase no longer says «глобально»: mend the one for a project');
 // Cursor's folders are told in words, because its two programs read different ones; the words hold only while the table names the same folders.
 if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/skills'], [project, '.agents/skills'], [project, '.cursor/skills']] as const) {
   if (!xs.includes(x)) throw new Error(`install-paths.tsv no longer names ${x} for Cursor: read the documentation again and mend the words`);
@@ -41,9 +46,9 @@ if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/sk
     {id === 'windsurf' && <p>Windsurf is now called Devin Desktop.</p>}
     {inside && <p>{PLATFORM_LABELS[id]} reads skills only from the folders of a project: <Paths xs={project} />.</p>}
     <p>{inside
-      ? `Open the project you need, send the agent this sentence (“${PHRASE_EN}”) and ask it to put the skill there:`
+      ? `Open the project you need and send the agent this sentence (“${phraseEn}”):`
       : id === 'antigravity' ? `Or send the agent this sentence (“${PHRASE_EN}”):` : `Send the agent this sentence (“${PHRASE_EN}”):`}</p>
-    <CodeBox text={PHRASE} prose label="Copy the sentence" lang="ru" />
+    <CodeBox text={phrase} prose label="Copy the sentence" lang="ru" />
     {id === 'cursor'
       ? <>
           <p>Ask it to put the skill into <code>{SHARED}</code>: both the app and the terminal program read that folder. For one project, use <code>.agents/skills</code>, which the app reads.</p>
@@ -56,7 +61,7 @@ if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/sk
     <h4 class="h3">The agent got it wrong, or there is no agent</h4>
     <p>Copy the skill folder yourself. On macOS and Linux{inside && ', in the project folder'}:</p>
     <CodeBox text={copyTo(folder).join('\n')} label="Copy the commands" />
-    <p>On Windows, download <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> from GitHub</a> and put the folder <code>skills\<span class="nw">ru-text</span></code> into <code>{onWindows(folder)}</code>{inside && ' of the project'}. If there is no such folder, create it.</p>
+    <p>On Windows, download <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> from GitHub</a> and put the folder <code>skills\<span class="nw">ru-text</span></code> into <WinFolder of={folder} />{inside && ' of the project'}. If there is no such folder, create it.</p>
   </Platform>
 ) : (
 <Platform id={id} way={way} name={name}>
@@ -70,9 +75,9 @@ if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/sk
   {id === 'windsurf' && <p>Windsurf теперь называется Devin Desktop.</p>}
   {inside && <p>{PLATFORM_LABELS[id]} читает навыки только из&nbsp;папок проекта: <Paths xs={project} />.</p>}
   <p>{inside
-    ? <>Откройте нужный проект, отправьте агенту эту фразу и&nbsp;попросите положить навык туда:</>
+    ? 'Откройте нужный проект и\u00A0отправьте агенту эту фразу:'
     : id === 'antigravity' ? 'Или отправьте агенту эту фразу:' : 'Отправьте агенту эту фразу:'}</p>
-  <CodeBox text={PHRASE} prose label="Скопировать фразу" />
+  <CodeBox text={phrase} prose label="Скопировать фразу" />
   {id === 'cursor'
     ? <>
         <p>Попросите положить навык в&nbsp;<code>{SHARED}</code>: эту папку читают и&nbsp;приложение, и&nbsp;терминальная программа. Для одного проекта&nbsp;— <code>.agents/skills</code>, её читает приложение.</p>
@@ -85,6 +90,6 @@ if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/sk
   <h4 class="h3">Агент ошибся или его нет</h4>
   <p>Скопируйте папку навыка сами. На&nbsp;macOS и&nbsp;Linux{inside && <>, в&nbsp;папке проекта</>}:</p>
   <CodeBox text={copyTo(folder).join('\n')} label="Скопировать команды" />
-  <p>В&nbsp;Windows скачайте <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> с&nbsp;GitHub</a> и&nbsp;положите папку <code>skills\<span class="nw">ru-text</span></code> в&nbsp;<code>{onWindows(folder)}</code>{inside && ' проекта'}. Нет такой папки&nbsp;— создайте.</p>
+  <p>В&nbsp;Windows скачайте <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> с&nbsp;GitHub</a> и&nbsp;положите папку <code>skills\<span class="nw">ru-text</span></code> в&nbsp;<WinFolder of={folder} />{inside && ' проекта'}. Нет такой папки&nbsp;— создайте.</p>
 </Platform>
 )}

@@ -30,9 +30,9 @@ export function companyPending(facts: Record<string, Fact> = COMPANY): Pending[]
 }
 
 /** What the skill was tried on, as the page tells it to a technical director. */
-export const TRIED = { model: 'Claude Sonnet 5.6', version: '2.12.0', cases: 35, on: '2026-12-24' } as const;
+export const TRIED = { model: 'Claude Sonnet 5.6', version: '3.0.0', cases: 35, on: '2026-12-26' } as const;
 /** The day this was still true: no measurement for YandexGPT and GigaChat (the names stand in the genitive case). Step 5.5 of the plan replaces it with the result. */
-export const NOT_TRIED = { models: 'YandexGPT и\u00A0ГигаЧата', on: '2026-12-25' } as const;
+export const NOT_TRIED = { models: 'YandexGPT и\u00A0ГигаЧата', on: '2026-12-26' } as const;
 
 /** One finding of a recorded answer of the full check (TRIED, case 11 of the open set), word for word, its own column «Правило» included: the rule
  * is named by its number, its name and the reason. The no-break spaces are set here by hand, «Было» keeps its spaces as they were. */

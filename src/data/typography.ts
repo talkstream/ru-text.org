@@ -33,9 +33,10 @@ export const NUMBERS: Readonly<Record<string, string>> = {
   'Ruble sign after number, NBSP': 'R68',
   'Percent glued (non-GOST)': 'R37',
 };
-/** What a reader cannot see in the row of the file, a space that breaks and one that does not, told in words. */
+/** What a reader cannot see in the row of the file, told in words: a space that breaks and one that does not, three points and one sign. */
 const SEEN: Readonly<Record<string, { wrong: string; right: string }>> = {
   'NBSP after single-letter words': { wrong: '«в» осталось в\u00A0конце строки', right: '«в\u00A0начале» стоит вместе' },
+  'Ellipsis: single character': { wrong: '... три точки', right: '… один знак' },
 };
 
 export interface TypoRow { name: string; number: string; wrong: string; right: string }

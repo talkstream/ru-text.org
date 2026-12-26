@@ -160,7 +160,7 @@ test('marks, red: no quote, a quote from elsewhere, a stale day, «works» witho
 
 const PROMISES = /разрешен|разрешё|стабильн|гаранти/iu;
 const wordsOk = (marks, legends) => !Object.values(marks).some((m) => PROMISES.test(m))
-  && legends.includes('не разрешение') && legends.includes('Если отметки нет');
+  && legends.includes('не разрешение') && legends.includes('Если в строке нет пометки «Явного запрета нет»');
 const flatten = (s) => s.replaceAll('\u00A0', ' ');
 
 test('marks 5: the words of a mark promise nothing; the legend says what no mark means', () => {
@@ -168,7 +168,7 @@ test('marks 5: the words of a mark promise nothing; the legend says what no mark
   assert.ok(wordsOk(MARKS, legends));
   for (const bad of ['Разрешено в России', 'Работает стабильно', 'Гарантия доступа']) assert.equal(wordsOk({ works: bad }, legends), false, bad);
   assert.equal(wordsOk(MARKS, '— это ещё не разрешение.'), false);
-  assert.equal(wordsOk(MARKS, 'Если отметки нет, есть правило.'), false);
+  assert.equal(wordsOk(MARKS, 'Если в строке нет пометки «Явного запрета нет», есть правило.'), false);
 });
 
 const markedFirst = (list) => list.every((r, i) => !r.mark || i === 0 || Boolean(list[i - 1].mark));

@@ -2,8 +2,9 @@
 // The one place of the site where a visitor adds the rules. The home page asks one question and gives one button with one sentence;
 // /install/ has all three steps (`check`) and a fifth answer, «Другая программа», whose list comes in the slot `other`. Each answer has its way;
 // one way is on screen, so one red button is. The reader alone makes the choice: no link on the page makes it for him, and the help for a step
-// that failed opens under that step. The choice travels to /install/ in the address (#way-claude). Without JavaScript the choices are links to
-// /install/ and the address opens its way by CSS alone.
+// that failed opens under that step. The third step asks one question of its own, «Ответ сошёлся?»: «Да» shows what to ask for next, «Нет» opens the
+// help, and until the answer neither is on the page. The choice travels to /install/ in the address (#way-claude). Without JavaScript the choices are links to
+// /install/ and the address opens its way by CSS alone; the question of step 3 is not asked, and both of its answers are there.
 // The English page has the same steps. What a reader pastes into the AI stays Russian there, for the text it works on is Russian, and its meaning
 // stands beside it.
 import ButtonOut from './ButtonOut.astro';
@@ -16,9 +17,11 @@ import Pending from './Pending.astro';
 import Ru from './Ru.astro';
 import ShortRules from './ShortRules.astro';
 import { CHAT_RULES } from '../data/chat-rules';
-import { PHRASE } from '../lib/copy';
+import { ASK, PHRASE } from '../lib/copy';
+import { ruDate } from '../lib/format';
 import { COMMANDS } from '../lib/install-facts';
 import { localeOf, pathIn } from '../lib/locale';
+import { longDate } from '../lib/roadmap';
 import { CHATGPT_CARD, CLAUDE_PLUGINS } from '../lib/site';
 
 interface Props { /** All three steps: /install/ only. */ check?: boolean }
@@ -27,6 +30,12 @@ const locale = localeOf(Astro.currentLocale);
 const en = locale === 'en';
 const ru = en ? 'ru' : undefined; // the language of a Russian text on the English page
 const href = (path: string) => pathIn(locale, path);
+/** The request of step 3: neither the name of the skill nor the range breaks at its hyphen, and «и» does not end a line (rule R30). */
+const asked = ASK.split(/(ru-text|10-15|и назови)/);
+/** The address with the number of the release, as the command that pins it has it; on a phone its owner is left out, and the line stays one. */
+const [OWNER, PINNED] = COMMANDS.claudePin[0].split(' ').at(-1)!.split('/');
+/** The day the short rules were tried on the models (src/data/chat-rules.ts). */
+const measured = CHAT_RULES.checkedOn && (en ? longDate(CHAT_RULES.checkedOn, 'en') : ruDate(CHAT_RULES.checkedOn, true));
 const COPY_COMMANDS = en ? 'Copy the commands' : 'Скопировать команды';
 const OTHER = { id: 'other', name: en ? 'Another program' : 'Другая программа' };
 const CHOICES = [
@@ -64,16 +73,26 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
             : check
             ? <p>В&nbsp;новой вкладке откроется карточка <span class="nw">ru-text</span>: нажмите «+», потом откройте новый чат. Есть&nbsp;ли она у&nbsp;вас, зависит от&nbsp;тарифа и&nbsp;региона, а&nbsp;новые версии приходят туда не&nbsp;сразу.</p>
             : <p>В&nbsp;новой вкладке откроется карточка <span class="nw">ru-text</span>: нажмите «+», потом в&nbsp;новом чате напишите «Вычитай этот текст» и&nbsp;вставьте свой.</p>}
-          <Fold name={en ? 'The card did not open, or there is no\u00A0“+”' : 'Карточка не\u00A0открылась или нет\u00A0«+»'} plain>
+          {check && <Fold name={en ? 'The card did not open, or there is no\u00A0“+”' : 'Карточка не\u00A0открылась или нет\u00A0«+»'} plain fails="no-card">
             {en
-              ? <p>Use the short rules: paste them into a chat and put your text under them. They need no installation.{check && ' Skip step 3: the answer will have no rule numbers.'}</p>
-              : <p>Возьмите короткие правила: вставьте их&nbsp;в&nbsp;чат, а&nbsp;под ними свой текст. Ставить ничего не&nbsp;нужно.{check && <> Шаг&nbsp;3 пропустите: номеров правил в&nbsp;ответе не&nbsp;будет.</>}</p>}
+              ? <p>Use the short rules: paste them into a chat and put your text under them. They need no installation. Skip step 3: the answer will have no rule numbers.</p>
+              : <p>Возьмите короткие правила: вставьте их&nbsp;в&nbsp;чат, а&nbsp;под ними свой текст. Ставить ничего не&nbsp;нужно. Шаг&nbsp;3 пропустите: номеров правил в&nbsp;ответе не&nbsp;будет.</p>}
             <ShortRules />
-            {check && <Go page="russia" />}
-          </Fold>
-          {!check && <Go {...ANOTHER} />}
+            <Go page="russia" />
+          </Fold>}
         </div>
       </div>
+      {!check && (
+        <div class="way__row">
+          <ShortRules />
+          <div class="way__text">
+            {en
+              ? <p>Whether you have the card depends on your plan and region. If not, paste the short rules into a chat and put your text under them.</p>
+              : <p>Есть&nbsp;ли карточка у&nbsp;вас, зависит от&nbsp;тарифа и&nbsp;региона. Нет&nbsp;— вставьте в&nbsp;чат короткие правила, а&nbsp;под ними свой текст.</p>}
+            <Go {...ANOTHER} />
+          </div>
+        </div>
+      )}
     </div>
     <div class="way" id="way-claude" data-for="claude" hidden>
       {check
@@ -92,8 +111,8 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
             <div class="way__row">
               <ButtonOut to={CLAUDE_PLUGINS} text={en ? 'Open Claude plugins' : 'Открыть плагины Claude'} />
               {en
-                ? <p class="label">A plugin is what Claude calls a set of rules. It works on every plan, the free one included.</p>
-                : <p class="label">Плагин&nbsp;— так Claude называет набор правил. Он&nbsp;работает на&nbsp;всех тарифах, включая бесплатный.</p>}
+                ? <p class="label">A plugin is what Claude calls a set of rules. It works on the free plan too.</p>
+                : <p class="label">Плагин&nbsp;— так Claude называет набор правил. Бесплатный тариф подходит.</p>}
               <div class="way__text">
                 {en
                   ? <p>In the new tab press “Add”, then “Add marketplace”, and paste the address. Find <span class="nw">ru-text</span> in the list, press “Add” and open a new chat.</p>
@@ -115,10 +134,10 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
       <div class="way__row" id="pravila">
         <Copy from="chat-rules" label={en ? 'Copy the rules' : 'Скопировать правила'} main />
         <div class="way__text">
-          {en && <p>This way needs no installation. {check ? 'In one message, put the rules first and your text under them.' : 'Paste the rules into a chat and put your text under them. In a new chat paste them again. They are fine for ChatGPT too.'}</p>}
-          {en && <p>{check && 'These are the short rules for Alice (Yandex’s assistant), GigaChat (Sber’s), DeepSeek, ChatGPT and other chats. In a new chat paste them again. '}The rules are in Russian, like the text they are for.</p>}
-          {!en && <p>Ставить ничего не&nbsp;нужно. {check ? <>Вставьте в&nbsp;одно сообщение сначала правила, а&nbsp;под ними&nbsp;— свой текст.</> : <>Вставьте правила в&nbsp;чат, а&nbsp;под ними свой текст. В&nbsp;новом чате вставьте их ещё раз. Для ChatGPT они тоже годятся.</>}</p>}
-          {!en && check && <p>Это короткие правила для «Алисы», ГигаЧата, DeepSeek, ChatGPT и&nbsp;других чатов. В&nbsp;новом чате вставьте их ещё раз.</p>}
+          {en && <p>This way needs no installation. {check ? 'In one message, put the rules first and your text under them.' : 'Paste the rules into a chat and put your text under them. In a new chat paste them again.'}</p>}
+          {en && <p>{check && 'These are the short rules for Alice (Yandex’s assistant), GigaChat (Sber’s), DeepSeek and other chats. '}As of {measured} there are measurements for DeepSeek and Gemini, and none yet for Alice and GigaChat. {check && 'In a new chat paste the rules again. '}They are in Russian, like the text they are for.</p>}
+          {!en && <p>Ставить ничего не&nbsp;нужно. {check ? <>Вставьте в&nbsp;одно сообщение сначала правила, а&nbsp;под ними&nbsp;— свой текст.</> : <>Вставьте правила в&nbsp;чат, а&nbsp;под ними свой текст. В&nbsp;новом чате вставьте их ещё раз.</>}</p>}
+          {!en && <p>{check && 'Это короткие правила для «Алисы», ГигаЧата, DeepSeek и\u00A0других чатов. '}Замеры на&nbsp;{measured}&nbsp;года есть для DeepSeek и&nbsp;Gemini, для «Алисы» и&nbsp;ГигаЧата пока нет.{check && ' В\u00A0новом чате вставьте правила ещё раз.'}</p>}
           {!CHAT_RULES.checkedOn && <p><Pending text={en ? 'a draft, not tried on the models' : 'черновик, на\u00A0моделях не\u00A0проверен'} /></p>}
           <Fold name={en ? 'Show the rules in full' : 'Показать правила целиком'} plain>
             <Code text={CHAT_RULES.text} prose id="chat-rules" boxed lang={ru} />
@@ -133,7 +152,7 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
         <div class="way__text">
           {check
             ? en
-              ? <p>Paste the sentence into the chat with your agent, then open a new session. It asks the agent to install the skill and to call it when the work is about the quality of Russian text.</p>
+              ? <p>Paste the sentence into the chat with your agent, then open a new session.</p>
               : <p>Вставьте фразу в&nbsp;чат с&nbsp;агентом, потом откройте новую сессию.</p>
             : <>
                 {en
@@ -149,11 +168,15 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
       </div>
       {check && (
         <div class="way__pair">
-          <Code text={PHRASE} prose id="phrase" boxed lang={ru} />
           <div class="way__or">
             <p>{en ? 'Or the commands of Claude Code' : 'Или команды Claude Code'}</p>
-            <Copy from="commands" label={COPY_COMMANDS} />
             <Code text={COMMANDS.claudeTerminal.join('\n')} id="commands" boxed />
+            <p class="label">{en ? 'To pin a version: ' : 'Закрепить версию: '}<code><span class="owner">{OWNER}/</span><span class="nw">{PINNED}</span></code></p>
+            <Copy from="commands" label={COPY_COMMANDS} />
+          </div>
+          <div class="way__phrase">
+            <Code text={PHRASE} prose id="phrase" boxed lang={ru} />
+            {en && <p class="label">It asks the agent to install the skill and to call it when the work is about the quality of Russian text.</p>}
           </div>
         </div>
       )}
@@ -176,30 +199,42 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
         <Copy from="ask" label={en ? 'Copy the request' : 'Скопировать просьбу'} />
         <div class="way__text">
           {en
-            ? <p>“<span id="ask" lang="ru" data-nbsp-exempt="example">Вычитай с навыком <span class="nw">ru-text</span>: ждать <span class="nw">10-15</span> минут. Назови номер правила</span>” (“Proofread with the <span class="nw">ru-text</span> skill: wait <span class="nw">10-15</span> minutes. Give the rule number”). The right answer: <span class="nw" lang="ru">«10–15&nbsp;минут»</span>, rule R21.</p>
-            : <p>«<span id="ask" data-nbsp-exempt="example">Вычитай с навыком <span class="nw">ru-text</span>: ждать <span class="nw">10-15</span> минут. Назови номер правила</span>». Верный ответ: <span class="nw">«10–15&nbsp;минут»</span>, правило R21.</p>}
-          {/* The answer is whole: what to do in the program of the reader, then the case of every program, then whom to write to. */}
-          <Fold id="not-loaded" name={en ? 'The answer does not match' : 'Ответ не\u00A0сошёлся'} plain>
-            {en ? <>
-              <p data-for="chatgpt">In ChatGPT open a new chat, type “@”, choose <span class="nw">ru-text</span> and repeat the request. If it is not in the list, it has not been added: repeat step 2.</p>
-              <p data-for="claude" hidden>In Claude open a new chat, type “/”, choose <span class="nw">ru-text</span> and repeat the request. If it is not in the list, it has not been added: repeat step 2.</p>
-              <div class="stack" data-for="agent other" hidden>
-                <p>An agent picks up its skills when a session starts: open a new one and repeat the request. There must be only one copy of the skill, or the agent may be reading an old one. To find every copy on macOS and Linux:</p>
-                <CodeBox text={COMMANDS.findCopies.join('\n')} label="Copy the command" />
-              </div>
-              <p>The text is right, but there is no number? Ask: <Ru t={'Открой справочник типографики и\u00A0назови номер'} en="Open the typography reference file and give the number" />.</p>
-              <p>If that does not help, <a href={href('/support/')}>write to the author</a>.</p>
-            </> : <>
-            <p data-for="chatgpt">В&nbsp;ChatGPT откройте новый чат, наберите «@», выберите <span class="nw">ru-text</span> и&nbsp;повторите просьбу. Нет его в&nbsp;списке&nbsp;— значит, не&nbsp;добавился: повторите шаг&nbsp;2.</p>
-            <p data-for="claude" hidden>В&nbsp;Claude откройте новый чат, наберите «/», выберите <span class="nw">ru-text</span> и&nbsp;повторите просьбу. Нет его в&nbsp;списке&nbsp;— значит, не&nbsp;добавился: повторите шаг&nbsp;2.</p>
-            <div class="stack" data-for="agent other" hidden>
-              <p>Агент подхватывает навыки при старте сессии: откройте новую и&nbsp;повторите просьбу. Копия навыка должна быть одна, иначе агент может читать старую. Найти все копии на&nbsp;macOS и&nbsp;Linux:</p>
-              <CodeBox text={COMMANDS.findCopies.join('\n')} label="Скопировать команду" />
+            ? <p>“<span id="ask" lang="ru" data-nbsp-exempt="example">{asked.map((q, i) => (i % 2 ? <span class="nw">{q}</span> : q))}</span>” (“With the <span class="nw">ru-text</span> skill, proofread the phrase ‘The talk will take <span class="nw">10-15</span> minutes’ and give the rule number”). The right answer: <span lang="ru">«Разговор займёт <span class="nw">10–15&nbsp;минут»</span></span>, rule R21.</p>
+            : <p>«<span id="ask" data-nbsp-exempt="example">{asked.map((q, i) => (i % 2 ? <span class="nw">{q}</span> : q))}</span>». Верный ответ: «Разговор займёт <span class="nw">10–15&nbsp;минут»</span>, правило R21.</p>}
+          <div class="reply" id="not-loaded">
+            <div class="reply__ask" role="group" aria-labelledby="h-reply">
+              <span id="h-reply">{en ? 'Does it match?' : 'Ответ сошёлся?'}</span>
+              <button type="button" class="choice" data-answer="yes" aria-pressed="false" aria-controls="next">{en ? 'Yes' : 'Да'}</button>
+              <button type="button" class="choice" data-answer="no" aria-pressed="false" aria-controls="help">{en ? 'No' : 'Нет'}</button>
             </div>
-            <p>Исправлено верно, а&nbsp;номера нет? Попросите: «Открой справочник типографики и&nbsp;назови номер».</p>
-            <p>Не&nbsp;помогло&nbsp;— <a href={href('/support/')}>напишите автору</a>.</p>
-            </>}
-          </Fold>
+            <div id="help">
+              {/* The help is whole: what to do in the program of the reader, then the case of every program, then whom to write to. */}
+              <Fold name={en ? 'The answer does not match' : 'Ответ не\u00A0сошёлся'} plain>
+                {en ? <>
+                  <p data-for="chatgpt">In ChatGPT open a new chat, type “@”, choose <span class="nw">ru-text</span> and repeat the request. If it is not in the list, it has not been added: repeat step 2.</p>
+                  <p data-for="claude" hidden>In Claude open a new chat, type “/”, choose <span class="nw">ru-text</span> and repeat the request. If it is not in the list, it has not been added: repeat step 2.</p>
+                  <div class="stack" data-for="agent other" hidden>
+                    <p>An agent picks up its skills when a session starts: open a new one and repeat the request. There must be only one copy of the skill, or the agent may be reading an old one. To find every copy on macOS and Linux:</p>
+                    <CodeBox text={COMMANDS.findCopies.join('\n')} label="Copy the command" />
+                  </div>
+                  <p>The text is right, but there is no number? Ask: <Ru t={'Открой справочник типографики и\u00A0назови номер'} en="Open the typography reference file and give the number" />.</p>
+                  <p>If that does not help, <a href={href('/support/')}>write to the author</a>.</p>
+                </> : <>
+                <p data-for="chatgpt">В&nbsp;ChatGPT откройте новый чат, наберите «@», выберите <span class="nw">ru-text</span> и&nbsp;повторите просьбу. Нет его в&nbsp;списке&nbsp;— значит, не&nbsp;добавился: повторите шаг&nbsp;2.</p>
+                <p data-for="claude" hidden>В&nbsp;Claude откройте новый чат, наберите «/», выберите <span class="nw">ru-text</span> и&nbsp;повторите просьбу. Нет его в&nbsp;списке&nbsp;— значит, не&nbsp;добавился: повторите шаг&nbsp;2.</p>
+                <div class="stack" data-for="agent other" hidden>
+                  <p>Агент подхватывает навыки при старте сессии: откройте новую и&nbsp;повторите просьбу. Копия навыка должна быть одна, иначе агент может читать старую. Найти все копии на&nbsp;macOS и&nbsp;Linux:</p>
+                  <CodeBox text={COMMANDS.findCopies.join('\n')} label="Скопировать команду" />
+                </div>
+                <p>Исправлено верно, а&nbsp;номера нет? Попросите: «Открой справочник типографики и&nbsp;назови номер».</p>
+                <p>Не&nbsp;помогло&nbsp;— <a href={href('/support/')}>напишите автору</a>.</p>
+                </>}
+              </Fold>
+            </div>
+            {en
+              ? <p id="next">Now send texts of your own with requests like these: <Ru t="Вычитай этот текст" en="Proofread this text" />, <Ru t={'Прогони ru-text по\u00A0этому письму'} en="Run ru-text on this letter" />, which is the full check, or <Ru t={'Оцени текст от\u00A00 до\u00A010'} en="Score the text from 0 to 10" />.</p>
+              : <p id="next">Дальше присылайте свои тексты с&nbsp;такими просьбами: «Вычитай этот текст», «Прогони <span class="nw">ru-text</span> по&nbsp;этому письму» (это полная проверка) или «Оцени текст от&nbsp;0 до&nbsp;10».</p>}
+          </div>
         </div>
       </div>
       <div class="check" data-for="chat" hidden>
@@ -211,14 +246,10 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
   )}
 
   {check && (
-    <div class="tight start__more">
-      {en ? <>
-        <p data-for="chatgpt claude agent other">Did it work? Now send texts of your own with requests like these: <Ru t="Вычитай этот текст" en="Proofread this text" />, <Ru t={'Прогони ru-text по\u00A0этому письму'} en="Run ru-text on this letter" />, which is the full check, or <Ru t={'Оцени текст от\u00A00 до\u00A010'} en="Score the text from 0 to 10" />.</p>
-        <p data-for="chat" hidden>What else you can ask for in the same chat: <Ru t="Верни как было" en="Put it back as it was" />, naming the edit; <Ru t={'Тире и\u00A0кавычки оставь как есть'} en="Leave the dashes and quotation marks as they are" />; <Ru t={'Вот ещё текст, правила те\u00A0же'} en="Here is another text, the rules are the same" />.</p>
-      </> : <>
-      <p data-for="chatgpt claude agent other">Получилось? Дальше присылайте свои тексты с&nbsp;такими просьбами: «Вычитай этот текст», «Прогони <span class="nw">ru-text</span> по&nbsp;этому письму» (это полная проверка) или «Оцени текст от&nbsp;0 до&nbsp;10».</p>
-      <p data-for="chat" hidden>Что ещё попросить в&nbsp;том&nbsp;же чате: «Верни как было» (и&nbsp;назовите правку), «Тире и&nbsp;кавычки оставь как есть», «Вот ещё текст, правила те&nbsp;же».</p>
-      </>}
+    <div class="start__more" data-for="chat" hidden>
+      {en
+        ? <p>What else you can ask for in the same chat: <Ru t="Верни как было" en="Put it back as it was" />, naming the edit; <Ru t={'Тире и\u00A0кавычки оставь как есть'} en="Leave the dashes and quotation marks as they are" />; <Ru t={'Вот ещё текст, правила те\u00A0же'} en="Here is another text, the rules are the same" />.</p>
+        : <p>Что ещё попросить в&nbsp;том&nbsp;же чате: «Верни как было» (и&nbsp;назовите правку), «Тире и&nbsp;кавычки оставь как есть», «Вот ещё текст, правила те&nbsp;же».</p>}
     </div>
   )}
 </div>
@@ -227,6 +258,8 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
   const start = document.querySelector<HTMLElement>('.start');
   const tiles = start?.querySelectorAll<HTMLElement>('[data-way]') ?? [];
   const pick = (way: string, pressed = false) => {
+    // Another program is asked about anew (step 3).
+    if (start?.querySelector(`[data-way="${way}"]`)?.getAttribute('aria-pressed') !== 'true') reply();
     tiles.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.way === way)));
     // What a press has brought is new until it goes, and comes in (global.css, «Motion»); what stands stays, and a closed line has nothing to show.
     start?.querySelectorAll<HTMLElement>('[data-for]').forEach((w) => {
@@ -236,6 +269,15 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
     });
     document.querySelectorAll<HTMLAnchorElement>('[data-connect]').forEach((a) => { a.hash = `way-${way}`; });
   };
+  // The question of step 3: the answer is pressed, and «Нет» opens the help (what «Да» shows is a matter of CSS).
+  const answers = start?.querySelectorAll<HTMLElement>('[data-answer]') ?? [];
+  const reply = (said = '') => {
+    answers.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.answer === said)));
+    const help = start?.querySelector<HTMLDetailsElement>('#help > details');
+    if (help) help.open = said === 'no';
+  };
+  answers.forEach((b) => b.addEventListener('click', () => reply(b.dataset.answer)));
+
   // The address of the page keeps the choice too, without a step in the history: a reload, the way back and a link sent to somebody find it.
   tiles.forEach((t) => t.addEventListener('click', () => {
     pick(t.dataset.way ?? '', true);
@@ -248,6 +290,7 @@ const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
   const named = (pressed: boolean) => {
     if (pressed && !location.hash) pick(tiles[0]?.dataset.way ?? '', true);
     const at = document.getElementById(location.hash.slice(1));
+    if (at?.matches('.reply')) reply('no'); // #not-loaded, the old address of the help
     const way = at?.closest<HTMLElement>('.way');
     if (!at || !way) return;
     pick(way.id.slice(4), pressed && at === way);

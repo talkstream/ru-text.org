@@ -1,0 +1,78 @@
+# Puts the site on ru-text.org. Started by a tag of this repository, never by a push to a branch:
+#   site-v3.0.0      builds from the plugin at the tag v3.0.0, runs every gate and publishes
+#   site-try-v3.0.0  the same without publishing
+# The name of the plugin's tag is taken from the name of this one, so what is online says itself what it was built from. A tag works from its own
+# commit, and the default branch, which holds the site before 3.0, is not touched: the way back is Settings → Pages → «Deploy from a branch», main.
+# Actions are pinned by commit; tags read on 26.12.2026: checkout v7.0.1, setup-node v7.2.0, upload-pages-artifact v5.0.1, deploy-pages v5.0.1.
+name: publish
+on:
+  push:
+    tags: ['site-v*', 'site-try-v*']
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PLUGIN_DIR: ${{ github.workspace }}/plugin-src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Which edition of the plugin
+        id: plugin
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          ref="v${TAG##*-v}"
+          [[ "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "the tag $TAG names no release of the plugin"; exit 1; }
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: talkstream/ru-text
+          ref: ${{ steps.plugin.outputs.ref }}
+          path: plugin-src
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run check:tokens
+      - run: npm run check:private
+      - run: npm test
+      # The release build and not the one for showing: it stops while a price or a text waits for approval.
+      - run: npm run build
+        env:
+          # Links to the files of the plugin lead to the release the site was built from, not to a branch that moves.
+          PLUGIN_REF: ${{ steps.plugin.outputs.ref }}
+      - run: npm run check:html
+      - run: npm run check:tally
+      - run: npm run check:seo
+      - run: npm run check:copy
+      - run: npm run check:en
+      - run: npm run check:budget
+      - run: npm run check:nbsp
+      - run: npm run check:private
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+  deploy:
+    if: startsWith(github.ref_name, 'site-v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

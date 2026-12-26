@@ -8,11 +8,11 @@ import type { INSTALL_ANCHORS } from '../lib/anchors.ts';
 import { COMMANDS } from '../lib/install-facts.ts';
 
 /** The release the runs installed; the pinned commands name its tag. */
-export const RELEASE = '2.12.2';
+export const RELEASE = '3.0.0';
 export const CHECKED_ON = '2026-12-25';
 /** What `claude plugin details ru-text` counts for that release with empty settings, in tokens: the three skills before a call, what «вычитай» adds,
- * what a full check adds; the reference files come on top. /install/ and /how/ both say it. */
-export const TOKENS = { before: '270', call: '900', full: '3\u202F200' } as const;
+ * what a full check adds; the reference files come on top (fullCheckTokens of src/lib/plugin-facts.ts). /install/ and /how/ both say it. */
+export const TOKENS = { before: '300', call: '930', full: '3\u202F500' } as const;
 
 export interface Check {
   /** The program and its version the installation ran in, with exit code 0. None: read in the documentation, not run by us. */

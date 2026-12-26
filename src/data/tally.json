@@ -1,0 +1,18 @@
+{
+  "events": {
+    "visit": ["source"],
+    "choose": ["way"],
+    "copy": ["way"],
+    "card": ["way"],
+    "release": [],
+    "contact": ["how"],
+    "works": ["way"],
+    "fails": ["way", "reason"]
+  },
+  "source": ["direct", "google", "yandex", "bing", "github", "chatgpt", "claude", "telegram", "habr", "other"],
+  "way": ["chatgpt", "claude", "chat", "agent", "other", "none"],
+  "how": ["mail", "telegram"],
+  "reason": ["no-card", "no-menu", "old-program", "mismatch", "other"],
+  "page": ["home", "install", "how", "rules", "ai-text", "russia", "b2b", "about", "roadmap", "changelog", "support", "security", "privacy", "terms", "404"],
+  "language": ["ru", "en"]
+}

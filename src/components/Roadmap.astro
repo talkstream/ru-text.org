@@ -19,7 +19,7 @@ const t = (l: L, extra: Record<string, string> = {}) => fill(l[locale], { ...slo
 const said = (from: number) => state(from) === 'now' ? t(TEXT.keyNow) : STATIONS[from].release ? `${t(TEXT.since)} ${STATIONS[from].release}` : t(TEXT.later);
 // A release says under its number whether it is out.
 const status = (from: number) => STATIONS[from].release && t(state(from) === 'now' ? TEXT.released : TEXT.keyNext);
-const columns = [['now', TEXT.now, 0], ['v30', TEXT.from30, 2], ['v31', TEXT.from31, 3]] as const;
+const columns = [['now', TEXT.now, 0], ['v31', TEXT.from31, 3]] as const;
 const cellText = (c: Cell) => typeof c === 'string' ? t(TEXT[c]) : t(c);
 const numbers = [
   { over: t(TEXT.over), n: grouped(facts.rulesOver, locale), text: t(TEXT.rules) },
@@ -60,7 +60,7 @@ const numbers = [
         {PAIRS.map((p) => (
           <tr>
             <th scope="row">{t(p.title)}</th>
-            {([[TEXT.now, p.now], [TEXT.next, p.next]] as const).map(([l, x]) => <td><span class="label rm-when">{t(l)}</span><Inline text={t(x)} /></td>)}
+            {([[TEXT.now, p.now], [TEXT.next, p.next]] as const).map(([l, x]) => <td><span class="label rm-when">{t(l)}</span>{' '}<Inline text={t(x)} /></td>)}
           </tr>
         ))}
       </tbody>
@@ -87,12 +87,12 @@ const numbers = [
       <thead><tr><th scope="col">{t(TEXT.where)}</th>{columns.map(([, l, from]) => <th scope="col"><span class:list={['rm-mark', `rm-${state(from)}`]} aria-hidden="true"></span>{t(l)}</th>)}</tr></thead>
       {PLACES.map((g) => (
         <tbody>
-          <tr class="rm-group"><th colspan="4" scope="rowgroup">{t(g.group)}</th></tr>
+          <tr class="rm-group"><th colspan="3" scope="rowgroup">{t(g.group)}</th></tr>
           {g.rows.map((r) => (
             <tr class="rm-place">
               <th scope="row">{t(r.name)}</th>
               {columns.map(([key, l]) => (
-                <td class:list={[typeof r[key] === 'string' && 'rm-none']}><span class="label rm-when">{t(l)}</span><Inline text={cellText(r[key])} /></td>
+                <td class:list={[typeof r[key] === 'string' && 'rm-none']}><span class="label rm-when">{t(l)}</span>{' '}<Inline text={cellText(r[key])} /></td>
               ))}
             </tr>
           ))}
@@ -205,9 +205,5 @@ const numbers = [
     .rm-track { grid-column: span 8; height: auto; min-height: 48px; align-self: stretch; }
     .rm-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .rm-flow li { padding-right: var(--space-step-2); }
-    /* Both tables stand on the columns of the page: three times four, and four times three. */
-    .rm-pairs, .rm-places { max-width: none; }
-    .rm-pairs tr > :not(:last-child) { width: 34.05%; }
-    .rm-places tr > :not(:last-child) { width: 25.55%; }
   }
 </style>

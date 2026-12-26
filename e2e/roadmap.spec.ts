@@ -42,17 +42,13 @@ test('the two pages agree in rows, marks, numbers, sections and links, and carry
   expect(ru.pairs).toBe(PAIRS.length);
 });
 
-test('the text of both tables stands on the edges of what is over them', async ({ page }) => {
+test('the text of both tables stands on the edge of the text that is over them', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/roadmap/');
   for (const id of ['next', 'connect']) await page.locator(`.fold:has(h3#${id}) summary`).click();
   const lefts = (s: string) => page.locator(s).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
   const [text] = await lefts('section[aria-labelledby="releases"] .rows > div:first-child > dd:last-child');
-  expect(Math.abs((await lefts('.rm-pairs tbody tr:first-child td'))[0] - text)).toBeLessThanOrEqual(1);
-  const steps = await lefts('.rm-flow li');
-  const cells = await lefts('.rm-places tbody:nth-of-type(1) .rm-place:nth-child(2) > *');
-  expect(cells).toHaveLength(steps.length);
-  cells.forEach((x, i) => expect(Math.abs(x - steps[i]), String(i)).toBeLessThanOrEqual(1));
+  for (const cells of ['.rm-pairs tbody tr:first-child td', '.rm-places tbody:nth-of-type(1) .rm-place:nth-child(2) td']) expect(Math.abs((await lefts(cells))[0] - text), cells).toBeLessThanOrEqual(1);
 });
 
 // On a phone «Уже работает» stood on a line of its own and read as the heading of all five, 3.1 too; the scheme had drawn arrows, and on this site an
@@ -94,7 +90,7 @@ test('under the graph there is no line, no frame and no mark but in the heads of
       });
       return { edges: edges.map((e) => `${e.tagName}.${e.className}`), marks: document.querySelectorAll('main section:not([aria-labelledby="roadmap"]) .rm-mark').length, heads: document.querySelectorAll('main thead .rm-mark').length };
     });
-    expect(found, `${path} at ${width}`).toEqual({ edges: [], marks: 5, heads: 5 });
+    expect(found, `${path} at ${width}`).toEqual({ edges: [], marks: 4, heads: 4 });
     const text = ((await page.locator('main').textContent()) ?? '').replace(/\s+/g, ' ');
     for (const s of [...PAIRS.flatMap((p) => [p.title, p.now, p.next]), ...PLACES.flatMap((g) => [g.group, ...g.rows.map((r) => r.name)])]) expect(text).toContain(s[locale].replace(/\{cases\}/, String(facts.cases)).replace(/\s+/g, ' '));
   }

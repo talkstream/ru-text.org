@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pieces, rewriteLinks } from './lib/plugin-md.ts';
+import ANSWER from './data/answer.json';
 import { adjustInnerHtml } from './lib/inner-html.ts';
 import { markRussian } from './lib/ru-in-en.ts';
 import { PLUGIN_REF } from './lib/site.ts';
@@ -42,4 +43,19 @@ const parts = defineCollection({
   },
 });
 
-export const collections = { parts };
+/** Two recorded answers to one request, with the skill and without it, as they came (src/data/answer.json): /how/ shows them whole. */
+const answers = defineCollection({
+  loader: {
+    name: 'recorded-answers',
+    load: async ({ store, renderMarkdown }) => {
+      store.clear();
+      for (const id of ['with', 'without'] as const) {
+        // CommonMark leaves a bold comma that touches a word as «**,**»: bold is said by its tag, the words and the signs stay as they came.
+        const rendered = await renderMarkdown(ANSWER[id].replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>'));
+        store.set({ id, data: {}, body: ANSWER[id], rendered: { ...rendered, html: adjustInnerHtml(rendered.html) } });
+      }
+    },
+  },
+});
+
+export const collections = { parts, answers };

@@ -23,16 +23,13 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
     <div class="container grid">
       <div class="sec__head">
         <h1 id="h-hero" class="display">“Proofread my Russian”</h1>
-        <div class="tight">
-          <p class="lead">Ask your AI to do it: ChatGPT, Claude or Alice, the assistant from Yandex. With the <span class="nw">ru-text</span> rules it will correct Russian text and explain every edit.</p>
-          <p class="lead">The rules are free, and there is no separate sign-up.</p>
-        </div>
+        <p class="lead">Ask ChatGPT, Claude or Alice, Yandex’s assistant, to do it. With the <span class="nw">ru-text</span> rules the AI will clear a post, a letter or an article in Russian of officialese, AI clichés and mistakes and explain every edit. The rules are free.</p>
       </div>
       <Start />
     </div>
   </section>
 
-  <Sec id="h-example" heading="The thought is yours, the voice is a machine’s" layout="loud">
+  <Sec id="h-example" heading="The thought is yours, the voice is a machine’s">
     <Example />
     <p>In this example the last sentence has stayed as it was: the rules tell the AI to leave natural speech alone.</p>
   </Sec>
@@ -66,7 +63,7 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
         <Go page="how" />
       </Row>
       <Row name="I am in Russia. What can I use?">
-        <p>Copy the short rules, paste them into Alice or GigaChat, the assistant from Sber, and put your text under them.</p>
+        <p>ChatGPT or Claude, if you already have one. If not, GigaChat, the assistant from Sber, or Alice: there are short rules for both.</p>
         <Go page="russia" />
       </Row>
       <Row name="Who makes this?">

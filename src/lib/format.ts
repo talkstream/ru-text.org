@@ -12,6 +12,9 @@ export function ruDate(iso: string, breakYear = false): string {
 
 /** A number of the data files as English writes it: «3 200» with its thin space is 3,200. */
 export const enNumber = (s: string): string => s.replace(/(?<=\d)[\u00A0\u202F ](?=\d{3}(?!\d))/g, ',');
+/** Counts as Russian writes them, with a thin no-break space between the thousands: 85000 is «85 000». */
+export const thousands = <K extends string>(counts: Record<K, number>): Record<K, string> =>
+  Object.fromEntries(Object.entries<number>(counts).map(([k, n]) => [k, String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F')])) as Record<K, string>;
 /** A price of src/data/company.ts for a reader abroad: the code of the currency, the same number, «от» as “from”. Nothing is converted. */
 export function rub(value: string | null): string {
   const m = /^(от\u00A0)?([\d\u202F]+)\u00A0₽$/.exec(value ?? '');

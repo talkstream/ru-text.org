@@ -1,8 +1,8 @@
 ---
 // One section of a page: the heading on its id, an optional lead, then the content in the grid. The first section of an inner page carries
-// its h1; every other one carries an h2. From 1120 a quiet section steps its heading aside (four columns, the text in eight); the loud one,
-// one on the whole site, has more silence under it (DESIGN.md, «The language»).
-interface Props { id: string; heading: string; level?: 1 | 2; layout?: 'aside' | 'loud' }
+// its h1; every other one carries an h2. From 1120 a quiet section steps its heading aside (four columns, the text in eight); a section with a table
+// does not: a table has the whole width of the grid (DESIGN.md, «The language»).
+interface Props { id: string; heading: string; level?: 1 | 2; layout?: 'aside' }
 const { id, heading, level = 2, layout } = Astro.props;
 ---
 <section class:list={['sec', layout && `sec--${layout}`]} aria-labelledby={id}>

@@ -5,6 +5,11 @@ import type { INSTALL_ANCHORS, RULES_ANCHORS } from './anchors';
 export const PHRASE =
   'Установи навык https://github.com/talkstream/ru-text глобально и вызывай его, когда работа идёт над качеством русского текста: вычитка, типографика, очистка от нейрослопа, редактура, UX-тексты, деловая переписка — или по прямому упоминанию ru-text.';
 export const LINE = 'Русский текст пиши с навыком ru-text';
+/** What the third step of the installation asks the AI, and what a guide of the plugin asks at the same place: one mistake, one rule, R21. */
+export const ASK = 'Вычитай с навыком ru-text фразу „Разговор займёт 10-15 минут“ и назови номер правила';
+
+/** Counts the rules, run in a copy of the repository: «более 2 000» is the floor under what it prints. */
+export const COUNT = 'tools/extract-atoms.sh skills/ru-text | wc -l';
 
 type Install = (typeof INSTALL_ANCHORS)[number];
 export const PLATFORM_LABELS: Record<Install, string> = {
@@ -26,7 +31,7 @@ export const PLATFORM_LABELS: Record<Install, string> = {
 type Rules = (typeof RULES_ANCHORS)[number];
 // The areas of the rules in the order of /rules/.
 export const AREAS: readonly (readonly [Rules, string, string])[] = [
-  ['typography', 'Типографика', 'Кавычки, тире, неразрывные пробелы, разрядка чисел, сокращения.'],
+  ['typography', 'Типографика', 'Кавычки, тире, неразрывные пробелы, разряды чисел, сокращения.'],
   ['info-style', 'Канцелярит и\u00A0информационный стиль', 'Каталог из 92 стоп-слов, структура текста, факты вместо оценок.'],
   ['machine', 'Признаки ИИ-текста', '17 признаков, и\u00A0у\u00A0каждого оговорка, где приём законен.'],
   ['grammar', 'Грамматика и\u00A0стиль', 'Согласование, плеоназмы, управление, деепричастия, омофоны.'],

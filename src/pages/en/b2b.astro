@@ -38,9 +38,9 @@ const exact = (price: string) => price.replace('from ', '');
         <a class="btn" href={`mailto:${MAIL}`}><span>Write to <span class="nw">{MAIL}</span></span></a>
       </div>
       <Rows layout="three">
-        <Row name="Consultation" facts={`${rub(COMPANY.consult.value)} · plan in 3 working days`}><p>An hour’s call, a check of two of your texts and a written plan.</p></Row>
-        <Row name="Setup" facts={`${rub(COMPANY.setup.value)} · 10 working days`}><p>The skill in one AI tool, a file with your style and two rounds of edits.</p></Row>
-        <Row name="Training" facts={`${rub(COMPANY.training.value)} for a group of up to 15`}><p>Two hours online on your own texts: how to ask for a review and how to read the edits.</p></Row>
+        <Row name="Consultation" price={rub(COMPANY.consult.value)} facts="plan in 3 working days"><p>An hour’s call, a check of two of your texts and a written plan.</p></Row>
+        <Row name="Setup" price={rub(COMPANY.setup.value)} facts="10 working days"><p>The skill in one AI tool, a file with your style and two rounds of edits.</p><p>I do not work with {COMPANY_EN.notTried} yet. Not sure whether your tool will do? Ask before you pay: I answer within 2 working days.</p></Row>
+        <Row name="Training" price={rub(COMPANY.training.value)} facts="for a group of up to 15"><p>Two hours online on your own texts: how to ask for a review and how to read the edits.</p></Row>
       </Rows>
       <div class="rows rows--side">
         <div>
@@ -52,6 +52,25 @@ const exact = (price: string) => price.replace('from ', '');
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-who">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-who" class="headline">Who it is for and where it helps</h2>
+        <p class="lead">The skill is free and open under the MIT licence, and you can install it yourselves. An integration is for a team where several people and AI agents write in Russian and the rules have to be the same for all.</p>
+      </div>
+      <Rows layout="two">
+        <Row name="Services for writers and journalists"><p>If a model writes text in your service, the <span class="nw">ru-text</span> rules can be added to its instructions. I will suggest what to take in full and what to shorten.</p></Row>
+        <Row name="Managing editors"><p>Before publication an AI agent reviews the text: officialese (the heavy style of Russian paperwork), typography mistakes, “experts note” without the name of an expert. Every finding names its rule, and the source file does not change. I will build such a review into the way you work.</p></Row>
+        <Row name="Communication agencies"><p>An AI agent proofreads a draft before it goes to the client and fixes phrases like “not just a service but a whole ecosystem”. I will write down the style of each client as rules in a file of its own.</p></Row>
+        <Row name="Translation and localisation agencies"><p>Machine translation leaves straight quotation marks, a decimal point (Russian uses a comma) and a hyphen in place of a dash. The skill sets Russian typography, and I will write down the client’s glossary as rules.</p></Row>
+        <Row name="Documentation and interfaces"><p>The skill is installed in the repository of the project, and the AI agents of the team write with it. The glossary of the product becomes a rule: one concept, one word.</p></Row>
+        <Row name="Correspondence and a knowledge base"><p>An AI agent proofreads letters and instant messages by the rules of business correspondence, and help articles by the rules of information style, short and factual prose. I will write down the tone and the standard of your company separately.</p></Row>
+        <Row name="Publishers"><p>Before layout an AI agent sets Russian typography in a translated manuscript and marks calques from English. Quotations stay as they are, the literary style is set by you, and I will write down your house rules separately.</p></Row>
+        <Row name="Another task"><p>If your process is like none of these, describe it <a href={TG} {...OUTSIDE}>in a message</a>, and I will suggest where the skill fits in.</p></Row>
+      </Rows>
     </div>
   </section>
 
@@ -67,32 +86,13 @@ const exact = (price: string) => price.replace('from ', '');
             <Go page="how" hash="edit" text="What an edit looks like" />
           </div>
         </Fold>
-        <Fold id="setup" name="Setup" way="what is included and what I do not do yet">
-          <p>I do the setup: I install the skill in one of your team’s AI tools and add a review before a text goes out. Your style goes into a file of its own: tone, forms of address, terms, what to avoid. Where it conflicts with the rules of <span class="nw">ru-text</span>, your file decides. It takes 10 working days from the day you send me your rules and sample texts. The price includes two rounds of edits, an hour of demonstration for the team and answers to questions for 30 more days. I do not work with {COMPANY_EN.notTried} yet. You pay for the subscription to the AI tool.</p>
+        <Fold id="setup" name="Setup" way="what the price includes">
+          <p>I do the setup: I install the skill in one of your team’s AI tools and add a review before a text goes out. Your style goes into a file of its own: tone, forms of address, terms, what to avoid. Where it conflicts with the rules of <span class="nw">ru-text</span>, your file decides. It takes 10 working days from the day you send me your rules and sample texts. The price includes two rounds of edits, an hour of demonstration for the team and answers to questions for 30 more days. You pay for the subscription to the AI tool.</p>
         </Fold>
         <Fold id="training" name="Training" way="two hours on your texts">
           <p>I show the team how to ask for a review and how to read the rule behind an edit: it is named, and you can argue with it. The training is two hours online, on your texts. If I do the setup, an hour of demonstration is already included in its price.</p>
         </Fold>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="h-who">
-    <div class="container grid">
-      <div class="sec__head">
-        <h2 id="h-who" class="headline">Who it is for</h2>
-        <p class="lead">The skill is free and open under the MIT licence, and you can install it yourselves. An integration is for a team where several people and AI agents write in Russian and the rules have to be the same for all.</p>
-      </div>
-      <Rows layout="two">
-        <Row name="Services for writers and journalists"><p>If a model writes text in your service, the <span class="nw">ru-text</span> rules can be added to its instructions. I will suggest what to take in full and what to shorten.</p></Row>
-        <Row name="Managing editors"><p>Before publication an AI agent reviews the text: officialese (the heavy style of Russian paperwork), typography mistakes, “experts note” without the name of an expert. Every finding names its rule, and the source file does not change. I will build such a review into the way you work.</p></Row>
-        <Row name="Communication agencies"><p>An AI agent proofreads a draft before it goes to the client and fixes phrases like “not just a service but a whole ecosystem”. I will write down the style of each client as rules in a file of its own.</p></Row>
-        <Row name="Translation and localisation agencies"><p>Machine translation leaves straight quotation marks, a decimal point (Russian uses a comma) and a hyphen in place of a dash. The skill sets Russian typography, and I will write down the client’s glossary as rules.</p></Row>
-        <Row name="Documentation and interfaces"><p>The skill is installed in the repository of the project, and the AI agents of the team write with it. The glossary of the product becomes a rule: one concept, one word.</p></Row>
-        <Row name="Correspondence and a knowledge base"><p>An AI agent proofreads letters and instant messages by the rules of business correspondence, and help articles by the rules of information style, short and factual prose. I will write down the tone and the standard of your company separately.</p></Row>
-        <Row name="Publishers"><p>Before layout an AI agent sets Russian typography in a translated manuscript and marks calques from English. Quotations stay as they are, the literary style is set by you, and I will write down your house rules separately.</p></Row>
-        <Row name="Another task"><p>If your process is like none of these, describe it <a href={TG} {...OUTSIDE}>in a message</a>, and I will suggest where the skill fits in.</p></Row>
-      </Rows>
     </div>
   </section>
 

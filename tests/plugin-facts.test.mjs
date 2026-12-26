@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
-import { TELLS, addendaFiles, tellsOf, versionsOf, manifestVersion, contextKb, ALWAYS_READ, READ_ON_DEMAND } from '../src/lib/plugin-facts.ts';
+import { TELLS, addendaFiles, tellsOf, versionsOf, manifestVersion, fullCheckTokens, ALWAYS_READ, READ_ON_DEMAND, TOKENS_PER_KB } from '../src/lib/plugin-facts.ts';
 
 const ad = (n) => `## AD-${n}. English title ${n} (русское название ${n})\n\ntext\n`;
 const addenda = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => ad(from + i)).join('\n');
@@ -60,28 +60,27 @@ test('manifestVersion: a semver string, or undefined when the manifest states no
   } finally { for (const d of [a, b, c]) rmSync(d, { recursive: true, force: true }); }
 });
 
-test('contextKb: the descriptions, the file of a call, the least and the most of a full check; a skill without a description stops the build', () => {
+test('fullCheckTokens: the skill and its reference files, at the measured tokens of a kilobyte, to five thousand', () => {
   const dir = mkdtempSync(join(tmpdir(), 'plugin-'));
   try {
-    const skill = (name, bytes) => {
-      mkdirSync(join(dir, 'skills', name), { recursive: true });
-      const head = `---\nname: ${name}\ndescription: >\n  ${'a'.repeat(511)}\n  b\n---\n`;
-      writeFileSync(join(dir, 'skills', name, 'SKILL.md'), head + 'x'.repeat(bytes - head.length));
-    };
-    skill('ru-text', 4096); skill('ru-check', 8192); skill('ru-score', 2048);
-    mkdirSync(join(dir, 'skills/ru-text/references'));
-    for (const f of [...ALWAYS_READ, ...READ_ON_DEMAND]) writeFileSync(join(dir, 'skills/ru-text/references', f), 'x'.repeat(1024));
-    // 3 × 513 bytes = 1.5 KB; 8 + 6 files of 1 KB; six more on demand
-    assert.deepEqual(contextKb(dir), { before: '1,5', call: 4, index: 1, full: 14, fullMost: 20 });
-    writeFileSync(join(dir, 'skills/ru-score/SKILL.md'), 'no description');
-    assert.throws(() => contextKb(dir), /ru-score\/SKILL\.md has no folded description/);
+    mkdirSync(join(dir, 'skills/ru-text/references'), { recursive: true });
+    // ten files of 20 KB, two of 25: 200 and 250 KB
+    for (const f of ALWAYS_READ) writeFileSync(join(dir, 'skills/ru-text/references', f), 'x'.repeat(20 * 1024));
+    for (const f of READ_ON_DEMAND) writeFileSync(join(dir, 'skills/ru-text/references', f), 'x'.repeat(25 * 1024));
+    assert.equal(TOKENS_PER_KB, 343);
+    assert.deepEqual(fullCheckTokens(dir, 3500), { least: 70000, most: 90000 }); // 72 100 and 89 250
+    writeFileSync(join(dir, 'skills/ru-text/references', ALWAYS_READ[0]), 'x'.repeat(40 * 1024));
+    assert.deepEqual(fullCheckTokens(dir, 3500), { least: 80000, most: 95000 });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 const real = new URL('../plugin-src/', import.meta.url);
-test('contextKb: every file of the real plugin is either always read, read on demand, or not a rule file', () => {
+test('fullCheckTokens: every file of the real plugin is either always read, read on demand, or not a rule file; the skill names the ten it always reads', () => {
   const files = readdirSync(new URL('skills/ru-text/references/', real));
   assert.deepEqual(files.filter((f) => ![...ALWAYS_READ, ...READ_ON_DEMAND].includes(f)).sort(), ['scoring.md', 'sources.md']);
+  const order = /^## Check order\n([\s\S]*?)(?=^## )/m.exec(readFileSync(new URL('skills/ru-check/SKILL.md', real), 'utf8'))[1];
+  for (const f of [...ALWAYS_READ, ...READ_ON_DEMAND]) assert.ok(order.includes(f), `${f} is not in the check order`);
+  assert.match(order.replace(/\s+/g, ' '), /read `addenda\.md` and all four files it names/);
 });
 
 test('the real plugin: seventeen tells, a changelog with versions', { skip: !existsSync(new URL('README.md', real)) }, () => {

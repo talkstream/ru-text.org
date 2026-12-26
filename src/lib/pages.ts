@@ -126,11 +126,11 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
   privacy: {
     ru: {
       title: 'Политика конфиденциальности\u00A0— ru-text',
-      description: 'У\u00A0навыка ru-text нет сервера, учётных записей и\u00A0аналитики, издатель не\u00A0получает ваших данных. Какие данные участвуют в\u00A0запросе и\u00A0чего ru-text не\u00A0делает.',
+      description: 'У\u00A0навыка ru-text нет сервера, учётных записей и\u00A0аналитики, издатель не\u00A0получает ваших данных. Какие данные участвуют в\u00A0запросе, что считает сайт и\u00A0как отказаться.',
     },
     en: {
       title: 'Privacy policy — ru-text',
-      description: 'ru-text has no server, accounts or analytics, and the publisher receives none of your data. What takes part in a request and what ru-text does not do.',
+      description: 'The ru-text skill has no server, accounts or analytics, and the publisher receives none of your data. What takes part in a request, what the site counts and how to refuse.',
     },
   },
   terms: {

@@ -1,0 +1,34 @@
+---
+// The whole answer of an AI to one request, with the skill and without it, as each came: nothing is mended, chosen or cut (src/data/answer.json).
+// Whose answer it is and how long it took stands over each; which is better the page does not say. The table of the answer is a table of the site, so
+// it has the whole width of the grid. A line ends where the answer ends it: a signature stands under its greeting.
+import { getEntry, render } from 'astro:content';
+import ANSWER from '../data/answer.json';
+import { ruDate } from '../lib/format';
+import { OUTSIDE } from '../lib/links';
+import { localeOf } from '../lib/locale';
+import { longDate } from '../lib/roadmap';
+import { REPO } from '../lib/site';
+import Fold from './Fold.astro';
+import Ru from './Ru.astro';
+
+const en = localeOf(Astro.currentLocale) === 'en';
+const ru = en ? 'ru' : undefined;
+const whole = async (id: 'with' | 'without') => (await render((await getEntry('answers', id))!)).Content;
+const With = await whole('with');
+const Without = await whole('without');
+/** The file of the letter is wrapped by hand; the line under the closing words is the signature. */
+const letter = ANSWER.text.split('\n\n').map((p) => p.replace(/(?<!,)\n/g, ' '));
+const where = `${REPO}/tree/main/${ANSWER.file.replace(/\/[^/]+$/, '')}`;
+---
+<Fold id="answer" name={en ? 'The whole answer, with the skill and without it' : 'Ответ целиком, с&nbsp;навыком и&nbsp;без&nbsp;него'}>
+  {en
+    ? <p>The request is <Ru t={ANSWER.asked} en="Proofread this text" />, the text is a business letter in which Pyotr asks Ivan for a meeting about a project. {ANSWER.model} answered both times, on {longDate(ANSWER.on, 'en')}. The letter is in <a href={where} {...OUTSIDE}>the open set</a>.</p>
+    : <p>Просьба «{ANSWER.asked}», текст&nbsp;— деловое письмо из&nbsp;<a href={where} {...OUTSIDE}>открытого набора</a>. Оба раза отвечала модель {ANSWER.model}, {ruDate(ANSWER.on)}&nbsp;года.</p>}
+  <h4 class="h3">{en ? 'The letter' : 'Письмо'}</h4>
+  <div class="prose answer" lang={ru} data-nbsp-exempt="example">{letter.map((p) => <p>{p}</p>)}</div>
+  <h4 class="h3">{en ? <>With <span class="nw">ru-text</span> {ANSWER.version}: {ANSWER.seconds.with} seconds</> : <>С&nbsp;навыком <span class="nw">ru-text</span> {ANSWER.version}: {ANSWER.seconds.with}&nbsp;секунд</>}</h4>
+  <div class="prose answer" id="answer-with" lang={ru} data-nbsp-exempt="example"><With /></div>
+  <h4 class="h3">{en ? `Without the skill: ${ANSWER.seconds.without} seconds` : <>Без навыка: {ANSWER.seconds.without}&nbsp;секунд</>}</h4>
+  <div class="prose answer" id="answer-without" lang={ru} data-nbsp-exempt="example"><Without /></div>
+</Fold>

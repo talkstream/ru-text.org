@@ -29,6 +29,14 @@ test.describe('without JavaScript', () => {
   });
 });
 
+// Whoever has read the prices asks first whether this is for him, then how the work goes.
+test('the parts of the page follow the questions of its reader, in both languages', async ({ page }) => {
+  for (const path of ['/b2b/', '/en/b2b/']) {
+    await page.goto(path);
+    expect(await page.locator('main h2').evaluateAll((hs) => hs.map((h) => h.id)), path).toEqual(['h-who', 'h-how', 'product', 'h-deal', 'h-me', 'h-start']);
+  }
+});
+
 for (const width of [390, 1440]) {
   for (const scheme of ['light', 'dark'] as const) {
     test(`axe: no A or AA violations at ${width}, ${scheme} theme`, async ({ page }) => {
@@ -172,13 +180,15 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await page.evaluate(() => document.fonts.ready);
     const services = page.locator('section[aria-labelledby="h-b2b"] .rows--three > div');
     await expect(services.locator('dt')).toHaveText(['Консультация', 'Настройка', 'Обучение']);
-    await expect(services.locator('.rows__facts')).toHaveText([/^10\s000\s₽ · план за\s3\sрабочих дня$/, /^60\s000\s₽ · 10\sрабочих дней$/, /^30\s000\s₽ за\sгруппу до\s15\sчеловек$/]);
+    await expect(services.locator('.rows__price')).toHaveText([/^10\s000\s₽$/, /^60\s000\s₽$/, /^30\s000\s₽$/]);
+    await expect(services.locator('.rows__facts')).toHaveText([/^план за\s3\sрабочих дня$/, /^10\sрабочих дней$/, /^за\sгруппу до\s15\sчеловек$/]);
+    await expect(services.nth(1)).toContainText(/С\sYandexGPT и\sГигаЧатом пока не\sработаю\./);
     // A computer shows all three, a phone the first.
     const seen = await services.evaluateAll((els, h) => els.filter((e) => e.getBoundingClientRect().bottom <= h && getComputedStyle(e).borderTopWidth === '0px').length, height);
     expect(seen).toBe(width === 1440 ? 3 : 1);
     await expect(page.locator('section[aria-labelledby="h-b2b"]')).toContainText('Договор и счёт — от ИП');
     await expect(page.locator('section[aria-labelledby="h-b2b"]')).toContainText('Все цены без НДС.');
-    // What is asked before a letter is answered here, a phrase each: the texts, the end of the project, the licence, which begins with 3.1.
+    // What is asked before a letter is answered under the services, a phrase each: the texts, the end of the project, the licence, which begins with 3.1.
     // Nothing leads down the page for it; the whole answers stand under «Перед договором» and «Встроить в свой продукт».
     const said = page.locator('section[aria-labelledby="h-b2b"] .rows--side .tight > p');
     await expect(said).toHaveText([
@@ -187,9 +197,6 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
       /^Свой продукт\? Навык можно встроить бесплатно, по\sлицензии MIT\. Лицензия на\sдвижок\s— от\s120\s000\s₽ в\sгод, с\sверсии\s3\.1\.$/,
     ]);
     await expect(page.locator('section[aria-labelledby="h-b2b"] .go')).toHaveCount(0);
-    // On a computer the first two are whole on the first screen, and the third begins there.
-    const [second, third] = [(await said.nth(1).boundingBox())!, (await said.last().boundingBox())!];
-    if (width === 1440) { expect(second.y + second.height).toBeLessThanOrEqual(height); expect(third.y + 24).toBeLessThanOrEqual(height); }
   });
 }
 
@@ -219,12 +226,13 @@ test('«Встроить в свой продукт»: licence, contract, models
   expect((await page.locator('main').innerText()).replace(/\s+/g, ' ')).toMatch(/2 рабочих дня/);
 });
 
-test('the details of the three services open in their lines; what the setup does not cover is said there; the author has a heading of his own', async ({ page }) => {
+test('the details of the three services open in their lines; what the setup does not cover is said at its price and not again; the author has a heading of his own', async ({ page }) => {
   await page.goto('/b2b/');
   const folds = page.locator('section[aria-labelledby="h-how"] .fold');
   await expect(folds.locator('h3')).toHaveText(['Консультация', 'Настройка', 'Обучение']);
   for (const f of await folds.all()) { await expect(f.locator('.fold__body')).toBeHidden(); await f.locator('summary').click(); await expect(f.locator('.fold__body')).toBeVisible(); }
-  await expect(folds.nth(1)).toContainText(/С\sYandexGPT и\sГигаЧатом пока не\sработаю\. Подписку на/);
+  await expect(folds.nth(1)).toContainText(/Подписку на\sИИ-инструмент оплачиваете вы\./);
+  expect((await page.locator('main').innerText()).match(/YandexGPT и\sГигаЧатом пока не\sработаю/g)).toHaveLength(1);
   await expect(page.locator('section[aria-labelledby="h-me"]')).toContainText('Учу ИИ писать по-русски');
   await expect(page.locator('section[aria-labelledby="h-start"]')).not.toContainText('Учу ИИ');
 });

@@ -24,7 +24,7 @@ test('red: old numbers, a date ahead, a new release line, a place counted twice'
   assert.deepEqual(factsProblems(facts, after(on, -1)), []);
   assert.match(factsProblems(facts, after(on, -3)).join(), /ahead of today/);
   assert.match(factsProblems({ ...facts, numbersOn: 'soon' }, new Date()).join(), /not a date/);
-  assert.match(factsProblems({ ...facts, latestRelease: '3.0.0' }, after(on, 0)).join(), /read it again/);
+  assert.match(factsProblems({ ...facts, latestRelease: '3.1.0' }, after(on, 0)).join(), /read it again/);
   assert.deepEqual(factsProblems({ ...facts, latestRelease: `${data.WRITTEN_FOR}.7` }, after(on, 0)), []);
   assert.match(factsProblems({ ...facts, places: ['Codex', 'Codex'] }, after(on, 0)).join(), /twice/);
 });
@@ -55,10 +55,10 @@ function drift(list) {
 
 test('the two languages agree in every pair: numbers, slots, links; the rows and states are one structure', () => {
   assert.deepEqual(drift(pairs), []);
-  assert.equal(pairs.length, 145);
+  assert.equal(pairs.length, 144);
   const rows = data.PLACES.flatMap((g) => g.rows);
   assert.equal(rows.length, 13);
-  for (const r of rows) for (const c of [r.now, r.v30, r.v31]) assert.ok(c === 'none' || c === 'same' || (c.ru && c.en));
+  for (const r of rows) for (const c of [r.now, r.v31]) assert.ok(c === 'none' || c === 'same' || (c.ru && c.en));
 });
 
 test('red: a number, a link, a slot that differs, a text that is missing or left in Russian', () => {
@@ -71,7 +71,9 @@ test('red: a number, a link, a slot that differs, a text that is missing or left
 });
 
 test('every place of the «now» column has an instruction, and the other way round', () => {
-  const now = data.PLACES.flatMap((g) => g.rows).filter((r) => typeof r.now !== 'string').flatMap((r) => r.name.en.split(/, | and (?!app)/));
+  // «By the help of the service» is not an instruction of ours: such a row is «now» and is not in the count of the page.
+  const ours = data.PLACES.flatMap((g) => g.rows).filter((r) => typeof r.now !== 'string' && !/help of the service/.test(r.now.en));
+  const now = ours.flatMap((r) => r.name.en.replace(/, (?:a|coding) .*assistants?$/, '').replace(' and other chats', '').split(/, | and (?!app)/));
   assert.deepEqual([...now].sort(), [...facts.places].sort());
 });
 

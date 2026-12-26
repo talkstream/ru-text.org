@@ -73,7 +73,7 @@ test('4. nothing moves at the load or at a scroll but the line under the header;
     await frames(page);
     expect((await heard(page)).filter((s) => !line.test(s)), `/${path} at a scroll`).toEqual([]);
   }
-  for (const [path, place] of [['rules/#r21', 'trace of span.tbl__rule'], ['rules/#punctuation', 'trace of h2.headline'], ['ai-text/#ad-9', 'trace of h3.title'], ['how/#limits', 'trace of dt.title'], ['install/#cursor', 'trace of summary'], ['install/#not-loaded', 'trace of summary']]) {
+  for (const [path, place] of [['rules/#r21', 'trace of span.tbl__rule'], ['rules/#punctuation', 'trace of h2.headline'], ['ai-text/#ad-9', 'trace of h3.title'], ['how/#limits', 'trace of dt.title'], ['install/#cursor', 'trace of summary'], ['install/#not-loaded', 'trace of span']]) {
     await page.goto('about:blank');
     await go(page, path);
     await frames(page);
@@ -90,7 +90,7 @@ test('4. a style sheet that comes late finds nothing to move: no button fades ou
       await page.goto('about:blank');
       await go(page, path);
       await frames(page);
-      expect((await heard(page)).filter((s) => !/^border-(top|right|bottom|left)-color of header/.test(s)), `/${path}, ${late} ms late`).toEqual(path.includes('#') ? ['trace of summary'] : []);
+      expect((await heard(page)).filter((s) => !/^border-(top|right|bottom|left)-color of header/.test(s)), `/${path}, ${late} ms late`).toEqual(path.includes('#') ? [`trace of ${path.endsWith('not-loaded') ? 'span' : 'summary'}`] : []);
     }
   }
 });
@@ -170,7 +170,8 @@ test('3. an address finds its line open at once, so the jump has the page at its
     const at = await page.evaluate(async (id) => {
       location.hash = id;
       await new Promise((r) => addEventListener('hashchange', r, { once: true }));
-      const d = document.getElementById(id)!.closest('details')!;
+      const at = document.getElementById(id)!;
+      const d = at.closest('details') ?? at.querySelector('details')!;
       const one = [d.getBoundingClientRect().height, d.getBoundingClientRect().top];
       await new Promise((r) => setTimeout(r, 300));
       return { one, two: [d.getBoundingClientRect().height, d.getBoundingClientRect().top], open: d.open };
@@ -193,8 +194,8 @@ const choose = (page: Page, to: string) => page.evaluate((to) => {
   for (const t of shown()) if (under(t) === was.has(t) && !t.parentElement!.closest('.btn, h2, .choices, .vh')) wrong.push(`${was.has(t) ? 'stood and moves' : 'new and stands'}: ${t.textContent!.trim().slice(0, 30)}`);
   return { wrong, moving: moving.length };
 }, to);
-/** Laid open too: the help of the third step changes its words with the choice. */
-const helpOpen = (page: Page) => page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('.start .fold').forEach((d) => { d.open = true; }));
+/** Laid open: the help inside a way comes with it. The help of the third step shuts with a choice: another program is asked about anew. */
+const helpOpen = (page: Page) => page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('.start .way .fold').forEach((d) => { d.open = true; }));
 
 for (const [path, ways] of [['', WAYS.slice(0, 4)], ['install/', WAYS]] as const) {
   test(`2. /${path}: a choice brings in the new words, all of them and nothing else; the buttons and the headings stand`, async ({ page }) => {
@@ -229,9 +230,10 @@ test('2. a line that was jumped to and is shown again by a choice leaves no seco
   await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
   await frames(page);
   await heard(page);
-  await page.locator('summary:has(#not-loaded)').click();
+  // The answer brings its help in, as a whole and once.
+  await page.locator('[data-answer="no"]').click();
   await frames(page);
-  expect((await heard(page)).filter((s) => s.startsWith('come'))).toEqual([]);
+  expect((await heard(page)).filter((s) => s.startsWith('come'))).toEqual(['come of div']);
 });
 async function watchNow(page: Page) {
   await page.evaluate(() => {

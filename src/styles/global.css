@@ -154,6 +154,7 @@ nav a:active, .legal a:active, .nav-menu :is(summary, button):active, .choice:ac
   /* The words a press has changed go out for one frame and come in. The buttons, the grounds and the headings of the steps stand. */
   @keyframes come { from { opacity: 0; } }
   p.is-new, div.is-new > :not(.btn, .way__row), div.is-new > .way__row > :not(.btn), .copy__words > span { animation: come var(--t); }
+  html.js .reply:not(:target) > :is(#next, #help) { animation: come var(--t); }
   html.js .ex__notes li > * { opacity: 0; }
   html.js .ex__notes li.is-on > * { opacity: 1; transition: opacity var(--t); }
 
@@ -171,7 +172,7 @@ nav a:active, .legal a:active, .nav-menu :is(summary, button):active, .choice:ac
     to { box-shadow: 0 0 0 var(--trace, 8px) transparent; }
   }
   main :is(h2, dt):target, main li:target > :first-child, main tr:target .tbl__rule { width: fit-content; }
-  main :is(h2, dt):target, main li:target > :first-child, main tr:target .tbl__rule, .fold > summary:has(:target) { animation: trace var(--motion-dur-3) var(--motion-ease-out); }
+  main :is(h2, dt):target, main li:target > :first-child, main tr:target .tbl__rule, .fold > summary:has(:target), html.js .reply:target #h-reply { animation: trace var(--motion-dur-3) var(--motion-ease-out); }
   .fold > summary { --trace: 0; }
   /* A choice that shows the line again is no jump. */
   .is-new .fold > summary { animation: none; }
@@ -235,7 +236,7 @@ main > :last-child { padding-bottom: 0; }
 @media (max-width: 600px) {
   main { padding-top: var(--space-step-2); }
   /* The longest word of a title («использования», «конфиденци-альности») must fit the column of a 320 px phone on either face. */
-  .display { font-size: min(var(--f-display), 9.4vw); }
+  .display { font-size: min(var(--f-display), 8.8vw); }
   .actions { flex-direction: column; align-items: stretch; }
 }
 @media (min-width: 1120px) {
@@ -244,8 +245,6 @@ main > :last-child { padding-bottom: 0; }
   .sec--aside > .grid { align-items: first baseline; }
   .sec--aside .sec__head { grid-column: 1 / span 4; position: sticky; top: calc(var(--bar) + var(--space-step-2)); }
   .sec--aside .sec__head ~ * { grid-column: 5 / -1; margin-top: 0; }
-  /* The loud one: 144 of silence under it. Over it 96, so that its first line ends the first screen of a computer. */
-  .sec--loud { padding-block: 0 var(--space-step-5); }
 }
 
 /* ---------- Rows: a name and its text, a question and its answer (Rows.astro). ---------- */
@@ -253,7 +252,12 @@ main > :last-child { padding-bottom: 0; }
 .rows > * { display: grid; gap: var(--space-step-1) var(--gutter); align-content: start; }
 /* Under words that open a list the first row stands as far as the rows from each other. */
 .stack > p + .rows { margin-top: var(--space-step-2); }
+/* And what follows a list as far as they are, or it reads as the text of the last row. */
+.rows--stack + :is(p, .tight) { margin-top: var(--space-step-2); }
 .rows dd { display: grid; gap: var(--space-step-1); justify-items: start; }
+/* A price has the weight and a line of its own, so that three of them are compared at a glance; its term is the next line. */
+.rows__price { font: var(--type-title-weight) var(--type-title-size) / var(--type-title-line) var(--ff); }
+.rows__price + .rows__facts { margin-top: calc(-1 * var(--space-step-1)); }
 @media (min-width: 601px) { .rows--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1120px) {
   .rows--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -282,6 +286,8 @@ ins { text-decoration: none; font-weight: 600; }
 
 /* ---------- What ru-text gives stands on grey: a rule, a command, a line to copy. ---------- */
 .codebox, .prose pre, .ex__notes li { padding: var(--space-step-2); background: var(--bg-2); }
+/* A code alone on its ground has 8 over it and under it: its lines have air of their own. */
+:is(pre.codebox, .prose pre) { padding-block: var(--space-step-1); }
 .codebox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-step-2); }
 .codebox__text, .prose pre { max-width: 100%; white-space: pre-wrap; overflow-wrap: break-word; font: var(--type-code-md-weight) var(--type-code-md-size) / var(--type-code-md-line) var(--mono); }
 :is(.codebox__text, .prose pre) code { font: inherit; }
@@ -289,6 +295,8 @@ ins { text-decoration: none; font-weight: 600; }
 .codebox__text--cmd { min-width: 0; overflow-wrap: anywhere; }
 .cmd { display: block; padding-left: 2ch; text-indent: -2ch; }
 .cmd + .cmd { margin-top: var(--space-step-1); }
+/* On a phone the ground of a code goes from edge to edge, as the open menu does, and the code stands on the edge of the page: a command takes fewer lines. */
+@media (max-width: 600px) { :is(.codebox, .prose pre) { width: auto; max-width: none; margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin) calc(var(--margin) - var(--space-step-1)); justify-self: stretch; } }
 @media (min-width: 601px) { .codebox { flex-direction: row; justify-content: space-between; align-items: center; } .codebox__text { flex: 1; } }
 /* Beside the button of a step a box has half of the page: up to 1120 its own button stands under the commands, or they are left a letter to a line. */
 @media (min-width: 601px) and (max-width: 1119px) { .way__text .codebox { flex-direction: column; align-items: flex-start; } .way__text .codebox__text { flex: none; } }
@@ -308,6 +316,8 @@ ins { text-decoration: none; font-weight: 600; }
 /* ---------- A line that opens (Fold.astro): the mark hangs in the margin, so the name keeps the edge of the page, and turns down. ---------- */
 .fold > summary { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; align-items: baseline; align-content: center; min-height: 48px; margin-left: -24px; padding-block: var(--space-step-1); cursor: pointer; list-style: none; }
 .fold > summary .icon { transform: translateY(4px); }
+/* On a phone the margin is as wide as the mark and its gap: the mark stands nearer to its words, or it touches the edge of the screen. */
+@media (max-width: 600px) { .fold > summary { grid-template-columns: 16px minmax(0, 1fr); margin-left: -20px; } }
 .fold[open] > summary .icon { transform: translateY(4px) rotate(90deg); }
 .fold__name { font: var(--type-title-weight) var(--type-title-size) / var(--type-title-line) var(--ff); }
 .fold__way { display: none; grid-column: 2; color: var(--fg-soft); text-wrap: balance; }
@@ -333,6 +343,8 @@ ins { text-decoration: none; font-weight: 600; }
 .choice::before { content: ''; flex: none; width: 20px; height: 20px; border: 1.5px solid var(--fg-faint); border-radius: 50%; }
 .choices--buttons, html.js .choices--links { display: none; }
 html.js .choices--buttons { display: grid; }
+/* The question, the first of the three steps, is as far from the lead as the steps are from each other; so it is on the home page. */
+.sec__head + .start { margin-top: calc(var(--space-step-2) - var(--space-step-3)); }
 .way { display: grid; gap: var(--space-step-2); }
 /* A button and its words. On a phone the words stand 8 under the button, theirs before they are the next thing's. */
 .way__row { display: flex; flex-direction: column; gap: var(--space-step-1); }
@@ -348,12 +360,22 @@ html.js .choices--buttons { display: grid; }
 .way__text .fold__body :is(.btn, .codebox, .nojs) { margin-block: var(--space-step-1); }
 .way__text .fold__body .codebox .btn { margin-block: 0; }
 .way > #platforms { margin-top: calc(-1 * var(--space-step-1)); }
+/* The question of step 3 stands on one line with its two answers, and what belongs to an answer comes under it. Without JavaScript nobody asks: the
+   help is a line that opens, and what to ask for next stands under it. */
+.reply { display: grid; gap: var(--space-step-1); justify-self: stretch; justify-items: start; }
+.reply__ask { display: none; }
+html.js .reply__ask { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-step-2); margin-block: calc(-1 * var(--space-step-1)); }
+#help { width: 100%; }
+html:not(.js) #help > .fold { margin-block: calc(-1 * var(--space-step-1)); }
+html.js #help > .fold > summary, html.js #help:not(:has(> [open])), html.js .reply:not(:has([data-answer='yes'][aria-pressed='true'])) > #next { display: none; }
 .way__text > .codebox { margin-top: var(--space-step-1); }
-/* On /install/ the phrase and the commands stand side by side, so that the third step stays on the first screen of a computer. */
+/* On /install/ the phrase and the commands stand side by side, so that the third step stays on the first screen of a computer. On a phone the commands
+   go first with the version under them, and both are on its first screen: the phrase is on the button above. */
 .way__pair { display: grid; gap: var(--space-step-2) var(--gutter); }
-.way__or { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: baseline; gap: var(--space-step-1) var(--space-step-2); }
-.way__or > pre { grid-column: 1 / -1; align-self: stretch; }
-@media (max-width: 600px) { .way__or { grid-template-columns: minmax(0, 1fr); justify-items: start; } .way__or > .btn { margin-top: var(--space-step-1); } .way__or > pre { justify-self: stretch; } }
+.way__or, .way__phrase { display: grid; gap: var(--space-step-1) var(--space-step-2); align-content: start; justify-items: start; }
+:is(.way__or, .way__phrase) > pre { justify-self: stretch; }
+.way__phrase > .label { max-width: var(--measure); }
+@media (max-width: 600px) { .way__or > .btn { margin-top: var(--space-step-1); } .owner { display: none; } }
 @media (min-width: 601px) {
   .choice { min-height: 48px; }
   .choices > :nth-child(n) { grid-column: auto; }
@@ -368,6 +390,11 @@ html.js .choices--buttons { display: grid; }
   .way__row:has(> .label) { grid-template-rows: auto 1fr; row-gap: var(--space-step-1); }
   .way__row:has(> .label) > .way__text { grid-row: 1 / span 2; align-content: start; }
   .way__row > .label { grid-column: 1 / span 3; align-self: start; }
+  .way__phrase { grid-row: 1; grid-template-rows: 1fr; align-content: stretch; }
+  .way__or { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: baseline; align-content: stretch; }
+  .way__or > :is(pre, .label) { grid-column: 1 / -1; }
+  .way__or > .btn { grid-area: 1 / 2; }
+  :is(.way__or, .way__phrase) > pre { align-self: stretch; }
 }
 /* A small tablet has room for the words of the button alone. */
 @media (min-width: 601px) and (max-width: 767px) { .way__row > .copy .icon { display: none; } }
@@ -376,6 +403,7 @@ html.js .choices--buttons { display: grid; }
   .choices--links, html.js .choices--buttons { display: flex; flex-wrap: wrap; column-gap: calc(var(--space-step-2) + 2 * var(--space-step-1)); }
   .way__row > .way__text { grid-column: 4 / span 8; }
   .way__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .way__or { grid-area: 1 / 2; }
 }
 /* Without JavaScript the address makes the choice: /install/#way-claude shows that way alone, /install/#copilot the list with its line, /#pravila the
    way with the rules in it, and the page stays at its beginning. The mark of the choice stands at the way on the screen; a copy button is not there,
@@ -390,9 +418,9 @@ html:not(.js) .start:has(#way-agent:target, #way-agent :target) .choice[href$='#
 html:not(.js) .start:has(#way-other:target, #way-other :target) .choice[href$='#way-other']::before { border: 6px solid var(--fg); }
 html:not(.js) .start:has(.way:target, .way :target) .way:not(:target):not(:has(:target)) { display: none; }
 html:not(.js) .way:is(:target, :has(:target)) { display: grid !important; }
-html:not(.js) .start:has(#way-chat:target, #way-chat :target) :is(.check, .start__more > p)[data-for='chat'] { display: block !important; }
+html:not(.js) .start:has(#way-chat:target, #way-chat :target) :is(.check, .start__more)[data-for='chat'] { display: block !important; }
 html:not(.js) .start:has(#way-chat:target, #way-chat :target) #check > [data-for='chat'] { display: inline !important; }
-html:not(.js) .start:has(#way-chat:target, #way-chat :target) :is(.check, .start__more > p, #check > span):not([data-for='chat']) { display: none; }
+html:not(.js) .start:has(#way-chat:target, #way-chat :target) :is(.check, #check > span):not([data-for='chat']) { display: none; }
 html:not(.js) .check p[hidden] { display: block !important; }
 html:not(.js) .check .stack[hidden] { display: flex !important; }
 html:not(.js) .way__row:not(:has(> a.btn)) > .way__text { grid-column: 1 / span 8; }
@@ -429,11 +457,14 @@ ol.list, .prose ol { list-style: decimal; }
 .prose li > :is(ul, ol) { margin-top: var(--space-step-1); }
 .prose blockquote { margin: 0; padding-left: var(--space-step-2); color: var(--fg-soft); }
 .prose hr { display: none; }
+/* A recorded answer keeps its own ends of lines: a signature stands under its greeting. */
+.answer p { white-space: pre-line; }
+.answer blockquote { display: grid; gap: var(--space-step-2); color: inherit; }
 :is(.prose, .list, td, dd) code { overflow-wrap: anywhere; }
 /* An address of mail never breaks inside the word; on the narrowest phone its button breaks after the verb. */
 main a[href^='mailto:']:not(.btn) { white-space: nowrap; }
-/* A line under each row, so that the eye keeps it across the columns. A table goes to the edge of the grid, and its second column stands on the second
-   axis of the page: the fourth column of eight, from 1120 the fifth of twelve. */
+/* A line under each row, so that the eye keeps it across the columns. Every table of the site has the whole width of the grid, and its second column
+   stands on the second axis of the page: the fourth column of eight, from 1120 the fifth of twelve. A table never stands beside a heading. */
 .tbl { width: 100%; border-collapse: collapse; }
 .tbl th, .tbl td { text-align: left; vertical-align: top; padding: var(--space-step-1) var(--space-step-2) var(--space-step-1) 0; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
 .tbl th { font-weight: 600; }
@@ -450,9 +481,8 @@ main a[href^='mailto:']:not(.btn) { white-space: nowrap; }
   .tbl--says tr > :nth-child(2) { width: 36.3%; }
 }
 @media (min-width: 1120px) {
-  /* Four columns of twelve; beside a heading that has stepped aside the table has eight, and its first column three of them. */
+  /* Four columns of twelve with their gaps. */
   .tbl tr > :first-child { width: 34.05%; width: calc(33.3333cqw + 8px); }
-  .sec--aside .tbl tr > :first-child { width: 38.7%; width: calc(25cqw + 6px); }
   .tbl--says tr > :nth-child(2) { width: 42.56%; width: calc(41.6667cqw + 10px); }
   /* Eight columns wide, a text would run over 68 characters: it stops two columns before the edge. */
   .tbl--phrases tr > :nth-child(2):last-child { padding-right: calc(16.6667cqw + 4px); }
@@ -475,8 +505,6 @@ main a[href^='mailto:']:not(.btn) { white-space: nowrap; }
 /* The number of a rule stands before its name, in a column of its own: whoever has been told a number goes down the numbers. */
 .tbl__rule { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-step-1); }
 /* «Не так — так»: what is right has the weight, as what an edit brought. On a phone the rule stands over its two forms. */
-@media (min-width: 601px) { .tbl.tbl--pairs tr > :first-child { width: 52%; width: calc(50cqw + 12px); } }
-@media (min-width: 1120px) { .tbl.tbl--pairs tr > :first-child { width: 52%; width: calc(33.3333cqw + 8px); } }
 .tbl--pairs tbody th { font-weight: 400; }
 .tbl--pairs tbody td:nth-child(2) { color: var(--fg-soft); }
 @media (max-width: 600px) {

@@ -1,6 +1,7 @@
 ---
 // How it works, in English (src/pages/how.astro). A request to the AI stays Russian and carries its meaning: the skills are called by Russian words.
 import Base from '../../layouts/Base.astro';
+import Answer from '../../components/Answer.astro';
 import CodeBox from '../../components/CodeBox.astro';
 import End from '../../components/End.astro';
 import Fold from '../../components/Fold.astro';
@@ -15,14 +16,17 @@ import { TELLS_EN } from '../../data/en/ai-text';
 import { TOKENS } from '../../data/install-checks';
 import { COMPARED, FULL_RUN, MODEL } from '../../data/measure';
 import { LINE } from '../../lib/copy';
-import { enNumber } from '../../lib/format';
+import { enNumber, thousands } from '../../lib/format';
+import { pluginDir } from '../../lib/install-paths';
 import { OUTSIDE } from '../../lib/links';
 import { SEO, title } from '../../lib/pages';
+import { fullCheckTokens } from '../../lib/plugin-facts';
 import { longDate } from '../../lib/roadmap';
 import { REPO, repoFile } from '../../lib/site';
 import { href } from '../../lib/url';
 
 const seo = SEO.how.en;
+const full = thousands(fullCheckTokens(pluginDir()));
 const sign = TELLS_EN[Number(FINDING.rule.slice(3))];
 const said = (ru: string) => `“<span lang="ru">${ru.replace(/ru-text/g, '<span class="nw">$&</span>')}</span>”`;
 const SKILLS = [
@@ -33,17 +37,32 @@ const SKILLS = [
 ---
 <Base title={seo.title} locale="en" path="how/" description={seo.description}>
   <Sec id="h-how" heading={title('how', 'en')} level={1}>
-    <Fragment slot="lead">You ask for a proofread. The AI opens the <span class="nw">ru-text</span> rules, applies them and names the rule behind every edit. You decide what to accept.</Fragment>
+    <Fragment slot="lead">You ask for a proofread. The AI opens the <span class="nw">ru-text</span> rules, applies them and says in words which rule is behind every edit. You decide what to accept.</Fragment>
   </Sec>
 
   <Sec id="ask" heading="What to ask for">
     <div class="stack">
       <Rows layout="three">
-        <Row name={said('Вычитай этот текст')}><p>“Proofread this text.” You get the corrected text and a list of edits: before, after and why.</p></Row>
-        <Row name={said('Прогони ru-text по\u00A0этому письму')}><p>“Run <span class="nw">ru-text</span> on this letter.” The full check, against every rule: each finding names the rule it comes from. The text itself does not change.</p></Row>
+        <Row name={said('Вычитай этот текст')}><p>“Proofread this text.” You get the corrected text and a list of edits: before, after and why. Ask for the number of a rule if you need it.</p></Row>
+        <Row name={said('Прогони ru-text по\u00A0этому письму')}><p>“Run <span class="nw">ru-text</span> on this letter.” The full check, against every rule: each finding has its rule and the number of the rule. The text itself does not change.</p></Row>
         <Row name={said('Оцени текст от\u00A00 до\u00A010')}><p>“Score the text from 0 to 10.” A score on each of five scales, and remarks, each with a quotation from the text.</p></Row>
       </Rows>
-      <p>If the AI does not recognise the second or the third request, ask it to install these two skills as well: <span class="nw">ru-check</span> and <span class="nw">ru-score</span>.</p>
+      <p>If the AI does not recognise the second or the third request, ask it to install <span class="nw">ru-check</span> (the check) and <span class="nw">ru-score</span> (the score) as well.</p>
+    </div>
+  </Sec>
+
+  <Sec id="edit" heading="What an edit looks like">
+    <div class="stack">
+      <dl class="pair">
+        <div><dt>Before</dt><dd><p lang="ru" data-nbsp-exempt="example">«<mark>{FINDING.before}</mark>»</p><p class="label">“Speed is not the main thing. The main thing is stability.”</p></dd></div>
+        <div><dt>After</dt><dd><p lang="ru">«<ins>{FINDING.after}</ins>»</p><p class="label">“The main thing is stability.”</p></dd></div>
+        <div><dt>Rule</dt><dd>{FINDING.rule}, a false contrast: nobody had mentioned speed before.</dd></div>
+      </dl>
+      <div class="tight">
+        <p class="label">From a full check: <span class="nw">ru-text</span> {TRIED.version} on {TRIED.model}</p>
+        <Go page="ai-text" hash={FINDING.rule.toLowerCase()} text={`${sign.name}, ${FINDING.rule}`} />
+      </div>
+      <div><Answer /></div>
     </div>
   </Sec>
 
@@ -63,20 +82,6 @@ const SKILLS = [
       <Row name="Your file does not change unless you ask"><p>A proofread gives you the corrected version and a list of changes. The rules tell the AI to change the file itself only if you have asked for that directly.</p></Row>
       <Row name="Quotations and code stay as they are"><p>The rules tell the AI to leave them alone, along with other people’s passages inside your document: it may comment on them but must not rewrite them.</p></Row>
     </Rows>
-  </Sec>
-
-  <Sec id="edit" heading="What an edit looks like" layout="aside">
-    <div class="stack">
-      <dl class="pair">
-        <div><dt>Before</dt><dd><p lang="ru" data-nbsp-exempt="example">«<mark>{FINDING.before}</mark>»</p><p class="label">“Speed is not the main thing. The main thing is stability.”</p></dd></div>
-        <div><dt>After</dt><dd><p lang="ru">«<ins>{FINDING.after}</ins>»</p><p class="label">“The main thing is stability.”</p></dd></div>
-        <div><dt>Rule</dt><dd>{FINDING.rule}, a false contrast: nobody had mentioned speed before.</dd></div>
-      </dl>
-      <div class="tight">
-        <p class="label"><span class="nw">ru-text</span> {TRIED.version} on {TRIED.model}</p>
-        <Go page="ai-text" hash={FINDING.rule.toLowerCase()} text={`${sign.name}, ${FINDING.rule}`} />
-      </div>
-    </div>
   </Sec>
 
   <Sec id="questions" heading="Questions" layout="aside">
@@ -113,28 +118,25 @@ const SKILLS = [
 
   <Sec id="check" heading="How accurate <span class='nw'>ru-text</span> is" layout="aside">
     <div class="stack">
-      <p>Of {FULL_RUN.places} mistakes in {FULL_RUN.keyed} texts <span class="nw">ru-text</span> found {FULL_RUN.found}, and in {FULL_RUN.clean} clean texts it flagged nothing it should not have. This is version {FULL_RUN.version} on {MODEL}, as of {longDate(FULL_RUN.on, 'en')}; <a href={`${REPO}/tree/main/tools/golden`} {...OUTSIDE}>the texts are open on GitHub</a>.</p>
-      <p>The model corrects the mistakes themselves almost as well without the rules: on {COMPARED.texts} long texts there is no visible difference. What the rules add is something else: behind an edit there is a written rule, which you can open, check and dispute.</p>
+      <p>Of {FULL_RUN.places} mistakes in {FULL_RUN.keyed} texts <span class="nw">ru-text</span> found {FULL_RUN.found}, and in {FULL_RUN.clean} clean texts it made one remark it should not have. This is version {FULL_RUN.version} on {MODEL}, as of {longDate(FULL_RUN.on, 'en')}; <a href={`${REPO}/tree/main/tools/golden`} {...OUTSIDE}>the texts are open on GitHub</a>.</p>
+      <p>Behind an edit there is a written rule, which you can open, check and dispute. The model corrects the mistakes themselves almost as well without the rules: on {COMPARED.texts} long texts there is no visible difference.</p>
       <div>
         <Fold id="not-passed" name="Where it goes wrong">
           <ul class="list">
-            <li>Numbers written as words: in <a href={`${REPO}/tree/main/${FULL_RUN.worst.file}`} {...OUTSIDE}>one of the texts</a> it missed all {FULL_RUN.worst.places}.</li>
+            <li>A text written for a search engine and not for a reader: in <a href={`${REPO}/tree/main/${FULL_RUN.worst.file}`} {...OUTSIDE}>one of these</a> it named the fault of the whole text but missed {FULL_RUN.worst.places - FULL_RUN.worst.found} mistakes of {FULL_RUN.worst.places}.</li>
             <li>In {FULL_RUN.keyed - FULL_RUN.keyedWhole - 1} more texts it missed some of the mistakes; in {FULL_RUN.keyedWhole} it found them all. Another {FULL_RUN.unlisted} texts are not in the count: their mistakes are described in prose, not in a list.</li>
-            <li>Unneeded remarks: {COMPARED.extra.with} on {COMPARED.texts} long texts, against {COMPARED.extra.without} from the same model without the rules.</li>
+            <li>With the rules the model finds fault more often: on {COMPARED.texts} long texts it made {COMPARED.extra.with} unneeded remarks against {COMPARED.extra.without} without the rules, and {COMPARED.extra.harmful.with} harmful ones against {COMPARED.extra.harmful.without}. A harmful remark is an edit that spoils correct text. Do not accept it: write <Ru t="Верни как было" en="Put it back as it was" /> and name the edit.</li>
+            <li>An unneeded remark looks like this: in <a href={`${REPO}/tree/main/${FULL_RUN.extra.file}`} {...OUTSIDE}>a clean text</a> it offered <span lang="ru">«{FULL_RUN.extra.became}»</span> (“we also discussed the dates”) instead of <span lang="ru">«{FULL_RUN.extra.was}»</span> (“we discussed the dates in the same way”), which was right.</li>
           </ul>
           <p>These {COMPARED.texts} texts contain {COMPARED.places} mistakes. The version and the model are the same: {COMPARED.version} on {MODEL}, as of {longDate(COMPARED.on, 'en')}. The texts are not public, so that the rules are not tuned to them.</p>
         </Fold>
         <Fold id="skills" name="For developers: the words, the commands, the quick check">
-          <table class="tbl tbl--stack">
-            <caption class="vh">The words, the skill and what comes back</caption>
-            <thead><tr><th scope="col">What you say</th><th scope="col">Skill</th><th scope="col">What comes back</th></tr></thead>
-            <tbody>
-              {SKILLS.map((s) => <tr><td data-label="What you say"><span lang="ru"><Name text={s.words} /></span>{' '}<span class="tbl__note"><Name text={s.mean} /></span></td><th scope="row"><span class="nw">{s.name}</span></th><td data-label="What comes back">{s.back}</td></tr>)}
-            </tbody>
-          </table>
+          <Rows>
+            {SKILLS.map((s) => <Row name={`<span class="nw">${s.name}</span>`}><p>Answers to <span lang="ru"><Name text={s.words} /></span> (<Name text={s.mean} />). Returns {s.back}.</p></Row>)}
+          </Rows>
           <p>In Claude Code the last two have commands, <span class="nw">/ru-text:ru-check</span> and <span class="nw">/ru-text:ru-score</span>; in other programs the words are enough. If an agent installed the skill, it also calls it by itself when the work is about the quality of Russian text.</p>
-          <p>An agent starts checking its own text with a quick pass: typography and stop words, the filler a text can do without. The full check runs after five remarks, after a single tell of AI-written text, or if the text is meant for publication: only the full rules say when a debatable phrase is allowed.</p>
-          <p>Before a call the three skills take up about {TOKENS.before} tokens. <Ru t="Вычитай" en="proofread" /> adds about {TOKENS.call} and the reference files it needs; <Ru t="прогони ru-text" en="run ru-text" />, about {enNumber(TOKENS.full)} and all the reference files. These are the numbers for Claude Code; yours may be one and a half times higher.</p>
+          <p>An agent starts checking its own text with a quick pass: typography and stop words, the filler a text can do without. The full check starts after five remarks, after a single tell of AI-written text, or if the text is meant for publication. Only the full rules say when a debatable phrase is allowed.</p>
+          <p>Before a call the three skills take up about {TOKENS.before} tokens. <Ru t="Вычитай" en="proofread" /> adds about {TOKENS.call} and the reference files it needs; <Ru t="прогони ru-text" en="run ru-text" />, about {enNumber(TOKENS.full)}, and from {enNumber(full.least)} to {enNumber(full.most)} together with all the reference files. These are the numbers for Claude Code; yours may be one and a half times higher.</p>
         </Fold>
       </div>
     </div>

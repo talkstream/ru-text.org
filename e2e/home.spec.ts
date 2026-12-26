@@ -18,6 +18,8 @@ test('five blocks: what it is, what I get, why, what still holds me, try it; eac
   const names = (id: string) => page.locator(`section[aria-labelledby="${id}"] dt`).evaluateAll((ds) => ds.map((d) => (d.textContent ?? '').replace(/\s+/g, ' ')));
   expect(await names('h-why')).toEqual(['Правило у каждой правки', 'Правила открыты', 'Последнее слово за вами']);
   expect(await names('h-before')).toEqual(['Куда уйдёт мой текст?', 'Чего ru-text не проверяет?', 'Я в России. Что мне подойдёт?', 'Кто это делает?', 'А если нас целая команда?']);
+  // A reader in Russia hears first of the AI he may have already.
+  await expect(page.locator('section[aria-labelledby="h-before"] .rows > div').nth(2).locator('p')).toHaveText(/^ChatGPT или\sClaude, если уже\sесть\. Нет\s— ГигаЧат или\s«Алиса»: для\sних есть короткие правила\.$/);
   const ways = page.locator('section[aria-labelledby="h-before"] .go');
   expect(await ways.evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.textContent]))).toEqual((['security', 'how', 'russia', 'about', 'b2b'] as Slug[]).map((s) => [`/${s}/`, title(s, 'ru')]));
   // What the measurement did not show is not said: that with the rules more mistakes are gone than without them.
@@ -209,7 +211,7 @@ test('the first frame of a phone says what it is, what it costs and where it wor
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
   const said = flat((await page.locator('.hero .sec__head, #choices').allInnerTexts()).join(' '));
-  for (const re of [/вычитай/i, /поправит русский текст и объяснит каждую правку/, /бесплатн/, /ChatGPT/, /Claude/, /«Алис[аеу]»/]) expect(said).toMatch(re);
+  for (const re of [/вычитай/i, /уберёт из поста, письма или статьи канцелярит, штампы нейросети и ошибки и объяснит каждую правку/, /бесплатн/, /ChatGPT/, /Claude/, /«Алис[аеу]»/]) expect(said).toMatch(re);
 });
 
 test('the example: a press on a marked place shows its reason and its edit; the paragraph starts within two phone screens', async ({ page }) => {
@@ -314,16 +316,15 @@ test('the first line of the example, with its waves, ends the first screen of a 
   expect(Math.abs(note.y - (title.y + 8))).toBeLessThanOrEqual(1);
 });
 
-test('the help on the first screen opens in its place: the short rules for whom the card did not open, the commands for whom the phrase is not enough', async ({ page, browserName, context }) => {
+test('the help on the first screen is in its place: the short rules at once for whom the card does not open, the commands for whom the phrase is not enough', async ({ page, browserName, context }) => {
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const card = page.locator('#way-chatgpt details');
-    await expect(card.locator('summary')).toHaveText(/^Карточка не\sоткрылась или нет\s«\+»$/);
-    await card.locator('summary').click();
-    await expect(card).toContainText(/Возьмите короткие правила: вставьте их\sв\sчат, а\sпод ними свой текст\. Ставить ничего не\sнужно\./);
-    await expect(page.locator('#way-chatgpt')).toBeVisible();
+    const card = page.locator('#way-chatgpt');
+    await expect(card.locator('details')).toHaveCount(0);
+    await expect(card).toContainText(/Есть\sли карточка у\sвас, зависит от\sтарифа и\sрегиона\. Нет\s— вставьте в\sчат короткие правила, а\sпод ними свой текст\./);
+    await expect(card.locator('.copy')).toHaveText('Скопировать правила');
     if (browserName === 'chromium') { await card.locator('.copy').click(); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(CHAT_RULES.text); }
     await page.locator('[data-way="agent"]').click();
     const commands = page.locator('#way-agent details');

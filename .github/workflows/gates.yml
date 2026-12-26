@@ -42,6 +42,10 @@ jobs:
         # The gates look at the site as it is; `npm run build`, the release build, stops while a price or a text waits for approval.
         run: timeout 60 npm run build:show
       - run: npm run check:html
+      - run: npm run check:tally
+      - run: npm run check:seo
+      - run: npm run check:copy
+      - run: npm run check:en
       - run: npm run check:budget
       - run: npm run check:nbsp
       - run: npm run check:private

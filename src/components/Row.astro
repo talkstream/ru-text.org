@@ -1,7 +1,7 @@
 ---
-// One row of Rows.astro: a name or a question, then its text. `id` makes the name an address. `facts` is what a reader looks for before he reads,
-// a price and a term: one line right under the name.
-interface Props { name: string; id?: string; facts?: string }
-const { name, id, facts } = Astro.props;
+// One row of Rows.astro: a name or a question, then its text. `id` makes the name an address. `price` and `facts` are what a reader looks for before he
+// reads: the price in a line of its own, so that three of them are compared at a glance, and the term, or a day, on the line under it.
+interface Props { name: string; id?: string; price?: string; facts?: string }
+const { name, id, price, facts } = Astro.props;
 ---
-<div><dt id={id} class="title" set:html={name} />{facts && <dd class="rows__facts">{facts}</dd>}<dd><slot /></dd></div>
+<div><dt id={id} class="title" set:html={name} />{price && <dd class="rows__price">{price}</dd>}{facts && <dd class="rows__facts">{facts}</dd>}<dd><slot /></dd></div>

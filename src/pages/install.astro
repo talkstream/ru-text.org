@@ -12,8 +12,10 @@ import Start from '../components/Start.astro';
 import { INSTALL_ANCHORS } from '../lib/anchors';
 import { PHRASE, PLATFORM_LABELS } from '../lib/copy';
 import { pluginDir } from '../lib/install-paths';
-import { contextKb } from '../lib/plugin-facts';
-import { COMMANDS, ADDRESSES, RELEASE_FEED, SHARED, onWindows } from '../lib/install-facts';
+import { thousands } from '../lib/format';
+import { fullCheckTokens } from '../lib/plugin-facts';
+import WinFolder from '../components/WinFolder.astro';
+import { COMMANDS, ADDRESSES, RELEASE_FEED, SHARED } from '../lib/install-facts';
 import { RELEASE, TOKENS } from '../data/install-checks';
 import { OUTSIDE } from '../lib/links';
 import { SEO, title } from '../lib/pages';
@@ -22,7 +24,7 @@ import { CHATGPT_CARD, CLAUDE_PLUGINS, REPO, repoFile } from '../lib/site';
 const seo = SEO.install.ru;
 const L = PLATFORM_LABELS;
 const nl = (xs: readonly string[]) => xs.join('\n');
-const context = contextKb(pluginDir());
+const full = thousands(fullCheckTokens(pluginDir()));
 // Cursor has been Grok Build since 30.11.2026 (grok.com/news/cursor-is-now-grok-build); people still know the old name, and the guide of the plugin keeps it.
 const CURSOR = `${L.cursor} (теперь Grok Build)`;
 // How each platform takes the skill: the second half of its line.
@@ -97,9 +99,6 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <CodeBox text={nl(COMMANDS.claudeSession)} label="Скопировать команды" />
         <h4 class="h3">В&nbsp;приложении Claude Desktop</h4>
         <p>Нажмите «+» у&nbsp;поля ввода и&nbsp;выберите «Add plugins». Если такого пункта нет, откройте «Plugins», затем «Browse plugins». Каталог <code>talkstream/<span class="nw">ru-text</span></code> сначала добавьте командой из&nbsp;терминала: приложение читает те же настройки.</p>
-        <h4 class="h3">Закрепить версию</h4>
-        <p>Допишите к&nbsp;адресу решётку, букву v и&nbsp;номер выпуска. Новые выпуски приходить не&nbsp;будут.</p>
-        <CodeBox text={nl(COMMANDS.claudePin)} label="Скопировать команды" />
         <h4 class="h3">Раздать команде</h4>
         <p>Выполните эти команды в&nbsp;папке проекта и&nbsp;сохраните в&nbsp;git файл <code>.claude/settings.json</code>. Плагин включится у&nbsp;всех, но&nbsp;скачать его каждый должен сам: вторую команду коллеги запускают у&nbsp;себя по&nbsp;разу.</p>
         <CodeBox text={nl(COMMANDS.claudeTeam)} label="Скопировать команды" />
@@ -109,11 +108,12 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <h4 class="h3">WSL</h4>
         <p>В&nbsp;приложении Claude Desktop <a href="https://code.claude.com/docs/en/desktop-wsl" {...OUTSIDE}>плагины недоступны</a> в&nbsp;сессиях WSL. В&nbsp;терминале внутри WSL попробуйте команды для Linux.</p>
         <h4 class="h3">Сколько контекста занимает</h4>
-        <p>Контекст&nbsp;— это то, что модель держит в&nbsp;памяти за&nbsp;одну сессию; его считают в&nbsp;токенах. До&nbsp;вызова три навыка занимают около {TOKENS.before}&nbsp;токенов. Просьба «вычитай» добавит около {TOKENS.call}&nbsp;токенов плюс нужные справочники. «Прогони <span class="nw">ru-text</span>»&nbsp;— около {TOKENS.full} плюс все справочники. Это числа версии {RELEASE}; у&nbsp;вас они могут быть в&nbsp;полтора раза больше. Свои покажет команда <code>claude plugin details <span class="nw">ru-text</span></code>; справочники она не&nbsp;считает. В&nbsp;килобайтах: до&nbsp;вызова&nbsp;— {context.before}; «вычитай»&nbsp;— {context.call + context.index} плюс справочники по&nbsp;задаче; «прогони <span class="nw">ru-text</span>»&nbsp;— со&nbsp;справочниками от&nbsp;{context.full} до&nbsp;{context.fullMost}.</p>
+        <p>Контекст&nbsp;— это то, что модель держит в&nbsp;памяти за&nbsp;одну сессию; его считают в&nbsp;токенах. До&nbsp;вызова три навыка занимают около {TOKENS.before}&nbsp;токенов. Просьба «вычитай» добавит около {TOKENS.call}&nbsp;токенов плюс нужные справочники. «Прогони <span class="nw">ru-text</span>»&nbsp;— около {TOKENS.full}, а&nbsp;вместе со&nbsp;всеми справочниками от&nbsp;{full.least} до&nbsp;{full.most}.</p>
+        <p>В&nbsp;Claude Code полную проверку ведёт отдельный подагент: справочники читает он, а&nbsp;в&nbsp;вашу сессию приходит только ответ. Это числа версии {RELEASE}; у&nbsp;вас они могут быть в&nbsp;полтора раза больше. Свои покажет команда <code>claude plugin details <span class="nw">ru-text</span></code>; справочники она не&nbsp;считает.</p>
         <h4 class="h3">На&nbsp;какой модели идёт полная проверка</h4>
         <p>На&nbsp;последней версии Sonnet с&nbsp;уровнем <code>effort: medium</code>&nbsp;— так записано в&nbsp;<a href={repoFile('skills/ru-check/SKILL.md')} {...OUTSIDE}>SKILL.md</a> навыка <span class="nw">ru-check</span>. Если Sonnet вам недоступен, переключитесь на&nbsp;последнюю версию Opus: <code>/model opus</code>.</p>
         <h4 class="h3">Обновление</h4>
-        <p>Автоматическое обновление включается так: наберите <code>/plugin</code>, откройте «Marketplaces» и&nbsp;выберите <span class="nw">ru-text</span>. Вручную&nbsp;— двумя командами, потом перезапустите Claude Code.</p>
+        <p>Автоматическое обновление включается так: наберите <code>/plugin</code>, откройте «Marketplaces», выберите <span class="nw">ru-text</span> и&nbsp;в&nbsp;его меню включите автообновление. Вручную&nbsp;— двумя командами, потом перезапустите Claude Code.</p>
         <CodeBox text={nl(COMMANDS.claudeUpdate)} label="Скопировать команды" />
         <h4 class="h3">Если ставили раньше</h4>
         <p>В&nbsp;каталоге <code>claude-community</code> осталась версия 2.0.1, и&nbsp;сам каталог закрывается. Если навык установлен оттуда, удалите его командой <code>claude plugin uninstall <span class="nw">ru-text</span>@claude-community</code> и&nbsp;поставьте заново командами из&nbsp;части «В&nbsp;терминале». Что стоит у&nbsp;вас, покажет <code>claude plugin list</code>.</p>
@@ -178,7 +178,7 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <h4 class="h3">macOS и&nbsp;Linux</h4>
         <CodeBox text={nl(COMMANDS.copy)} label="Скопировать команды" />
         <h4 class="h3">Windows</h4>
-        <p>Скачайте <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> с&nbsp;GitHub</a> и&nbsp;положите папку <code>skills\<span class="nw">ru-text</span></code> в&nbsp;<code>{onWindows(SHARED)}</code>. Нет такой папки&nbsp;— создайте.</p>
+        <p>Скачайте <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> с&nbsp;GitHub</a> и&nbsp;положите папку <code>skills\<span class="nw">ru-text</span></code> в&nbsp;<WinFolder of={SHARED} />. Нет такой папки&nbsp;— создайте.</p>
       </Fold>
 
       <Fold id="update" name="Обновление" way={'тем\u00A0же способом, каким ставили'}>
@@ -197,7 +197,7 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <h4 class="h3">Скопировали папку</h4>
         <p>Не&nbsp;повторяйте ту же команду: <code>cp -r</code> положит новую версию внутрь старой. Замените содержимое:</p>
         <CodeBox text={nl(COMMANDS.copyUpdate)} label="Скопировать команду" />
-        <p>Косые черты в&nbsp;конце обоих путей обязательны. Правки, которые вы внесли в&nbsp;папку, эта команда сотрёт. Если rsync нет (например, в&nbsp;Windows), удалите папку <span class="nw">ru-text</span> и&nbsp;скопируйте её заново.</p>
+        <p>Первая команда обновит скачанную копию, вторая заменит папку навыка. Косые черты в&nbsp;конце обоих путей обязательны. Правки, которые вы внесли в&nbsp;папку, эта команда сотрёт. Если rsync нет (например, в&nbsp;Windows), удалите папку <span class="nw">ru-text</span> и&nbsp;скопируйте её заново.</p>
         <p>Список изменений&nbsp;— на&nbsp;странице <Page slug="changelog" />.</p>
       </Fold>
 

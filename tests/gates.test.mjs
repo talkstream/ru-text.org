@@ -160,6 +160,17 @@ test('check-budget: a @font-face without unicode-range counts as downloaded, and
   assert.match(r.stdout, /of it fonts.*FAIL/);
 });
 
+test('check-budget: a script that runs is weighed as one, inline or a module; a data block is not', () => {
+  const noise = `"${randomBytes(3000).toString('base64')}"`;
+  for (const [tag, status] of [['script', 1], ['script type="module"', 1], ['script type="text/javascript"', 1], ['script type="application/ld+json"', 0], ['script type="application/json"', 0]]) {
+    const root = fakeSite();
+    writeFileSync(join(root, 'dist/index.html'), `<!doctype html><html lang="ru"><head><title>t</title><${tag}>${noise}</script></head><body><h1>x</h1></body></html>`);
+    const r = run('check-budget.mjs', ['--root', root]);
+    assert.equal(r.status, status, tag);
+    if (status) assert.match(r.stdout, /JS gzip.*FAIL/);
+  }
+});
+
 test('check-budget: every built page is measured, not only the RU home', () => {
   const r = run('check-budget.mjs', ['--root', fakeSite({ heavyPage: true })]);
   assert.equal(r.status, 1);
@@ -572,6 +583,87 @@ test('check-copy: English that answers the reader is no talk of the author', asy
   const { SELF_EN, selfTalk } = await import('../scripts/check-copy.mjs');
   for (const ok of ['No explicit ban, but this is not yet permission.', 'Such places go to a list called “Not&nbsp;verified”.', 'What does ru-text not check?', 'Found a wrong rule? Write to me.', 'As of 25 December 2026.', 'Installs in Gemini CLI 0.74.1. Source: geminicli.com', 'Of 156 mistakes ru-text found 141.', 'For YandexGPT there are no measurements yet.', 'To have it update by itself, press “Check for updates”.', 'The page “Install” opens in a new tab', '<span class="pending">a draft, not tried on the models</span>', '<div class="prose"><p>We found it</p></div>', 'How the score is calculated']) {
     assert.deepEqual(selfTalk(`<body><p>${ok}</p></body>`, SELF_EN), [], ok);
+  }
+});
+
+// ---------- check-tally ----------
+/** A site of the pages the contract names and one it does not; `on`: a release build. */
+async function tallyFixture(on, change = {}) {
+  const { TALLY, TALLY_ADDRESS, connectSrc } = await import('../src/lib/tally.ts');
+  const root = tmp();
+  for (const lang of ['', 'en/']) for (const name of [...TALLY.page.filter((p) => !lang || p !== '404'), 'dashboard']) {
+    const file = name === 'home' ? `${lang}index.html` : name === '404' ? '404.html' : `${lang}${name}/index.html`;
+    const address = on && name !== 'dashboard' ? TALLY_ADDRESS : undefined;
+    const html = `<!doctype html><html><head><meta http-equiv="content-security-policy" content="font-src 'self'; ${connectSrc(address)}; script-src 'self'"><link rel="canonical" href="https://ru-text.org/"><link rel="preload" href="/_astro/a.woff2"></head><body${name === 'dashboard' ? '' : ` data-page="${name}"`}${address ? ` data-tally="${address}"` : ''}><main><a href="https://github.com/talkstream/ru-text">x</a><img src="/a.png" alt=""></main><script type="application/ld+json">{"@context":"https://schema.org"}</script><script type="module">navigator.sendBeacon(t,'x');a.startsWith("https://t.me/")</script></body></html>`;
+    mkdirSync(join(root, 'dist', file, '..'), { recursive: true });
+    writeFileSync(join(root, 'dist', file), change[file] ? change[file](html) : html);
+  }
+  if (change.js) { mkdirSync(join(root, 'dist/_astro'), { recursive: true }); writeFileSync(join(root, 'dist/_astro/a.js'), change.js); }
+  if (change.css) { mkdirSync(join(root, 'dist/_astro'), { recursive: true }); writeFileSync(join(root, 'dist/_astro/a.css'), change.css); }
+  return run('check-tally.mjs', ['--root', root]);
+}
+
+test('check-tally: green on a release with the counter and on a build for showing without it', async () => {
+  const release = await tallyFixture(true);
+  assert.equal(release.status, 0, release.stderr);
+  assert.match(release.stdout, /31 pages, the counter on 29/);
+  const show = await tallyFixture(false);
+  assert.equal(show.status, 0, show.stderr);
+  assert.match(show.stdout, /no counter: not a release build/);
+});
+
+test('check-tally: a script, a picture, a style or a font of another site, a second way to open a connection and any other address are red', async () => {
+  for (const [put, says] of [
+    ['<script src="https://mc.yandex.ru/metrika/tag.js"></script>', /<script> is loaded from another site: https:\/\/mc\.yandex\.ru/],
+    ['<script src="//cdn.example.com/a.js"></script>', /<script> is loaded from another site/],
+    ['<noscript><img src="https://mc.yandex.ru/watch/1" alt=""></noscript>', /<img> is loaded from another site/],
+    ['<img srcset="/a.png 1x, https://x.example/b.png 2x" alt="">', /<img> is loaded from another site/],
+    ['<iframe src="https://www.youtube.com/embed/x"></iframe>', /<iframe> is loaded from another site/],
+    ['<link rel="stylesheet" href="https://fonts.googleapis.com/css2">', /<link> is loaded from another site/],
+    ['<link rel="preconnect" href="https://go.ru-text.org">', /<link> is loaded from another site/],
+    ['<style>@font-face{src:url("https://fonts.gstatic.com/x.woff2")}</style>', /a style is loaded from another site/],
+    ['<script>fetch("/n")</script>', /a script opens a connection: fetch/],
+    ['<script>new WebSocket(u)</script>', /a script opens a connection: WebSocket/],
+    ['<script>new Image().src=u</script>', /a script opens a connection: Image/],
+    ['<script>import("/x.js")</script>', /a script opens a connection: import\(/],
+    ['<script>navigator.sendBeacon(u);navigator.sendBeacon(u)</script>', /2 calls of sendBeacon/],
+    ['<script>var u="https://go.ru-text.org/n"</script>', /an address in a script: https:\/\/go\.ru-text\.org\/n/],
+    ['<script>var u="//stats.example.com/x"</script>', /an address in a script: \/\/stats\.example\.com/],
+  ]) {
+    const r = await tallyFixture(true, { 'how/index.html': (html) => html.replace('</main>', `${put}</main>`) });
+    assert.equal(r.status, 1, put);
+    assert.match(r.stderr, new RegExp(`FAIL how/index\\.html: ${says.source}`), put);
+    assert.equal(r.stderr.trim().split('\n').length, 1, `${put}\n${r.stderr}`);
+  }
+  assert.match((await tallyFixture(false, { js: 'fetch("/x")' })).stderr, /_astro\/a\.js: a script opens a connection: fetch/);
+  assert.match((await tallyFixture(false, { css: 'a{background:url(//x.example/a.png)}' })).stderr, /_astro\/a\.css: a style is loaded from another site/);
+});
+
+test('check-tally: the address and the policy stand on every page the contract names or on none, and name the counter alone', async () => {
+  for (const [on, file, from, to, says] of [
+    [true, 'rules/index.html', / data-tally="[^"]*"/, '', /rules\/index\.html: the address of the counter is missing, expected https:\/\/go\.ru-text\.org\/n/],
+    [true, 'rules/index.html', 'data-tally="https://go.ru-text.org/n"', 'data-tally="https://x.example/n"', /the address of the counter is https:\/\/x\.example\/n/],
+    [true, 'en/dashboard/index.html', '<body', '<body data-tally="https://go.ru-text.org/n"', /en\/dashboard\/index\.html: the address of the counter is https:\/\/go\.ru-text\.org\/n, expected none/],
+    [true, '404.html', 'connect-src https://go.ru-text.org/n', "connect-src 'none'", /404\.html: the policy of the page says «connect-src 'none'»/],
+    [true, 'index.html', 'connect-src https://go.ru-text.org/n', 'connect-src https://go.ru-text.org', /the policy of the page says «connect-src https:\/\/go\.ru-text\.org»/],
+    [true, 'index.html', 'connect-src https://go.ru-text.org/n', "connect-src 'self' https://go.ru-text.org/n", /the policy of the page says «connect-src 'self'/],
+    [false, 'index.html', "connect-src 'none'; ", '', /the policy of the page says «nothing of connections», expected «connect-src 'none'»/],
+  ]) {
+    const r = await tallyFixture(on, { [file]: (html) => html.replace(from, to) });
+    assert.equal(r.status, 1, String(says));
+    assert.match(r.stderr, says);
+    assert.equal(r.stderr.trim().split('\n').length, 1, r.stderr);
+  }
+});
+
+test('check-private: of the sub-domains the counter alone may be named', () => {
+  for (const [text, status] of [
+    ['https://go.ru-text.org/n', 0], ['go.ru-text.org', 0], ['the key ru-text-own', 0], ['support@ru-text.org https://ru-text.org/', 0],
+    ['x.ru-text.org', 1], ['x.go.ru-text.org', 1], ['logo.ru-text.org', 1], ['go-x.ru-text.org', 1], ['go.x.ru-text.org', 1], ['ru-text-owner', 1],
+  ]) {
+    const root = tmp();
+    writeFileSync(join(root, 'page.html'), `<p>${text}</p>`);
+    assert.equal(run('check-private.mjs', ['--root', root]).status, status, text);
   }
 });
 

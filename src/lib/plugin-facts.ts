@@ -2,34 +2,27 @@
 // the build when the file no longer says it: a number written by hand goes stale without a sound.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { TOKENS } from '../data/install-checks.ts';
 
 /** How many tells of AI-written text the README and the corpus name. */
 export const TELLS = 17;
 
-/** What a full check reads on every text (skills/ru-check/SKILL.md, «Check order», steps 1–4 and 6). */
-export const ALWAYS_READ = ['typography.md', 'anti-patterns.md', 'info-style.md', 'editorial-punctuation.md', 'editorial-grammar.md', 'addenda.md'] as const;
-/** What it opens when the text calls for it: interfaces, letters, a candidate for a tell. */
-export const READ_ON_DEMAND = ['ux-writing.md', 'business-writing.md', 'addenda-constructions.md', 'addenda-marks.md', 'addenda-substance.md', 'addenda-voice.md'] as const;
+/** What a full check reads on every text (skills/ru-check/SKILL.md, «Check order»): since 3.0 the four files of the AD rules too. */
+export const ALWAYS_READ = ['typography.md', 'anti-patterns.md', 'info-style.md', 'editorial-punctuation.md', 'editorial-grammar.md', 'addenda.md', 'addenda-constructions.md', 'addenda-marks.md', 'addenda-substance.md', 'addenda-voice.md'] as const;
+/** What it opens when the text calls for it: interfaces, letters. */
+export const READ_ON_DEMAND = ['ux-writing.md', 'business-writing.md'] as const;
 
-export interface ContextKb { before: string; call: number; index: number; full: number; fullMost: number }
+/** Tokens in a kilobyte of the reference files. Measured, not estimated from the letters: 232 recorded runs of ru-check on Claude Sonnet 5.6 have read
+ * these very files, and the API gives the size of the context with every turn. The turn after the reading, less the turn before it, the text under
+ * check and the words of the model, divided by the size of the files: 341 to 344 on the shortest texts (27.12.2026). */
+export const TOKENS_PER_KB = 343;
 
-/** The size of what the skills put into the context, in kilobytes: the descriptions of the three, always there; the file of «вычитай» and
- * the index of the tells, which proofreading always opens; the full check, from the least to the most. */
-export function contextKb(dir: string): ContextKb {
-  const size = (f: string): number => readFileSync(join(dir, 'skills', f)).length;
-  const kb = (n: number): number => Math.round(n / 1024);
-  const ref = (names: readonly string[]): number => names.reduce((n, f) => n + size(`ru-text/references/${f}`), 0);
-  const said = ['ru-text', 'ru-check', 'ru-score'].map((s) => {
-    const m = /^description: >\n((?: {2}.*\n)+)/m.exec(readFileSync(join(dir, 'skills', s, 'SKILL.md'), 'utf8'));
-    if (!m) throw new Error(`skills/${s}/SKILL.md has no folded description`);
-    return Buffer.byteLength(m[1].replace(/\s+/g, ' ').trim());
-  });
-  const full = size('ru-check/SKILL.md') + ref(ALWAYS_READ);
-  return {
-    before: (said.reduce((a, b) => a + b, 0) / 1024).toFixed(1).replace('.', ','),
-    call: kb(size('ru-text/SKILL.md')), index: kb(size('ru-text/references/addenda.md')),
-    full: kb(full), fullMost: kb(full + ref(READ_ON_DEMAND)),
-  };
+/** The whole price of a full check in tokens, from the least it reads to the most: the skill itself and its reference files. To five thousand: the runs
+ * differ by two or three per cent, and another model counts in tokens of its own. */
+export function fullCheckTokens(dir: string, skill: number = Number(TOKENS.full.replace(/\D/g, ''))): { least: number; most: number } {
+  const kb = (names: readonly string[]): number => names.reduce((n, f) => n + readFileSync(join(dir, 'skills/ru-text/references', f)).length, 0) / 1024;
+  const round = (n: number): number => Math.round((skill + n * TOKENS_PER_KB) / 5000) * 5000;
+  return { least: round(kb(ALWAYS_READ)), most: round(kb([...ALWAYS_READ, ...READ_ON_DEMAND])) };
 }
 
 export interface Tell { id: number; ru: string }

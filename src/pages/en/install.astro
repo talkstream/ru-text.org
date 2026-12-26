@@ -15,10 +15,11 @@ import Start from '../../components/Start.astro';
 import { LABELS_EN as L, PHRASE_EN } from '../../data/en/copy';
 import { INSTALL_ANCHORS } from '../../lib/anchors';
 import { PHRASE } from '../../lib/copy';
-import { enNumber } from '../../lib/format';
+import { enNumber, thousands } from '../../lib/format';
 import { pluginDir } from '../../lib/install-paths';
-import { contextKb } from '../../lib/plugin-facts';
-import { COMMANDS, ADDRESSES, RELEASE_FEED, SHARED, onWindows } from '../../lib/install-facts';
+import { fullCheckTokens } from '../../lib/plugin-facts';
+import WinFolder from '../../components/WinFolder.astro';
+import { COMMANDS, ADDRESSES, RELEASE_FEED, SHARED } from '../../lib/install-facts';
 import { RELEASE, TOKENS } from '../../data/install-checks';
 import { OUTSIDE } from '../../lib/links';
 import { SEO, title } from '../../lib/pages';
@@ -26,9 +27,8 @@ import { CHATGPT_CARD, CLAUDE_PLUGINS, REPO, repoFile } from '../../lib/site';
 
 const seo = SEO.install.en;
 const nl = (xs: readonly string[]) => xs.join('\n');
-const context = contextKb(pluginDir());
+const full = thousands(fullCheckTokens(pluginDir()));
 /** «1,3» of the shared facts, with the point of English. */
-const kb = (n: string | number) => String(n).replace(',', '.');
 const CURSOR = `${L.cursor} (now Grok Build)`;
 // How each platform takes the skill: the second half of its line.
 const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
@@ -100,9 +100,6 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <CodeBox text={nl(COMMANDS.claudeSession)} label="Copy the commands" />
         <h4 class="h3">In the Claude Desktop app</h4>
         <p>Press “+” by the input field and choose “Add plugins”. If there is no such item, open “Plugins”, then “Browse plugins”. Add the marketplace <code>talkstream/<span class="nw">ru-text</span></code> with the terminal command first: the app reads the same settings.</p>
-        <h4 class="h3">Pin a version</h4>
-        <p>Add a hash sign, the letter v and the number of the release to the address. New releases will not arrive.</p>
-        <CodeBox text={nl(COMMANDS.claudePin)} label="Copy the commands" />
         <h4 class="h3">Share it with a team</h4>
         <p>Run these commands in the project folder and commit the file <code>.claude/settings.json</code> to git. The plugin will be switched on for everyone, but each person has to download it: your colleagues run the second command once on their own computers.</p>
         <CodeBox text={nl(COMMANDS.claudeTeam)} label="Copy the commands" />
@@ -112,11 +109,12 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <h4 class="h3">WSL</h4>
         <p>In the Claude Desktop app <a href="https://code.claude.com/docs/en/desktop-wsl" {...OUTSIDE}>plugins are not available</a> in WSL sessions. In a terminal inside WSL try the commands for Linux.</p>
         <h4 class="h3">How much context it takes</h4>
-        <p>Context is what a model keeps in memory during one session; it is counted in tokens. Before a call the three skills take about {TOKENS.before} tokens. The request <Ru t="вычитай" en="proofread" /> adds about {TOKENS.call} tokens plus the reference files it needs; <Ru t="Прогони ru-text" en="Run ru-text" />, about {enNumber(TOKENS.full)} plus all the reference files. These are the numbers of version {RELEASE}; yours may be one and a half times higher. The command <code>claude plugin details <span class="nw">ru-text</span></code> shows your own numbers; it does not count the reference files. In kilobytes: before a call, {kb(context.before)}; a proofread, {kb(context.call + context.index)} plus the reference files for the task; the full check, {kb(context.full)} to {kb(context.fullMost)} with the reference files.</p>
+        <p>Context is what a model keeps in memory during one session; it is counted in tokens. Before a call the three skills take about {TOKENS.before} tokens. The request <Ru t="вычитай" en="proofread" /> adds about {TOKENS.call} tokens plus the reference files it needs; <Ru t="Прогони ru-text" en="Run ru-text" />, about {enNumber(TOKENS.full)}, and from {enNumber(full.least)} to {enNumber(full.most)} together with all the reference files.</p>
+        <p>In Claude Code a separate subagent runs the full check: it reads the reference files, and only its answer comes into your session. These are the numbers of version {RELEASE}; yours may be one and a half times higher. The command <code>claude plugin details <span class="nw">ru-text</span></code> shows your own numbers; it does not count the reference files.</p>
         <h4 class="h3">Which model runs the full check</h4>
         <p>The latest Sonnet, at the level <code>effort: medium</code>, as <a href={repoFile('skills/ru-check/SKILL.md')} {...OUTSIDE}>SKILL.md</a> of the <span class="nw">ru-check</span> skill says. If you have no access to Sonnet, switch to the latest Opus: <code>/model opus</code>.</p>
         <h4 class="h3">Updating</h4>
-        <p>To turn on automatic updates, type <code>/plugin</code>, open “Marketplaces” and choose <span class="nw">ru-text</span>. To update manually, run two commands and restart Claude Code.</p>
+        <p>To turn on automatic updates, type <code>/plugin</code>, open “Marketplaces”, choose <span class="nw">ru-text</span> and turn auto-update on in its menu. To update manually, run two commands and restart Claude Code.</p>
         <CodeBox text={nl(COMMANDS.claudeUpdate)} label="Copy the commands" />
         <h4 class="h3">If you installed it earlier</h4>
         <p>The <code>claude-community</code> catalogue still has version 2.0.1, and the catalogue itself is closing. If your skill came from there, remove it with <code>claude plugin uninstall <span class="nw">ru-text</span>@claude-community</code> and install it again with the commands under “In the terminal”. <code>claude plugin list</code> shows what you have.</p>
@@ -181,7 +179,7 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <h4 class="h3">macOS and Linux</h4>
         <CodeBox text={nl(COMMANDS.copy)} label="Copy the commands" />
         <h4 class="h3">Windows</h4>
-        <p>Download <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> from GitHub</a> and put the folder <code>skills\<span class="nw">ru-text</span></code> into <code>{onWindows(SHARED)}</code>. If there is no such folder, create it.</p>
+        <p>Download <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> from GitHub</a> and put the folder <code>skills\<span class="nw">ru-text</span></code> into <WinFolder of={SHARED} />. If there is no such folder, create it.</p>
       </Fold>
 
       <Fold id="update" name="Updating" way="the same way you installed it">
@@ -200,7 +198,7 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <h4 class="h3">Copied as a folder</h4>
         <p>Do not repeat the same command: <code>cp -r</code> will put the new version inside the old one. Replace the contents:</p>
         <CodeBox text={nl(COMMANDS.copyUpdate)} label="Copy the command" />
-        <p>The slashes at the end of both paths are required. The command wipes any edits you have made in the folder. If you have no rsync (on Windows, for example), delete the <span class="nw">ru-text</span> folder and copy it again.</p>
+        <p>The first command updates the copy you downloaded, the second replaces the folder of the skill. The slashes at the end of both paths are required. The command wipes any edits you have made in the folder. If you have no rsync (on Windows, for example), delete the <span class="nw">ru-text</span> folder and copy it again.</p>
         <p>The list of changes is on the <Page slug="changelog" /> page.</p>
       </Fold>
 

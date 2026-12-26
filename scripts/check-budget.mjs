@@ -5,7 +5,8 @@
 // Estimate from dist/, not a network trace: gzip level 9 for text, raw bytes for woff2 and for
 // every other already compressed file. Fonts are counted the way a browser loads them: a
 // @font-face file counts when the home page text holds a character inside its unicode-range.
-// JS is counted both in the HTML (inline) and in JS gzip: a deliberate over-count. LCP and CLS
+// JS is counted both in the HTML (inline) and in JS gzip: a deliberate over-count. A data block (JSON-LD) is no script: nothing in it runs, and it
+// is weighed with the HTML alone. LCP and CLS
 // need a browser and are not measured here (Playwright is outside this gate; phase 2).
 // Every built page is measured against the same limits (the worst page decides); the RU and EN
 // homes are listed by name. A @font-face without unicode-range is downloaded on every page.
@@ -75,7 +76,7 @@ export function checkDist(dist, pageName = 'index.html') {
 
   const extCss = refs.filter((r) => r.rel === 'stylesheet').reduce((s, r) => s + gz(readFileSync(local(r.url))), 0);
   const htmlGz = gz(Buffer.from(html));
-  const inlineJs = [...html.matchAll(/<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+  const inlineJs = [...html.matchAll(/<script\b(?![^>]*\s(?:src=|type="application\/(?:[a-z]+\+)?json"))[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
   const extJs = refs.filter((r) => r.rel === 'script').reduce((s, r) => s + gz(readFileSync(local(r.url))), 0);
   const jsGz = (inlineJs.trim() ? gz(Buffer.from(inlineJs)) : 0) + extJs;
   const others = refs.filter((r) => ['img', 'icon'].includes(r.rel)).reduce((s, r) => {

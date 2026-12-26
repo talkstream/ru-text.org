@@ -4,10 +4,11 @@
 // line an address like #cursor names; without JavaScript it opens by a tap. `plain`: help beside a step, set as the text round it, no heading.
 // It is no region of its own: nineteen landmarks on one page drown the four that matter to a screen reader.
 import Icon from './Icon.astro';
-interface Props { name: string; id?: string; way?: string; plain?: boolean }
-const { id, name, way, plain = false } = Astro.props;
+import type { Reason } from '../lib/tally-client';
+interface Props { name: string; id?: string; way?: string; plain?: boolean; /** The word this line of help is counted by when a reader opens it (src/lib/tally-client.ts). */ fails?: Reason }
+const { id, name, way, plain = false, fails } = Astro.props;
 ---
-<details class="fold">
+<details class="fold" data-fails={fails}>
   <summary><Icon name="fold" />{id && !plain ? <h3 id={id} class="fold__name" set:html={name} /> : <span id={id} set:html={name} />}{way && <span class="fold__way">{way}</span>}</summary>
   <div class="stack fold__body">
     <slot />
@@ -18,7 +19,7 @@ const { id, name, way, plain = false } = Astro.props;
   // answers a press on the line itself.
   const openNamed = () => {
     const at = document.getElementById(location.hash.slice(1));
-    const d = at?.closest<HTMLDetailsElement>('.fold') ?? (at?.matches('.way__row') ? at.querySelector<HTMLDetailsElement>('.fold') : null);
+    const d = at?.closest<HTMLDetailsElement>('.fold') ?? (at?.matches('.way__row, .reply') ? at.querySelector<HTMLDetailsElement>('.fold') : null);
     if (!d) return;
     d.classList.add('is-named');
     d.open = true;

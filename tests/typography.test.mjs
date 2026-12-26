@@ -14,6 +14,8 @@ test('every rule of the file has its row, a Russian name and two different forms
   for (const r of rows) { assert.match(r.name, /[а-яё]/i); assert.notEqual(r.wrong, r.right, r.name); }
   // A space that breaks and one that does not look the same: that row is told in words.
   assert.match(rows.find((r) => r.name.startsWith('Неразрывный пробел')).wrong, /в\u00A0конце строки/);
+  // Nor do three points and one sign.
+  assert.deepEqual(rows.filter((r) => r.number === 'R45').map((r) => [r.wrong, r.right]), [['... три точки', '… один знак']]);
 });
 
 test('a reader looks a rule up by its number: the rows go up by it, and each has an address of its own', () => {

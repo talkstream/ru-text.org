@@ -27,18 +27,28 @@ const limit = (path: string, kind: Kind) => (kind === 'words' ? (russian(path) =
 const EXCEPT: Record<string, Partial<Record<Kind, [number, string]>>> = {
   '': {
     decisions: [6, 'the first line of the example ends the first screen, so that the text the title speaks of is seen; and «Перед тем как подключить» has five questions, each with its own way out'],
-    styles: [6, 'the same line: the example is set larger than the text, and nowhere else on the site'],
+    styles: [7, 'the same line: the example is set larger than the text, and nowhere else on the site; and the short rules have a button of their own under the red one, so the words of a button come in two colours'],
     repeats: [12, 'the button of ChatGPT stands on two pages and is explained in the same words on both: a visitor who has gone on reads what he knows'],
   },
-  'en/install/': { repeats: [11, 'the button of ChatGPT again: one sentence, and the page has nine'] },
+  'en/install/': { repeats: [14, 'the button of ChatGPT again: one sentence, and the page has seven before an answer to the question of its third step'] },
   'en/ai-text/': { words: [1950, 'seventeen Russian examples, each with its meaning in English under it: whoever reads Russian goes past the one, whoever does not, past the other'] },
-  'en/privacy/': { lines: [8, 'the document of the plugin, shown as its file has it: one link more than in the Russian file'], decisions: [8, 'the same'], repeats: [17, 'the two papers name one publisher in one form'] },
+  'en/privacy/': { lines: [7, 'the document of the plugin, shown as its file has it: one link more than in the Russian file'] },
   'en/about/': { repeats: [27, 'the author’s line again; in English it falls into one sentence more'] },
-  'privacy/': { lines: [7, 'the document of the plugin, shown as its file has it'], decisions: [7, 'the same'], repeats: [16, 'the two papers name one publisher in one form'] },
-  'terms/': { repeats: [19, 'the two papers name one publisher in one form'] },
+  'privacy/': { lines: [6, 'the document of the plugin, shown as its file has it'], decisions: [6, 'the same'] },
+  'terms/': { repeats: [15, 'the two papers name one publisher in one form'] },
   'about/': { repeats: [24, 'the author’s line about himself, in his own words, stands here and on the page for companies'] },
-  'install/': { decisions: [8, 'two lists under the steps, four programs and four chapters: a reader looks for one name and opens that line alone'] },
-  'rules/': { decisions: [8, 'the contents of the page, seven themes: a reader goes to his own'] },
+  'install/': {
+    decisions: [8, 'two lists under the steps, four programs and four chapters: a reader looks for one name and opens that line alone'],
+    repeats: [11, 'the button of ChatGPT is explained in the words of the home page: one sentence, and the page has nine before an answer to the question of its third step'],
+  },
+  'rules/': {
+    decisions: [9, 'the contents of the page, seven themes: a reader goes to his own; and the page of the other numbers, named in the lead'],
+    styles: [6, 'the command that counts the rules is set as a code'],
+  },
+  'how/': {
+    styles: [7, 'an edit and the whole answer stand right under the requests that bring them, and the line to copy right after: captions, bold words, a code and a button in one screen'],
+    decisions: [5, 'the last screen: the end of one part, the two lines that open of the next and the way to the installation'],
+  },
   'russia/': { decisions: [12, 'the table of the services: every line names the page it was read on, a reader opens the one he doubts'] },
   'roadmap/': { lines: [4, 'the last lines of the page in their accepted words: the task, the mail, Telegram and GitHub, each inside its sentence'] },
   'support/': {

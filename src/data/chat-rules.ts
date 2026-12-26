@@ -4,7 +4,10 @@
 import type { Pending } from '../lib/pending.ts';
 
 export const CHAT_RULES: { checkedOn: string | null; text: string } = {
-  checkedOn: null,
+  // 26.12.2026, twelve texts a model, one answer each, through an API and not in the chats themselves. DeepSeek V4.1 Flash and Gemini 4 Neon pass
+  // every condition; GPT-6 Luna fails one: two harmful edits where one is allowed, and one word form changed inside a quotation.
+  // «Алиса» and GigaChat were not measured (journal of the measurement of 5.5).
+  checkedOn: '2026-12-26',
   text: `Ты редактор русского текста. Поправь текст, который стоит в конце, после слова «Текст».
 
 Главное: не делай лишних правок.

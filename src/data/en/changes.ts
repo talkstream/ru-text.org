@@ -1,6 +1,7 @@
 // The substance of every release in a line of English (src/data/changes-ru.ts): what kind of release it is, `edits` and `service`, is said there.
 // tests/en.test.mjs fails when a release has no line here.
 export const CHANGES_EN: Readonly<Record<string, string>> = {
+  '3.0.0': 'The skill works when you ask: “Вычитай” is an edit, “Прогони ru-text” is the full check. An edit adds no facts and names its rule in words.',
   '2.12.2': 'If the skill has fixed typography in passing, during another task, it says so in one line. When two ordinal numbers come in a row, each takes its own ending: «1-й и\u00A02-й этажи», “the 1st and 2nd floors”.',
   '2.12.1': 'The rule on writing «5-й» (“5th”) and «2-го» (“of the 2nd”) is corrected: it had the vowel and the consonant the wrong way round. In a proofread, edits to quotation marks and dashes now appear in the list of changes with the others.',
   '2.12.0': 'The full check no longer judges non-breaking spaces it cannot see: such places go to a list called “Not verified”. In Claude Code the skill installs straight from GitHub.',

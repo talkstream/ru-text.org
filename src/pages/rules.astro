@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import End from '../components/End.astro';
 import Fold from '../components/Fold.astro';
 import Go from '../components/Go.astro';
+import Page from '../components/Page.astro';
 import PairCard from '../components/PairCard.astro';
 import Sec from '../components/Sec.astro';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { join } from 'node:path';
 import { RULE_PAIRS } from '../data/rule-pairs';
 import { SOURCES } from '../data/sources';
 import { rowId, typoRows } from '../data/typography';
-import { AREAS } from '../lib/copy';
+import { AREAS, COUNT } from '../lib/copy';
 import { pluginDir } from '../lib/install-paths';
 import { SEO, title } from '../lib/pages';
 import { checkPairs } from '../lib/pairs';
@@ -36,15 +37,15 @@ if (problems.length) throw new Error(`rule pairs check failed:\n${problems.join(
 ---
 <Base title={seo.title} locale="ru" path="rules/" description={seo.description}>
   <Sec id="h-rules" heading={title('rules', 'ru')} level={1}>
-    <Fragment slot="lead">По&nbsp;этим правилам ваш ИИ правит русский текст. Назвал номер&nbsp;— ищите его в&nbsp;таблице или в&nbsp;полном списке темы.</Fragment>
+    <Fragment slot="lead">По&nbsp;этим правилам ваш ИИ правит русский текст. Номер правила он назовёт по&nbsp;просьбе или в&nbsp;полной проверке: на&nbsp;R&nbsp;— в&nbsp;таблице типографики, на&nbsp;AD&nbsp;— на&nbsp;странице <Page slug="ai-text" />.</Fragment>
     <ul class="contents" aria-label="Темы правил">
       {AREAS.map(([id, name]) => <li><Go to={`#${id}`} text={name} /></li>)}
     </ul>
-    <p>Здесь по&nbsp;одному примеру на&nbsp;тему. Всего в&nbsp;<span class="nw">ru-text</span> более 2&nbsp;000 правил, примеров, словарных статей и&nbsp;исключений, <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>полные тексты</a> открыты на&nbsp;GitHub.</p>
+    <p>Здесь по&nbsp;одному примеру на&nbsp;тему, <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>полные тексты</a> открыты на&nbsp;GitHub. Всего в&nbsp;<span class="nw">ru-text</span> более 2&nbsp;000 правил, примеров, словарных статей и&nbsp;исключений. Пересчитать: <code>{COUNT.split(' ').map((w, i) => <>{i ? ' ' : ''}<span class="nw">{w}</span></>)}</code>.</p>
   </Sec>
 
   {AREAS.map(([id, name, line]) => (
-    <Sec id={id} heading={name} layout="aside">
+    <Sec id={id} heading={name} layout={id === 'typography' ? undefined : 'aside'}>
       <div class="stack">
         <p>{line}</p>
         {id === 'typography'

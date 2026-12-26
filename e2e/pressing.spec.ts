@@ -22,7 +22,7 @@ interface Place { name: string; act: string; sign: string; side: string; line: b
 const places = (page: Page): Promise<Place[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('main :is(a[href], button, summary, input, select, [role="button"], [tabindex])')].filter((e) => e.getClientRects().length).map((e) => {
   const a = e as HTMLAnchorElement;
   const url = e.matches('a') ? new URL(a.href) : null;
-  const act = !url ? (e.matches('summary') ? 'open' : e.matches('.copy') ? 'copy' : e.matches('[data-way]') ? 'choose' : 'unknown')
+  const act = !url ? (e.matches('summary') ? 'open' : e.matches('.copy') ? 'copy' : e.matches('[data-way], [data-answer]') ? 'choose' : 'unknown')
     : url.protocol === 'mailto:' ? 'mail' : url.origin !== location.origin ? 'site' : url.pathname !== location.pathname ? 'page' : 'here';
   const icons = [...e.querySelectorAll('svg.icon')];
   const ring = parseFloat(getComputedStyle(e, '::before').width) === 20 && getComputedStyle(e, '::before').borderTopLeftRadius === '50%';

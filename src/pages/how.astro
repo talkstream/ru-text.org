@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Answer from '../components/Answer.astro';
 import CodeBox from '../components/CodeBox.astro';
 import End from '../components/End.astro';
 import Fold from '../components/Fold.astro';
@@ -10,15 +11,18 @@ import Sec from '../components/Sec.astro';
 import { GROUPS } from '../data/ai-text';
 import { FINDING, TRIED } from '../data/company';
 import { TOKENS } from '../data/install-checks';
-import { BENEFIT, COMPARED, FULL_RUN, MODEL } from '../data/measure';
+import { COMPARED, FULL_RUN, MODEL } from '../data/measure';
 import { LINE } from '../lib/copy';
-import { ruDate } from '../lib/format';
+import { ruDate, thousands } from '../lib/format';
+import { pluginDir } from '../lib/install-paths';
 import { SEO, title } from '../lib/pages';
 import { OUTSIDE } from '../lib/links';
+import { fullCheckTokens } from '../lib/plugin-facts';
 import { REPO, repoFile } from '../lib/site';
 import { href } from '../lib/url';
 
 const seo = SEO.how.ru;
+const full = thousands(fullCheckTokens(pluginDir()));
 // The sign the edit was made by: the link carries the name it has on /ai-text/, so the reader lands on the words he pressed.
 const sign = GROUPS.flatMap((g) => g.items).find((t) => `AD-${t.id}` === FINDING.rule)!;
 // A name with a hyphen is tied, so that it never breaks at the hyphen («ru-» at the end of a line).
@@ -26,22 +30,37 @@ const nw = (s: string) => s.replace(/ru-(text|check|score)/g, '<span class="nw">
 const SKILLS = [
   { name: 'ru-text', words: ['вычитай', 'проверь текст', 'поправь', 'отредактируй', 'причеши', 'ru-text'], back: 'исправленный текст и\u00A0список правок' },
   { name: 'ru-check', words: ['прогони ru-text', 'полная вычитка', 'вычитай через ru-text', 'проверь по ru-text', 'ru-check'], back: 'находки по\u00A0всем правилам, файл не\u00A0меняется' },
-  { name: 'ru-score', words: ['оцени текст', 'ru-score', 'балл за текст'], back: 'оценка от 0 до\u00A010' },
+  { name: 'ru-score', words: ['оцени текст', 'ru-score', 'балл за текст'], back: 'оценку от\u00A00 до\u00A010' },
 ];
 ---
 <Base title={seo.title} locale="ru" path="how/" description={seo.description}>
   <Sec id="h-how" heading={title('how', 'ru')} level={1}>
-    <Fragment slot="lead">Вы&nbsp;просите вычитать текст. ИИ открывает правила <span class="nw">ru-text</span>, правит по&nbsp;ним и&nbsp;у&nbsp;каждой правки называет правило. Что принять, решаете вы.</Fragment>
+    <Fragment slot="lead">Вы&nbsp;просите вычитать текст. ИИ открывает правила <span class="nw">ru-text</span>, правит по&nbsp;ним и&nbsp;у&nbsp;каждой правки называет правило словами. Что принять, решаете вы.</Fragment>
   </Sec>
 
   <Sec id="ask" heading="Что попросить">
     <div class="stack">
       <Rows layout="three">
-        <Row name="«Вычитай этот текст»"><p>Вернётся исправленный текст и&nbsp;список правок: что было, что стало и&nbsp;почему.</p></Row>
-        <Row name='«Прогони <span class="nw">ru-text</span> по&nbsp;этому письму»'><p>Полная проверка: находки по&nbsp;всем правилам, у&nbsp;каждой названо правило. Сам текст не&nbsp;меняется.</p></Row>
+        <Row name="«Вычитай этот текст»"><p>Вернётся исправленный текст и&nbsp;список правок: что было, что стало и&nbsp;почему. Номер правила&nbsp;— по&nbsp;просьбе.</p></Row>
+        <Row name='«Прогони <span class="nw">ru-text</span> по&nbsp;этому письму»'><p>Полная проверка: находки по&nbsp;всем правилам, у&nbsp;каждой&nbsp;— правило и&nbsp;его номер. Сам текст не&nbsp;меняется.</p></Row>
         <Row name="«Оцени текст от&nbsp;0 до&nbsp;10»"><p>Балл по&nbsp;пяти шкалам и&nbsp;замечания, к&nbsp;каждому приведена цитата.</p></Row>
       </Rows>
-      <p>Если ИИ не&nbsp;узнаёт второй и&nbsp;третий запрос, попросите его поставить и&nbsp;эти два навыка: <span class="nw">ru-check</span> и&nbsp;<span class="nw">ru-score</span>.</p>
+      <p>Если ИИ не&nbsp;узнаёт второй и&nbsp;третий запрос, попросите поставить ещё <span class="nw">ru-check</span> (проверку) и&nbsp;<span class="nw">ru-score</span> (оценку).</p>
+    </div>
+  </Sec>
+
+  <Sec id="edit" heading="Так выглядит правка">
+    <div class="stack">
+      <dl class="pair">
+        <div><dt>Было</dt><dd data-nbsp-exempt="example">«<mark>{FINDING.before}</mark>»</dd></div>
+        <div><dt>Стало</dt><dd>«<ins>{FINDING.after}</ins>»</dd></div>
+        <div><dt>Правило</dt><dd>{FINDING.why}.</dd></div>
+      </dl>
+      <div class="tight">
+        <p class="label">Из&nbsp;полной проверки: <span class="nw">ru-text</span> {TRIED.version} на&nbsp;{TRIED.model}</p>
+        <Go page="ai-text" hash={FINDING.rule.toLowerCase()} text={`${sign.name}, ${FINDING.rule}`} />
+      </div>
+      <div><Answer /></div>
     </div>
   </Sec>
 
@@ -61,20 +80,6 @@ const SKILLS = [
       <Row name="Файл без спроса не&nbsp;меняется"><p>При вычитке вы&nbsp;получаете исправленный вариант и&nbsp;список изменений. Сам файл правила велят менять, только если вы&nbsp;прямо об&nbsp;этом попросили.</p></Row>
       <Row name="Цитаты и&nbsp;код остаются как есть"><p>Правила велят не&nbsp;трогать их и&nbsp;чужие фрагменты внутри вашего документа: замечание ИИ сделать может, переписывать не&nbsp;должен.</p></Row>
     </Rows>
-  </Sec>
-
-  <Sec id="edit" heading="Так выглядит правка" layout="aside">
-    <div class="stack">
-      <dl class="pair">
-        <div><dt>Было</dt><dd data-nbsp-exempt="example">«<mark>{FINDING.before}</mark>»</dd></div>
-        <div><dt>Стало</dt><dd>«<ins>{FINDING.after}</ins>»</dd></div>
-        <div><dt>Правило</dt><dd>{FINDING.why}.</dd></div>
-      </dl>
-      <div class="tight">
-        <p class="label"><span class="nw">ru-text</span> {TRIED.version} на&nbsp;{TRIED.model}</p>
-        <Go page="ai-text" hash={FINDING.rule.toLowerCase()} text={`${sign.name}, ${FINDING.rule}`} />
-      </div>
-    </div>
   </Sec>
 
   <Sec id="questions" heading="Вопросы" layout="aside">
@@ -111,29 +116,25 @@ const SKILLS = [
 
   <Sec id="check" heading="Насколько точен <span class='nw'>ru-text</span>" layout="aside">
     <div class="stack">
-      <p>Из&nbsp;{FULL_RUN.places} ошибок в&nbsp;{FULL_RUN.keyed} текстах <span class="nw">ru-text</span> нашёл {FULL_RUN.found}, а&nbsp;в&nbsp;{FULL_RUN.clean} чистых текстах ничего лишнего не&nbsp;отметил. Это версия {FULL_RUN.version} на&nbsp;{MODEL}, данные на&nbsp;{ruDate(FULL_RUN.on)}&nbsp;года; <a href={`${REPO}/tree/main/tools/golden`} {...OUTSIDE}>тексты открыты на&nbsp;GitHub</a>.</p>
-      <p>Сами ошибки модель почти так&nbsp;же исправляет и&nbsp;без правил: на&nbsp;{COMPARED.texts} длинных текстах разницы не&nbsp;видно. Правила дают другое: за&nbsp;правкой стоит записанное правило, его можно открыть, проверить и&nbsp;оспорить.</p>
-      {BENEFIT && <p>{BENEFIT.text} ({ruDate(BENEFIT.on)}&nbsp;года).</p>}
+      <p>Из&nbsp;{FULL_RUN.places} ошибок в&nbsp;{FULL_RUN.keyed} текстах <span class="nw">ru-text</span> нашёл {FULL_RUN.found}, а&nbsp;в&nbsp;{FULL_RUN.clean} чистых текстах сделал одно лишнее замечание. Это версия {FULL_RUN.version} на&nbsp;{MODEL}, данные на&nbsp;{ruDate(FULL_RUN.on)}&nbsp;года; <a href={`${REPO}/tree/main/tools/golden`} {...OUTSIDE}>тексты открыты на&nbsp;GitHub</a>.</p>
+      <p>За&nbsp;правкой стоит записанное правило: его можно открыть, проверить и&nbsp;оспорить. Сами ошибки модель почти так&nbsp;же исправляет и&nbsp;без правил: на&nbsp;{COMPARED.texts} длинных текстах разницы не&nbsp;видно.</p>
       <div>
         <Fold id="not-passed" name="Где он&nbsp;ошибается">
           <ul class="list">
-            <li>Числа словами: в&nbsp;<a href={`${REPO}/tree/main/${FULL_RUN.worst.file}`} {...OUTSIDE}>одном из&nbsp;текстов</a> пропустил все {FULL_RUN.worst.places}.</li>
+            <li>Текст для поисковика, а&nbsp;не&nbsp;для читателя: в&nbsp;<a href={`${REPO}/tree/main/${FULL_RUN.worst.file}`} {...OUTSIDE}>одном таком</a> назвал общий изъян, но&nbsp;пропустил {FULL_RUN.worst.places - FULL_RUN.worst.found} ошибки из&nbsp;{FULL_RUN.worst.places}.</li>
             <li>Ещё в&nbsp;{FULL_RUN.keyed - FULL_RUN.keyedWhole - 1} текстах пропустил часть ошибок, в&nbsp;{FULL_RUN.keyedWhole} нашёл все. В&nbsp;счёт не&nbsp;вошли {FULL_RUN.unlisted} текста: ошибки в&nbsp;них описаны словами, а&nbsp;не&nbsp;списком.</li>
-            <li>Лишние замечания: на&nbsp;{COMPARED.texts} длинных текстах их&nbsp;{COMPARED.extra.with}, у&nbsp;той&nbsp;же модели без правил&nbsp;— {COMPARED.extra.without}.</li>
+            <li>С&nbsp;правилами модель придирается чаще: на&nbsp;{COMPARED.texts} длинных текстах {COMPARED.extra.with} лишних замечаний против {COMPARED.extra.without} без правил, вредных&nbsp;— {COMPARED.extra.harmful.with} против {COMPARED.extra.harmful.without}. Вредное&nbsp;— это правка, которая портит верный текст. Не&nbsp;принимайте её: напишите «Верни как было» и&nbsp;назовите правку.</li>
+            <li>Лишнее замечание выглядит так: в&nbsp;<a href={`${REPO}/tree/main/${FULL_RUN.extra.file}`} {...OUTSIDE}>чистом тексте</a> вместо «{FULL_RUN.extra.was}» предложено «{FULL_RUN.extra.became}». Верно было «так&nbsp;же», то&nbsp;есть «таким&nbsp;же образом».</li>
           </ul>
           <p>В&nbsp;этих {COMPARED.texts} текстах {COMPARED.places} ошибок. Версия и&nbsp;модель те&nbsp;же: {COMPARED.version} на&nbsp;{MODEL}, данные на&nbsp;{ruDate(COMPARED.on)}&nbsp;года. Сами тексты закрыты, чтобы под них не&nbsp;подгоняли правила.</p>
         </Fold>
         <Fold id="skills" name="Для разработчиков: слова, команды, быстрая проверка">
-          <table class="tbl tbl--stack">
-            <caption class="vh">Слова, навык и&nbsp;то, что вернётся</caption>
-            <thead><tr><th scope="col">Что вы говорите</th><th scope="col">Навык</th><th scope="col">Что вернётся</th></tr></thead>
-            <tbody>
-              {SKILLS.map((s) => <tr><td data-label="Что вы говорите">{s.words.map((w, i) => <>{i ? ', ' : ''}<Fragment set:html={nw(w)} /></>)}</td><th scope="row"><span class="nw">{s.name}</span></th><td data-label="Что вернётся">{s.back}</td></tr>)}
-            </tbody>
-          </table>
+          <Rows>
+            {SKILLS.map((s) => <Row name={nw(s.name)}><p>Отвечает на&nbsp;слова {s.words.map((w, i) => <>{i ? ', ' : ''}«<Fragment set:html={nw(w)} />»</>)}. Вернёт {s.back}.</p></Row>)}
+          </Rows>
           <p>В&nbsp;Claude Code у&nbsp;двух последних есть команды <span class="nw">/ru-text:ru-check</span> и&nbsp;<span class="nw">/ru-text:ru-score</span>, в&nbsp;других программах достаточно слов. Если навык ставил агент, он вызывает его и&nbsp;сам, когда идёт работа над качеством русского текста.</p>
-          <p>Свой текст агент начинает проверять с&nbsp;быстрого прохода: типографика и&nbsp;стоп-слова. Пять замечаний, признак <span class="nw">ИИ-текста</span> или текст для публикации&nbsp;— и&nbsp;идёт полная проверка: оговорки о&nbsp;том, когда спорный оборот допустим, есть только в&nbsp;полных правилах.</p>
-          <p>До&nbsp;вызова три навыка занимают около {TOKENS.before}&nbsp;токенов. «Вычитай» добавит около&nbsp;{TOKENS.call} и&nbsp;нужные справочники, «прогони <span class="nw">ru-text</span>»&nbsp;— около {TOKENS.full} и&nbsp;все справочники. Это числа для Claude Code; у&nbsp;вас они могут быть в&nbsp;полтора раза больше.</p>
+          <p>Свой текст агент начинает проверять с&nbsp;быстрого прохода: типографика и&nbsp;стоп-слова. Полная проверка начнётся, если набралось пять замечаний, нашёлся признак <span class="nw">ИИ-текста</span> или текст готовят к&nbsp;публикации. Когда спорный оборот допустим, сказано только в&nbsp;полных правилах.</p>
+          <p>До&nbsp;вызова три навыка занимают около {TOKENS.before}&nbsp;токенов. «Вычитай» добавит около&nbsp;{TOKENS.call} и&nbsp;нужные справочники, «прогони <span class="nw">ru-text</span>»&nbsp;— около {TOKENS.full}, а&nbsp;вместе со&nbsp;всеми справочниками от&nbsp;{full.least} до&nbsp;{full.most}. Это числа для Claude Code; у&nbsp;вас они могут быть в&nbsp;полтора раза больше.</p>
         </Fold>
       </div>
     </div>

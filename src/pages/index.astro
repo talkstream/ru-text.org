@@ -21,16 +21,13 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
     <div class="container grid">
       <div class="sec__head">
         <h1 id="h-hero" class="display">«Вычитай этот текст»</h1>
-        <div class="tight">
-          <p class="lead">Напишите это своему ИИ: ChatGPT, Claude или «Алисе». С&nbsp;правилами <span class="nw">ru-text</span> он поправит русский текст и&nbsp;объяснит каждую правку.</p>
-          <p class="lead">Правила бесплатные, отдельная регистрация не&nbsp;нужна.</p>
-        </div>
+        <p class="lead">Напишите это ChatGPT, Claude или «Алисе». С&nbsp;правилами <span class="nw">ru-text</span> ИИ уберёт из&nbsp;поста, письма или статьи канцелярит, штампы нейросети и&nbsp;ошибки и&nbsp;объяснит каждую правку. Правила бесплатные.</p>
       </div>
       <Start />
     </div>
   </section>
 
-  <Sec id="h-example" heading="Мысль ваша, а&nbsp;звучит как машина" layout="loud">
+  <Sec id="h-example" heading="Мысль ваша, а&nbsp;звучит как машина">
     <Example />
     <p>В&nbsp;этом примере последняя фраза осталась как была: живую речь правила велят не&nbsp;трогать.</p>
   </Sec>
@@ -64,7 +61,7 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
         <Go page="how" />
       </Row>
       <Row name="Я&nbsp;в&nbsp;России. Что мне подойдёт?">
-        <p>Скопируйте короткие правила, вставьте их&nbsp;в&nbsp;«Алису» или ГигаЧат, а&nbsp;под ними свой текст.</p>
+        <p>ChatGPT или&nbsp;Claude, если уже&nbsp;есть. Нет&nbsp;— ГигаЧат или&nbsp;«Алиса»: для&nbsp;них есть короткие правила.</p>
         <Go page="russia" />
       </Row>
       <Row name="Кто это делает?">

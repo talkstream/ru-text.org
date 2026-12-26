@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import End from '../../components/End.astro';
 import Fold from '../../components/Fold.astro';
 import Go from '../../components/Go.astro';
+import Page from '../../components/Page.astro';
 import Mixed from '../../components/Mixed.astro';
 import PairCard from '../../components/PairCard.astro';
 import Sec from '../../components/Sec.astro';
@@ -16,7 +17,7 @@ import { NAMES_EN, SEEN_EN } from '../../data/en/typography';
 import { RULE_PAIRS } from '../../data/rule-pairs';
 import { SOURCES } from '../../data/sources';
 import { rowId, typoRows } from '../../data/typography';
-import { AREAS } from '../../lib/copy';
+import { AREAS, COUNT } from '../../lib/copy';
 import { pluginDir } from '../../lib/install-paths';
 import { OUTSIDE } from '../../lib/links';
 import { SEO, title } from '../../lib/pages';
@@ -41,17 +42,17 @@ if (problems.length) throw new Error(`rule pairs check failed:\n${problems.join(
 ---
 <Base title={seo.title} locale="en" path="rules/" description={seo.description}>
   <Sec id="h-rules" heading={title('rules', 'en')} level={1}>
-    <Fragment slot="lead">Your AI edits Russian text by these rules. If it gives a number, look it up in the table or in the full list of the topic.</Fragment>
+    <Fragment slot="lead">Your AI edits Russian text by these rules. It gives the number of a rule when you ask or in a full check: a number with R is in the table of typography, one with AD on the page <Page slug="ai-text" />.</Fragment>
     <ul class="contents" aria-label="Topics of the rules">
       {AREAS.map(([id]) => <li><Go to={`#${id}`} text={AREAS_EN[id as keyof typeof AREAS_EN][0]} /></li>)}
     </ul>
-    <p>Here is one example for each topic, in Russian, with its meaning in English. In all, <span class="nw">ru-text</span> holds over 2,000 rules, examples, dictionary entries and exceptions; <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>the full texts</a> are open on GitHub.</p>
+    <p>Here is one example for each topic, in Russian, with its meaning in English; <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>the full texts</a> are open on GitHub. In all, <span class="nw">ru-text</span> holds over 2,000 rules, examples, dictionary entries and exceptions. To count them: <code>{COUNT.split(' ').map((w, i) => <>{i ? ' ' : ''}<span class="nw">{w}</span></>)}</code>.</p>
   </Sec>
 
   {AREAS.map(([id]) => {
     const [name, line] = AREAS_EN[id as keyof typeof AREAS_EN];
     return (
-      <Sec id={id} heading={name} layout="aside">
+      <Sec id={id} heading={name} layout={id === 'typography' ? undefined : 'aside'}>
         <div class="stack">
           <p>{line}</p>
           {id === 'typography'

@@ -1,0 +1,7 @@
+---
+// A folder as Windows writes it, inside a sentence. It may break after the variable: a phone of 320 has no room for the whole of it.
+import { onWindows } from '../lib/install-facts';
+const { of } = Astro.props as { of: string };
+const [home, rest] = onWindows(of).split(/(?<=%\\)/);
+---
+<code>{home}{rest && <><wbr />{rest}</>}</code>

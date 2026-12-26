@@ -1,5 +1,5 @@
 // The layout rules of plan step 4.8, each measured on the built pages: commands seen whole, lines of 68 characters, one axis for
-// tables, spacing from the ladder 8/24/48/96 and the one step of 144, platforms that fold, the way to the installation at the end of the pages that explain,
+// tables, spacing from the ladder 8/24/48/96, platforms that fold, the way to the installation at the end of the pages that explain,
 // and the words «плагин», «репозиторий», «скрипт» explained where they first stand.
 import { test, expect, type Page } from '@playwright/test';
 import { INSTALL_ANCHORS } from '../src/lib/anchors';
@@ -79,11 +79,10 @@ for (const width of [768, 1120, 1440]) {
 }
 
 // One second axis for the whole site (grid law, item 12): from 1120 the fifth column of twelve, from 601 the fourth of eight. The words of a section whose
-// heading steps aside, the second half of a line that opens, the text of a list with names and the second column of a table all stand on it, and a
-// table goes to the edge of the grid. Beside a heading the table has eight columns: its left edge is on the axis, its own second one on a column too.
-// The two tables of the roadmap divide the twelve columns evenly (roadmap.spec.ts); the words of a button and equal columns have places of their own.
+// heading steps aside, the second half of a line that opens, the text of a list with names and the second column of every table all stand on it. A table
+// has the whole width of the grid, so it never stands beside a heading. The words of a button and equal columns have places of their own.
 for (const width of [601, 768, 1024, 1120, 1440]) {
-  test(`the second axis is one on every page at ${width}: tables, lines that open, lists and quiet sections; a table goes to the edge of the grid`, async ({ page }) => {
+  test(`the second axis is one on every page at ${width}: tables, lines that open, lists and quiet sections; a table has the whole width of the grid`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const seen = { tables: 0, lines: 0, lists: 0, quiet: 0 };
     const off: string[] = [];
@@ -97,13 +96,10 @@ for (const width of [601, 768, 1024, 1120, 1440]) {
         const shown = (e: Element) => e.getClientRects().length > 0;
         const left = (e: Element) => e.getBoundingClientRect().left;
         const out: { kind: 'tables' | 'lines' | 'lists' | 'quiet'; by: number; what: string }[] = [];
-        for (const t of [...document.querySelectorAll('main .tbl')].filter((e) => shown(e) && !e.matches('.rm-places'))) {
+        for (const t of [...document.querySelectorAll('main table')].filter(shown)) {
           const row = [...t.querySelectorAll('tbody tr')].find((r) => getComputedStyle(r).display === 'table-row' && r.children.length > 1);
-          if (!row) continue;
-          const second = left(row.children[1]);
-          const aside = left(t) > c.left + 1; // beside a heading: the nearest column of the page
-          const by = t.matches('.tbl--pairs') || aside ? second - c.left - Math.round((second - c.left) / step) * step : second - axis;
-          out.push({ kind: 'tables', by, what: t.className }, { kind: 'tables', by: aside ? left(t) - axis : left(t) - c.left, what: `${t.className} left` }, { kind: 'tables', by: t.getBoundingClientRect().right - c.right, what: `${t.className} right` });
+          if (!row) continue; // on a tablet a row of «Как подключить» is a name over three equal columns
+          out.push({ kind: 'tables', by: left(row.children[1]) - axis, what: t.className }, { kind: 'tables', by: left(t) - c.left, what: `${t.className} left` }, { kind: 'tables', by: t.getBoundingClientRect().right - c.right, what: `${t.className} right` });
         }
         const add = (kind: 'lines' | 'lists' | 'quiet', sel: string) => document.querySelectorAll(sel).forEach((e) => { if (shown(e)) out.push({ kind, by: left(e) - axis, what: (e.textContent ?? '').trim().slice(0, 30) }); });
         add('lines', 'main .fold__way');
@@ -113,16 +109,16 @@ for (const width of [601, 768, 1024, 1120, 1440]) {
       for (const g of got) { seen[g.kind]++; if (Math.abs(g.by) > 1.5) off.push(`/${path} ${g.kind} «${g.what}» ${g.by.toFixed(1)}`); }
     }
     expect(off).toEqual([]);
-    expect(seen.tables).toBeGreaterThanOrEqual(18);
+    // Three of each: rules, two of /russia/, /support/ and «Сейчас и потом» in both languages, on a computer «Как подключить» too.
+    expect(seen.tables).toBeGreaterThanOrEqual(3 * 2 * (width >= 1120 ? 6 : 5));
     expect(seen.lines).toBeGreaterThanOrEqual(20);
     if (width >= 1120) { expect(seen.lists).toBeGreaterThan(40); expect(seen.quiet).toBeGreaterThan(20); }
   });
 }
 
-// The gaps a reader sees between blocks. Out of the count: marks that sit on the line of a text by its letters (SETKA, point 6). The step of 144
-// stands round one thing on the whole site, the example.
+// The gaps a reader sees between blocks: four steps and no fifth. Out of the count: marks that sit on the line of a text by its letters (SETKA, point 6).
 for (const width of [390, 1440]) {
-  test(`vertical spacing comes from 8, 24, 48 and 96, and 144 round the example, at ${width}`, async ({ page }) => {
+  test(`vertical spacing comes from 8, 24, 48 and 96 alone at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const path of BOTH) {
       await open(page, path);
@@ -134,7 +130,7 @@ for (const width of [390, 1440]) {
           const s = getComputedStyle(e);
           for (const p of ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'rowGap'] as const) {
             const v = Math.abs(parseFloat(s[p]));
-            if (!Number.isNaN(v) && !ok.has(v) && !(v === 144 && e.matches('.sec--loud'))) out.add(`${e.tagName.toLowerCase()}.${e.className} ${p} ${s[p]}`);
+            if (!Number.isNaN(v) && !ok.has(v)) out.add(`${e.tagName.toLowerCase()}.${e.className} ${p} ${s[p]}`);
           }
         });
         return [...out];

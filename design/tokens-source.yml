@@ -78,7 +78,6 @@ spacing:
   step-2: "24px"
   step-3: "48px"
   step-4: "96px"
-  step-5: "144px"
   gutter: "24px"
   margin: "40px"
 rounded:

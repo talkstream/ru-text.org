@@ -7,7 +7,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { ACCENT, ENDS, accentCensus, strayRed } from './census';
 import { INSTALL_ANCHORS } from '../src/lib/anchors';
 import { CHAT_RULES } from '../src/data/chat-rules';
-import { PHRASE } from '../src/lib/copy';
+import { ASK, PHRASE } from '../src/lib/copy';
+import { RELEASE } from '../src/data/install-checks';
 
 const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
 const ALL = [...RU, ...RU.map((p) => `en/${p}`)];
@@ -18,8 +19,8 @@ const WAYS = ['chatgpt', 'claude', 'chat', 'agent'] as const;
 const OTHER = 'Другая программа';
 /** The same block in both languages. */
 const WORDS = {
-  ru: { choices: CHOICES, other: OTHER, ask: 'Где вы пишете?', steps: ['1. Где вы пишете?', '2. Добавьте правила', '3. Проверьте'], add: 'Добавить в ChatGPT', failed: 'Карточка не открылась или нет «+»', different: 'Ответ не сошёлся' },
-  en: { choices: ['ChatGPT', 'Claude', 'Alice, GigaChat, DeepSeek', 'Claude Code, Codex, Cursor'], other: 'Another program', ask: 'Where do you write?', steps: ['1. Where do you write?', '2. Add the rules', '3. Check that it works'], add: 'Add to ChatGPT', failed: 'The card did not open, or there is no “+”', different: 'The answer does not match' },
+  ru: { choices: CHOICES, other: OTHER, ask: 'Где вы пишете?', steps: ['1. Где вы пишете?', '2. Добавьте правила', '3. Проверьте'], add: 'Добавить в ChatGPT', failed: 'Карточка не открылась или нет «+»', reply: ['Ответ сошёлся?', 'Да', 'Нет'] },
+  en: { choices: ['ChatGPT', 'Claude', 'Alice, GigaChat, DeepSeek', 'Claude Code, Codex, Cursor'], other: 'Another program', ask: 'Where do you write?', steps: ['1. Where do you write?', '2. Add the rules', '3. Check that it works'], add: 'Add to ChatGPT', failed: 'The card did not open, or there is no “+”', reply: ['Does it match?', 'Yes', 'No'] },
 } as const;
 const go = async (page: Page, path: string) => { await page.goto(`/${path}`); await page.evaluate(() => document.fonts.ready); };
 
@@ -140,7 +141,7 @@ test('4. «Где вы пишете?» stands on the home page and on /install/ 
     const w = WORDS[path.startsWith('en/') ? 'en' : 'ru'];
     const steps = path.endsWith('install/');
     const here = steps || ['', 'en/'].includes(path);
-    await expect(page.locator('main [role="group"]'), `/${path}`).toHaveCount(here ? 1 : 0);
+    await expect(page.locator('main [role="group"]'), `/${path}`).toHaveCount(steps ? 2 : here ? 1 : 0); // the third step asks too
     await expect(page.locator('main select, main .picker'), `/${path}`).toHaveCount(0);
     if (!here) continue;
     await expect(page.locator('#choices button'), `/${path}`).toHaveText(steps ? [...w.choices, w.other] : [...w.choices]);
@@ -149,7 +150,9 @@ test('4. «Где вы пишете?» stands on the home page and on /install/ 
     // What leads away is the red button, on the home page the way to the fifth answer too; the help is a line that opens at its step.
     const texts = (sel: string) => page.locator(sel).evaluateAll((es) => es.map((e) => (e as HTMLElement).innerText.replace(/\s/g, ' ').trim()));
     expect(await texts('.start a:visible'), `/${path}`).toEqual(steps ? [w.add] : [w.add, w.other]);
-    expect(await texts('.start summary:visible'), `/${path}`).toEqual(steps ? [w.failed, w.different] : [w.failed]);
+    // On the home page the help stands open: a button with the short rules, under the red one.
+    expect(await texts('.start summary:visible'), `/${path}`).toEqual(steps ? [w.failed] : []);
+    expect(await texts('.reply__ask:visible > *'), `/${path}`).toEqual(steps ? w.reply : []);
   }
 });
 
@@ -277,7 +280,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     for (const id of [...INSTALL_ANCHORS, 'one-command', 'copy', 'update', 'off', 'not-loaded']) {
       await page.goto('/privacy/'); // from another page: a full load, not a jump inside the page
       await go(page, `install/#${id}`);
-      await expect(page.locator(`details:has(summary #${id})`), id).toHaveAttribute('open', '');
+      await expect(page.locator(id === 'not-loaded' ? '#not-loaded details' : `details:has(summary #${id})`), id).toHaveAttribute('open', '');
       expect(await page.locator('main details[open]').count(), `${id} opens one line`).toBe(1);
       expect(await place(page, `#${id}`), id).toEqual({ under: false, below: false });
       // The nine live under the fifth answer: their address presses it, the other addresses leave the first.
@@ -422,7 +425,7 @@ test('each way copies its own text, word for word', async ({ page, context, brow
     return text;
   };
   await go(page, 'install/');
-  expect(await copied('Скопировать просьбу')).toBe('Вычитай с навыком ru-text: ждать 10-15 минут. Назови номер правила');
+  expect(await copied('Скопировать просьбу')).toBe(ASK);
   await page.locator('[data-way="claude"]').click();
   expect(await copied('Скопировать адрес')).toBe('talkstream/ru-text');
   await page.locator('[data-way="chat"]').click();
@@ -443,14 +446,19 @@ test('the third step of a chat says what will come and promises no rule number; 
   }
 });
 
-test('the way of an agent shows the phrase and the commands at once; the version to pin and the day of the check are in the line of Claude Code', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await go(page, 'install/#way-agent');
-  const text = (await page.locator('#way-agent').innerText()).replace(/\s+/g, ' ');
-  for (const re of [/Установи навык/, /claude plugin install ru-text@ru-text/]) expect(text).toMatch(re);
+test('the way of an agent shows the phrase, the commands and how to pin a version, all three on the first screen; the day of the data is in the line of Claude Code', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 844]] as const) for (const path of ['install/', 'en/install/']) {
+    await page.setViewportSize({ width, height });
+    await go(page, `${path}#way-agent`);
+    expect((await page.locator('#way-agent').innerText()).replace(/\s+/g, ' ')).toMatch(/Установи навык/);
+    // The whole of both, not their first line; the number is the one of the release the site is built from.
+    for (const at of [page.locator('#commands .cmd', { hasText: 'claude plugin install ru-text@ru-text' }), page.locator('#way-agent .label', { hasText: `talkstream/ru-text#v${RELEASE}` })]) {
+      const box = (await at.boundingBox())!;
+      expect(box.y + box.height, `/${path} at ${width}: ${await at.innerText()}`).toBeLessThanOrEqual(height);
+    }
+  }
   await go(page, 'install/#claude-code');
-  const more = (await page.locator('.fold:has(h3#claude-code)').innerText()).replace(/\s+/g, ' ');
-  for (const re of [/#v\d+\.\d+\.\d+/, /25 декабря 2026/]) expect(more).toMatch(re);
+  await expect(page.locator('.fold:has(h3#claude-code)')).toContainText(/25\sдекабря\s2026/);
 });
 
 test('the pages that explain, and /security/, end with «Подключить ru-text»; /security/ begins with where the text goes', async ({ page }) => {
@@ -520,6 +528,7 @@ for (const width of [320, 390, 768, 1440]) {
       for (const way of [...WAYS, 'other']) {
         await page.locator(`[data-way="${way}"]`).click();
         await page.locator('.start summary:visible').evaluateAll((ss) => ss.forEach((s) => { s.parentElement!.setAttribute('open', ''); }));
+        if (way !== 'chat') await page.locator(`[data-answer="${scheme === 'light' ? 'yes' : 'no'}"]`).click(); // each answer in one of the themes
         await page.mouse.move(0, 0);
         const bad = (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
         expect(bad, way).toEqual([]);
@@ -530,19 +539,23 @@ for (const width of [320, 390, 768, 1440]) {
   }
 }
 
-test('a chat that takes no skill has requests of its own; the short rules are said to do for ChatGPT too', async ({ page }) => {
+test('a chat that takes no skill has requests of its own; the short rules say on which models they were measured and on which not', async ({ page }) => {
   await go(page, 'install/#way-chat');
   const more = page.locator('.start__more');
   await expect(more.locator('p:visible')).toHaveCount(1);
   await expect(more.locator('p:visible')).toContainText('«Верни как было»');
   await expect(page.locator('.start')).not.toContainText(/ru-check|ru-score/);
-  for (const path of ['install/#way-chat', '#way-chat']) { await go(page, path); await expect(page.locator('#way-chat')).toContainText(/Для ChatGPT они тоже годятся|DeepSeek, ChatGPT и\sдругих чатов/); }
-  // The others read what to ask next right here: the three requests of /how/, and no way that takes them off the page.
+  for (const path of ['install/#way-chat', '#way-chat']) { await go(page, path); await expect(page.locator('#way-chat')).toContainText(/Замеры на\s26\sдекабря\s2026\sгода есть для DeepSeek и\sGemini, для «Алисы» и\sГигаЧата пока нет\./); await expect(page.locator('#way-chat')).not.toContainText('ChatGPT'); }
+  // The others read what to ask next right here, once the answer has come out right: the three requests of /how/, and no way that takes them off the page.
+  const next = page.locator('#next');
   for (const way of ['chatgpt', 'claude', 'agent', 'other']) {
     await go(page, `install/#way-${way}`);
-    await expect(more.locator('p:visible')).toHaveCount(1);
-    await expect(more.locator('p:visible')).toContainText(/Получилось\? Дальше присылайте свои тексты с\sтакими просьбами: «Вычитай этот текст», «Прогони ru-text по\sэтому письму» \(это полная проверка\) или «Оцени текст от\s0 до\s10»\./);
-    await expect(more.locator('a')).toHaveCount(0);
+    await expect(more).toBeHidden();
+    await expect(next).toBeHidden();
+    await page.locator('[data-answer="yes"]').click();
+    await expect(next).toBeVisible();
+    await expect(next).toHaveText(/^Дальше присылайте свои тексты с\sтакими просьбами: «Вычитай этот текст», «Прогони ru-text по\sэтому письму» \(это полная проверка\) или «Оцени текст от\s0 до\s10»\.$/);
+    await expect(next.locator('a')).toHaveCount(0);
   }
 });
 

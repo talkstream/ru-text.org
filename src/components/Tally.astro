@@ -1,0 +1,35 @@
+---
+// The counter of the site (src/lib/tally.ts). Only a release build writes its address on <body>, so in any other build this script is silent. It is
+// silent too when the browser asks not to be tracked, and in our own browsers. Nothing is kept in the browser, nobody gets a number, and the page
+// never waits for an answer or speaks of a failure.
+---
+<script>
+  import { OWN, countOf, sourceOf, type Count } from '../lib/tally-client';
+
+  const { tally, page } = document.body.dataset;
+  const own = () => { try { return localStorage.getItem(OWN) !== null; } catch { return false; } };
+  const asked = navigator.doNotTrack === '1' || (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  if (tally && page && !asked && !own()) {
+    const send = ([event, fields]: Count) => navigator.sendBeacon(tally, JSON.stringify({ event, page, language: document.documentElement.lang, ...fields }));
+    const within = (e: Element) => e.closest('.way')?.id.slice(4);
+
+    // A visit begins where another site or an empty tab has led here; a reload, the way back and the next page of the site do not begin one. A page the
+    // browser has loaded in advance is visited when it is shown.
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    const visit = () => send(['visit', { source: sourceOf(document.referrer) }]);
+    if (entry?.type === 'navigate' && !document.referrer.startsWith(`${location.origin}/`)) {
+      if ((document as { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', visit, { once: true });
+      else visit();
+    }
+
+    document.addEventListener('copied', (e) => send(['copy', { way: within(e.target as Element) ?? 'none' }]));
+    document.addEventListener('click', (e) => {
+      const at = (e.target as Element).closest<HTMLElement>('a, summary, [data-way], [data-answer]');
+      if (!at) return;
+      const line = at.parentElement as HTMLDetailsElement;
+      const count = countOf({ tile: at.dataset.way, answer: at.dataset.answer, fails: line.open ? undefined : line.dataset.fails, href: (at as HTMLAnchorElement).href },
+        within(at) ?? document.querySelector<HTMLElement>('[data-way][aria-pressed="true"]')?.dataset.way ?? 'none');
+      if (count) send(count);
+    });
+  }
+</script>

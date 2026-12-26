@@ -1,6 +1,7 @@
 // The English half of the site. The laws of a page (layout, pressing, attention, the funnel) are read on both languages in their own suites; here is what
 // only two languages can get wrong: the way from one to the other, the names, the words of the buttons, and that a page keeps its reader in his language.
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { ACCENT, ENDS, ROADMAP_MARKS, accentCensus, strayRed } from './census';
@@ -169,7 +170,7 @@ for (const [slug, file] of [['privacy', 'PRIVACY_POLICY.md'], ['terms', 'TERMS.m
   test(`/en/${slug}/ is ${file} word for word`, async ({ page }) => {
     await page.goto(`/en/${slug}/`);
     const words = (s: string) => s.match(/[\p{L}\p{N}§]+/gu) ?? [];
-    const md = readFileSync(new URL(`../plugin-src/${file}`, import.meta.url), 'utf8').replace(/^# .*\n/, '').replace(/\]\([^)]*\)/g, ']');
+    const md = readFileSync(join(process.env.PLUGIN_DIR ?? new URL('../plugin-src', import.meta.url).pathname, file), 'utf8').replace(/^# .*\n/, '').replace(/\]\([^)]*\)/g, ']');
     expect(words(await page.locator('main .prose').evaluate((e) => (e as HTMLElement).innerText))).toEqual(words(md));
   });
 }

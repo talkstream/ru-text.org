@@ -186,11 +186,14 @@ for (const path of ['', 'install/']) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await go(page, path);
-      const help = page.locator('#way-chatgpt details');
-      await expect(help.locator('summary')).toHaveText(/^Карточка не\sоткрылась или нет\s«\+»$/);
-      await help.locator('summary').scrollIntoViewIfNeeded();
+      // On the home page the button stands beside the red one; on /install/ it is in the line that opens.
+      const help = page.locator(path ? '#way-chatgpt details' : '#way-chatgpt');
+      await help.locator(path ? 'summary' : '.copy').scrollIntoViewIfNeeded();
       const y = await page.evaluate(() => scrollY);
-      await help.locator('summary').click();
+      if (path) {
+        await expect(help.locator('summary')).toHaveText(/^Карточка не\sоткрылась или нет\s«\+»$/);
+        await help.locator('summary').click();
+      }
       await expect(help.locator('.copy')).toHaveText('Скопировать правила');
       await expect(help.locator('.copy')).toBeVisible();
       // The answer of the reader stays his: the ring of ChatGPT, its red button, the screen.
@@ -220,8 +223,10 @@ test('step three says under itself what to do when the answer is another one: fo
     await page.goto('/404.html'); // a full load: a change of the hash alone leaves the line as the last reader left it
     await go(page, `install/#way-${way}`);
     const help = page.locator('.check details');
-    await expect(help.locator('summary'), way).toHaveText(/^Ответ не\sсошёлся$/);
-    await help.locator('summary').click();
+    await expect(help, way).not.toHaveAttribute('open', '');
+    await page.locator('[data-answer="no"]').click();
+    await expect(help, way).toHaveAttribute('open', '');
+    await expect(page.locator('#next'), way).toBeHidden();
     const seen = help.locator('p:visible');
     await expect(seen, way).toHaveCount(3);
     await expect(seen.first(), way).toHaveText(words);
@@ -234,7 +239,16 @@ test('step three says under itself what to do when the answer is another one: fo
   // The old address of this help still brings to it, open.
   await go(page, 'install/#not-loaded');
   await expect(page.locator('.check details')).toHaveAttribute('open', '');
-  await expect(page.locator('.check summary')).toBeInViewport();
+  await expect(page.locator('[data-answer="no"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#h-reply')).toBeInViewport();
+  // One answer at a time; another program is asked about anew.
+  await page.locator('[data-answer="yes"]').click();
+  await expect(page.locator('.check details')).not.toHaveAttribute('open', '');
+  await expect(page.locator('[data-answer][aria-pressed="true"]')).toHaveText('Да');
+  await expect(page.locator('#next')).toBeVisible();
+  await page.locator('[data-way="agent"]').click();
+  await expect(page.locator('[data-answer][aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator('#next')).toBeHidden();
 });
 
 test('/b2b/ ends with its action: «Написать в Telegram» and the mail, on the last screen of a phone and of a computer', async ({ page }) => {

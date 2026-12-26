@@ -4,13 +4,17 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ACCENT, ENDS, ROADMAP_MARKS, accentCensus, strayRed } from './census';
 import { CHANGES } from '../src/data/changes-ru';
+import { CHAT_RULES } from '../src/data/chat-rules';
 import { SOURCES } from '../src/data/sources';
 import { NAMES } from '../src/data/typography';
 import { INSTALL_ANCHORS, RULES_ANCHORS } from '../src/lib/anchors';
-import { PHRASE, PLATFORM_LABELS } from '../src/lib/copy';
+import { COUNT, PHRASE, PLATFORM_LABELS } from '../src/lib/copy';
+import ANSWER from '../src/data/answer.json' with { type: 'json' };
 import { title, type Slug } from '../src/lib/pages';
+import { updatedDate } from '../src/lib/seo';
 import { LEAD, LEGENDS, LOCAL, MARKS, PLATFORMS, RUSSIA_APPROVED } from '../src/data/russia';
 
 const RU = ['install', 'how', 'rules', 'ai-text', 'russia', 'about', 'roadmap', 'changelog', 'privacy', 'terms', 'security', 'support'] as const;
@@ -162,7 +166,8 @@ test('/install/: every platform has its line; the phrase and the commands are th
   expect((await page.locator('#phrase').textContent())!.replace(/\s+/g, ' ')).toBe(PHRASE);
   for (const id of INSTALL_ANCHORS) {
     const line = page.locator(`.fold:has(h3#${id})`);
-    const boxes = line.locator('.codebox', { hasText: PHRASE });
+    // Continue.dev reads the folders of a project alone: its phrase names one instead of «глобально».
+    const boxes = line.locator('.codebox', { hasText: id === 'continue' ? PHRASE.replace('глобально', 'в папку .continue/skills этого проекта') : PHRASE });
     await expect(boxes, id).toHaveCount(BY_PHRASE.includes(id) ? 1 : 0);
     if (BY_PHRASE.includes(id)) await expect(boxes.locator('.copy'), id).toHaveText('Скопировать фразу');
     if (id !== 'claude-ai') await expect(line.locator('.codebox .copy', { hasText: /Скопировать команд/ }).first(), id).toHaveCount(1);
@@ -226,7 +231,8 @@ test('no detector: /ai-text/ says so in plain words; what a call puts into the c
   await page.goto('/ai-text/');
   await expect(page.locator('section[aria-labelledby="how-to-read"]')).toContainText('не определяет, кто написал текст');
   await page.goto('/install/#claude-code');
-  await expect(page.locator('.fold:has(h3#claude-code)')).toContainText(/В\sкилобайтах: до\sвызова\s— \d,\d; «вычитай»\s— \d+ плюс/);
+  await expect(page.locator('.fold:has(h3#claude-code)')).toContainText(/около 3\s500, а\sвместе со\sвсеми справочниками от\s85\s000 до\s100\s000\./);
+  await expect(page.locator('.fold:has(h3#claude-code)')).toContainText(/полную проверку ведёт отдельный подагент/);
 });
 
 test('/rules/: the table of typography shows every rule of the skill, the wrong form and the right one', async ({ page }) => {
@@ -239,7 +245,9 @@ test('/rules/: the table of typography shows every rule of the skill, the wrong 
   expect(numbers).toEqual(['R1', 'R4', 'R13, R16', 'R21', 'R30', 'R37', 'R45', 'R53', 'R54', 'R55', 'R68', 'R73', 'R85']);
   await expect(rows.nth(3)).toHaveAttribute('id', 'r21');
   await expect(rows.nth(3).locator('th')).toHaveText(/^R21 Диапазон/);
-  await expect(page.locator('main .lead').first()).toContainText(/Назвал номер\s— ищите его в\sтаблице или в\sполном списке темы/);
+  await expect(page.locator('main .lead').first()).toContainText(/Номер правила он назовёт по\sпросьбе или в\sполной проверке: на\sR\s— в\sтаблице типографики, на\sAD\s— на\sстранице «Признаки ИИ-текста»/);
+  await expect(page.locator('main section').first()).toContainText(`Пересчитать: ${COUNT}`);
+  await expect(page.locator('main .lead').first().locator('a')).toHaveAttribute('href', '/ai-text/');
   // On a phone a rule stands over its two forms and has the whole width: two lines at the most.
   await page.setViewportSize({ width: 390, height: 844 });
   for (const name of await rows.locator('th').all()) {
@@ -325,7 +333,7 @@ test('/ai-text/: the seventeen tells on the first screen by name; each with what
 
 test('/ai-text/ is linked from the footer and /rules/, and not from the header', async ({ page }) => {
   await page.goto('/rules/');
-  await expect(page.locator('main a[href="/ai-text/"]')).toHaveCount(1);
+  await expect(page.locator('main a[href="/ai-text/"]')).toHaveCount(2); // in the lead for whoever has a number, and at its theme
   await expect(page.locator('.site-footer a[href="/ai-text/"]')).toHaveCount(1);
   await expect(page.locator('.site-header a[href="/ai-text/"]')).toHaveCount(0);
 });
@@ -337,7 +345,7 @@ test('/russia/: a row for every platform with its mark, answer, official pages a
   expect(await main.locator('.lead').first().innerText()).not.toMatch(/не\s+даём|закро|заблок|удал|отключ|потеря|пропад/i);
   await expect(main).toContainText('на деле доступ может отличаться, поэтому перед оплатой загляните на страницу сервиса');
   await expect(main).toContainText('Доступа ru-text не даёт и не подсказывает, как его получить');
-  await expect(main.locator('.pending').first()).toHaveText(RUSSIA_APPROVED ? 'черновик, на моделях не проверен' : 'страница ждёт утверждения');
+  await expect(main.locator('.pending')).toHaveText([...(RUSSIA_APPROVED ? [] : ['страница ждёт утверждения']), ...(CHAT_RULES.checkedOn ? [] : ['черновик, на моделях не проверен'])]);
   expect(await main.locator('h2').evaluateAll((hs) => hs.map((h) => h.id))).toEqual(['have', 'local', 'platforms', 'h-end']);
   // The three answers of the first screen: every service with a mark is named under it, and ChatGPT with Claude between them.
   const answers = main.locator('.answers > li');
@@ -358,6 +366,7 @@ test('/russia/: a row for every platform with its mark, answer, official pages a
   expect(await have.locator('a', { hasText: /списке стран/ }).evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(lists);
   await expect(have.locator('dt')).toHaveText([/Подключать\sли правила\?/, /Как оставить правила у\sсебя/]);
   await expect(have).toContainText(/открывается не\sу\sвсех: это зависит от\sтарифа и\sрегиона/);
+  await expect(have.locator('a[href$="/install/"]')).toHaveCount(1);
   await expect(have.locator('a[href$="/install/#way-chat"]')).toHaveCount(1);
   await expect(main.locator('section[aria-labelledby="local"]')).toContainText(/нужна подписка «Алиса\sПлюс»/);
   await expect(main.locator('tr#chatgpt th')).toContainText('ChatGPT');
@@ -446,7 +455,7 @@ test('/how/: what to ask and what comes back stand on the first screen, the mach
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/how/');
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.locator('main h2').evaluateAll((hs) => hs.map((h) => h.id))).toEqual(['ask', 'modes', 'decide', 'edit', 'questions', 'check', 'h-end']);
+  expect(await page.locator('main h2').evaluateAll((hs) => hs.map((h) => h.id))).toEqual(['ask', 'edit', 'modes', 'decide', 'questions', 'check', 'h-end']);
   const asks = page.locator('section[aria-labelledby="ask"] dt');
   await expect(asks).toHaveText([/Вычитай этот текст/, /Прогони ru-text по\sэтому письму/, /Оцени текст от\s0 до\s10/]);
   const last = (await page.locator('section[aria-labelledby="ask"] dd').last().boundingBox())!;
@@ -463,15 +472,47 @@ test('/how/: what to ask and what comes back stand on the first screen, the mach
   expect((await page.locator('section[aria-labelledby="check"]').textContent())!.replace(/\s+/g, ' ')).not.toMatch(/\b278\b|280 из 280/);
 });
 
+// The recorded answers as plain words: the marks of Markdown are gone, the words, their order and their signs are all there.
+const plain = (md: string) => md.replace(/^\|[-| ]+\|$/gm, '').replace(/^> ?/gm, '').replace(/^- /gm, '').replace(/\*\*/g, '').replace(/ ?\| ?/g, ' ').replace(/\s+/g, ' ').trim();
+for (const [path, says] of [['/how/', { name: /^Ответ целиком, с\sнавыком и\sбез\sнего$/, heads: ['Письмо', 'С навыком ru-text 3.0.0: 13 секунд', 'Без навыка: 5 секунд'], own: /27\sдекабря\s2026/ }], ['/en/how/', { name: 'The whole answer, with the skill and without it', heads: ['The letter', 'With ru-text 3.0.0: 13 seconds', 'Without the skill: 5 seconds'], own: /27\sDecember\s2026/ }]] as const) {
+  test(`${path}: the whole answer opens under the edit: the letter, the answer with the skill and the one without it, word for word, with the model, the day and the seconds`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    const fold = page.locator('.fold:has(h3#answer)');
+    await expect(fold.locator('h3')).toHaveText(says.name);
+    await expect(fold.locator('table')).toBeHidden();
+    await fold.locator('summary').click();
+    const words = async (s: string) => (await fold.locator(s).innerText()).replace(/\s+/g, ' ').trim();
+    expect(await words('.answer >> nth=0')).toBe(plain(ANSWER.text));
+    expect(await words('#answer-with')).toBe(plain(ANSWER.with));
+    expect(await words('#answer-without')).toBe(plain(ANSWER.without));
+    await expect(fold.locator('#answer-with tbody tr')).toHaveCount(8);
+    expect((await fold.locator('h4').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '))).toEqual(says.heads);
+    const own = fold.locator('.fold__body > p');
+    await expect(own).toHaveCount(1);
+    await expect(own).toContainText(ANSWER.model);
+    await expect(own).toContainText(says.own);
+    await expect(own.locator('a')).toHaveAttribute('href', /\/tools\/golden\/05-business-letter$/);
+    // A reader sees both; the page does not tell him which is better.
+    expect(await own.innerText()).not.toMatch(/лучше|точнее|полнее|better|more accurate/i);
+    // The signature stands under the closing words.
+    const [bye, name] = await fold.locator('.answer >> nth=0').evaluate((e) => { const t = e.querySelector('p:last-child')!.firstChild!; const at = (from: number) => { const r = document.createRange(); r.setStart(t, from); r.setEnd(t, from + 1); return r.getBoundingClientRect().top; }; return [at(0), at(t.textContent!.length - 1)]; });
+    expect(name).toBeGreaterThan(bye);
+  });
+}
+
 test('/how/: where it errs is said, in a line that opens; both skills of the second and the third request are named', async ({ page }) => {
   await page.goto('/how/');
   const fold = page.locator('.fold:has(h3#not-passed)');
   await fold.locator('summary').click();
   await expect(fold.locator('h3')).toHaveText(/^Где он\sошибается$/);
-  await expect(fold.locator('li')).toHaveCount(3);
-  await expect(fold).toContainText('пропустил все 5');
-  await expect(fold).toContainText('Лишние замечания');
-  await expect(page.locator('section[aria-labelledby="ask"]')).toContainText('Если ИИ не узнаёт второй и третий запрос, попросите его поставить и эти два навыка: ru-check и ru-score');
+  await expect(fold.locator('li')).toHaveCount(4);
+  // What is harmful is said, and what to do with it; the one false remark of the clean texts is shown.
+  await expect(fold).toContainText(/Вредное\s— это правка, которая портит верный текст/);
+  await expect(fold).toContainText(/вместо «мы так\sже обсудили сроки» предложено «мы\sтакже обсудили сроки»/);
+  await expect(fold).toContainText('пропустил 3 ошибки из 4');
+  await expect(fold).toContainText('30 лишних замечаний против 14 без правил, вредных — 10 против 2');
+  await expect(page.locator('section[aria-labelledby="ask"]')).toContainText('Если ИИ не узнаёт второй и третий запрос, попросите поставить ещё ru-check (проверку) и ru-score (оценку).');
   await expect(page.locator('section[aria-labelledby="modes"]')).toContainText('в других агентах — файл правил или настройки');
 });
 
@@ -479,11 +520,16 @@ test('/security/: where the text goes stands first, then what is allowed, with t
   await page.goto('/security/');
   await expect(page.locator('main h2')).toHaveText(['Куда уходит ваш текст', 'Что разрешено на\u00A0вашем компьютере', 'Как сообщить об\u00A0уязвимости', 'Попробуйте на\u00A0своём тексте']);
   await expect(page.locator('main .lead').first()).toContainText('автору ru-text он не приходит');
-  await expect(page.locator('section[aria-labelledby="machine"]')).toContainText('могут быть спрятаны указания для ИИ');
+  // The caution about foreign texts is no permission: it stands under the two.
+  const machine = page.locator('section[aria-labelledby="machine"] .stack').first();
+  await expect(machine.locator('> .rows dt')).toHaveText(['Читать', 'Менять ваш файл']);
+  await expect(machine.locator('> p')).toContainText('могут быть спрятаны указания для ИИ');
   await expect(page.locator('section[aria-labelledby="report"]')).toContainText('security@ru-text.org');
-  await expect(page.locator('main table')).toBeHidden();
-  await page.locator('.fold:has(h3#runs) summary').click();
-  await expect(page.locator('main table')).toContainText('allowed-tools');
+  const runs = page.locator('.fold:has(h3#runs)');
+  await expect(runs.locator('.rows')).toBeHidden();
+  await runs.locator('summary').click();
+  await expect(runs.locator('.rows')).toContainText('allowed-tools');
+  await expect(page.locator('main table')).toHaveCount(0); // a name with one text is a list
 });
 
 test('404 and the paused cabinet speak to a person and lead on; neither is a draft', async ({ page }) => {
@@ -657,7 +703,9 @@ test('robots.txt, sitemap.xml and llms.txt are served, with the absolute address
   expect(locs).toContain('https://ru-text.org/b2b/');
   expect(new Set(locs).size).toBe(locs.length);
   expect(locs.length).toBe(2 * (RU.length + 1) + 2);
-  expect(xml).toMatch(/<loc>https:\/\/ru-text\.org\/privacy\/<\/loc>\s*<lastmod>2026-12-08<\/lastmod>/);
+  // The day of the policy is the one its file states.
+  const policy = readFileSync(join(process.env.PLUGIN_DIR ?? new URL('../plugin-src', import.meta.url).pathname, 'PRIVACY_POLICY.ru.md'), 'utf8');
+  expect(/<loc>https:\/\/ru-text\.org\/privacy\/<\/loc>\s*<lastmod>([\d-]+)<\/lastmod>/.exec(xml)?.[1]).toBe(updatedDate(policy));
   const llms = await (await request.get('/llms.txt')).text();
   expect(llms.startsWith('# ru-text\n')).toBe(true);
   expect(llms).toContain('(https://ru-text.org/en/install/)');

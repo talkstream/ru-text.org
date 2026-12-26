@@ -1,8 +1,8 @@
 {
-  "numbersOn": "2026-12-24",
-  "latestRelease": "2.12.0",
-  "stars": 330,
+  "numbersOn": "2026-12-26",
+  "latestRelease": "3.0.0",
+  "stars": 331,
   "cases": 35,
   "rulesOver": 2000,
-  "places": ["Claude Code", "Claude: chat and app", "ChatGPT", "Codex", "Google Antigravity", "OpenClaw", "Cursor", "GitHub Copilot", "Windsurf", "Cline", "Continue.dev", "JetBrains Junie", "Notion"]
+  "places": ["Claude Code", "Claude: chat and app", "ChatGPT", "Codex", "Google Antigravity", "OpenClaw", "Cursor", "GitHub Copilot", "Windsurf", "Cline", "Continue.dev", "JetBrains Junie", "Notion", "Gemini", "Alice", "GigaChat", "DeepSeek"]
 }
