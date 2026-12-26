@@ -1,0 +1,56 @@
+---
+// A platform of /install/ that reads skills from folders: the phrase with its button first, then the folders, then the copy by hand. The line
+// answers to the end: whatever a reader needs is under it, and nothing sends him up, down or to the next one. The folders come from the plugin's
+// tools/install-paths.tsv, read again in the documentation on the day of src/data/install-checks.ts, and the commands from its INSTALL.md.
+import CodeBox from './CodeBox.astro';
+import Paths from './Paths.astro';
+import Platform from './Platform.astro';
+import { PHRASE, PLATFORM_LABELS } from '../lib/copy';
+import { COMMANDS, SHARED, TSV_PLATFORM, copyTo, onWindows, pathsFor } from '../lib/install-facts';
+import { loadInstallPaths } from '../lib/install-paths';
+import { REPO } from '../lib/site';
+import { OUTSIDE } from '../lib/links';
+
+export type Folder = 'cursor' | 'copilot' | 'antigravity' | 'windsurf' | 'continue' | 'cline' | 'junie';
+interface Props { id: Folder; way: string; name?: string }
+const { id, way, name } = Astro.props;
+const rows = loadInstallPaths();
+const user = pathsFor(rows, TSV_PLATFORM[id] as string, 'user');
+const project = pathsFor(rows, TSV_PLATFORM[id] as string, 'project');
+/** Only the folders of a project are read: everything is done inside it. */
+const inside = user.length === 0;
+/** Where the copy goes: the shared folder where the program reads it, otherwise its own. */
+const folder = user.includes(SHARED) ? SHARED : (inside ? project : user)[0];
+// Cursor's folders are told in words, because its two programs read different ones; the words hold only while the table names the same folders.
+if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/skills'], [project, '.agents/skills'], [project, '.cursor/skills']] as const) {
+  if (!xs.includes(x)) throw new Error(`install-paths.tsv no longer names ${x} for Cursor: read the documentation again and mend the words`);
+}
+---
+<Platform id={id} way={way} name={name}>
+  {id === 'antigravity' && (
+    <>
+      <p>Команда ставит все три навыка. Повторите её, чтобы обновить.</p>
+      <CodeBox text={COMMANDS.antigravity.join('\n')} label="Скопировать команду" />
+    </>
+  )}
+  {id === 'cursor' && <p>Cursor с&nbsp;30&nbsp;ноября 2026&nbsp;года называется Grok Build.</p>}
+  {id === 'windsurf' && <p>Windsurf теперь называется Devin Desktop.</p>}
+  {inside && <p>{PLATFORM_LABELS[id]} читает навыки только из&nbsp;папок проекта: <Paths xs={project} />.</p>}
+  <p>{inside
+    ? <>Откройте нужный проект, отправьте агенту эту фразу и&nbsp;попросите положить навык туда:</>
+    : id === 'antigravity' ? 'Или отправьте агенту эту фразу:' : 'Отправьте агенту эту фразу:'}</p>
+  <CodeBox text={PHRASE} prose label="Скопировать фразу" />
+  {id === 'cursor'
+    ? <>
+        <p>Попросите положить навык в&nbsp;<code>{SHARED}</code>: эту папку читают и&nbsp;приложение, и&nbsp;терминальная программа. Для одного проекта&nbsp;— <code>.agents/skills</code>, её читает приложение.</p>
+        <p>Прежние папки <code>~/.cursor/skills</code> и&nbsp;<code>.cursor/skills</code> читает только приложение, терминальная программа их не&nbsp;видит.</p>
+        <p>В&nbsp;<a href="https://cursor.com/marketplace" {...OUTSIDE}>каталоге Cursor</a> <span class="nw">ru-text</span> нет.</p>
+      </>
+    : !inside && <p>{user.length > 1 ? 'Папки' : 'Папка'} навыка для всех проектов: <Paths xs={user} />. Для одного проекта: <Paths xs={project} />.</p>}
+  {id === 'windsurf' && <p>Прежняя папка <code>.windsurf/skills</code> тоже читается.</p>}
+  {id === 'junie' && <p>Папку <code>.agents/skills</code> внутри проекта Junie CLI читает, только если проект доверенный. В&nbsp;редакторе кладите навык в&nbsp;<code>.junie/skills</code>.</p>}
+  <h4 class="h3">Агент ошибся или его нет</h4>
+  <p>Скопируйте папку навыка сами. На&nbsp;macOS и&nbsp;Linux{inside && <>, в&nbsp;папке проекта</>}:</p>
+  <CodeBox text={copyTo(folder).join('\n')} label="Скопировать команды" />
+  <p>В&nbsp;Windows скачайте <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> с&nbsp;GitHub</a> и&nbsp;положите папку <code>skills\<span class="nw">ru-text</span></code> в&nbsp;<code>{onWindows(folder)}</code>{inside && ' проекта'}. Нет такой папки&nbsp;— создайте.</p>
+</Platform>

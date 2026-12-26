@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stub from '../../components/Stub.astro';
+import { SEO } from '../../lib/pages';
+
+const seo = SEO.home.en;
+---
+<Base title={seo.title} locale="en" path="" description={seo.description}><Stub heading="ru-text" /></Base>

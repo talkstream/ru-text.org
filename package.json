@@ -1,0 +1,38 @@
+{
+  "name": "ru-text-org-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build --timings",
+    "build:show": "SITE_SHOW=1 astro build --timings",
+    "check": "astro check",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:tokens:local": "node scripts/check-tokens.mjs --require-design",
+    "check:tokens:optional": "node scripts/check-tokens.mjs --if-design",
+    "check:budget": "node scripts/check-budget.mjs",
+    "check:html": "node scripts/check-html.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:copy": "node scripts/check-copy.mjs",
+    "check:private": "node scripts/check-private.mjs",
+    "check:nbsp": "node scripts/check-nbsp.mjs",
+    "roadmap:facts": "node scripts/update-roadmap.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "gates": "npm run check && npm run check:tokens && npm run check:tokens:optional && npm run check:private && npm test && npm run build:show && npm run check:html && npm run check:seo && npm run check:copy && npm run e2e && npm run check:budget && npm run check:nbsp && npm run check:private",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3"
+  }
+}

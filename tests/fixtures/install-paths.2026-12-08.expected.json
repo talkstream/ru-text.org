@@ -1,0 +1,254 @@
+[
+  {
+    "platform": "Codex CLI",
+    "scope": "user",
+    "path": "~/.agents/skills",
+    "source": "https://learn.chatgpt.com/docs/build-skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Codex CLI",
+    "scope": "project",
+    "path": ".agents/skills",
+    "source": "https://learn.chatgpt.com/docs/build-skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "user",
+    "path": "~/.agents/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "user",
+    "path": "~/.cursor/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "project",
+    "path": ".agents/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "project",
+    "path": ".cursor/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "user",
+    "path": "~/.claude/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "user",
+    "path": "~/.codex/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "project",
+    "path": ".claude/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cursor",
+    "scope": "project",
+    "path": ".codex/skills",
+    "source": "https://docs.grok.com/build/agents-window/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "GitHub Copilot",
+    "scope": "user",
+    "path": "~/.agents/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "GitHub Copilot",
+    "scope": "user",
+    "path": "~/.copilot/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "GitHub Copilot",
+    "scope": "project",
+    "path": ".agents/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "GitHub Copilot",
+    "scope": "project",
+    "path": ".github/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "GitHub Copilot",
+    "scope": "project",
+    "path": ".claude/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Windsurf",
+    "scope": "user",
+    "path": "~/.agents/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Windsurf",
+    "scope": "user",
+    "path": "~/.config/devin/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Windsurf",
+    "scope": "project",
+    "path": ".agents/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Windsurf",
+    "scope": "project",
+    "path": ".devin/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Windsurf",
+    "scope": "project",
+    "path": ".windsurf/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Google Antigravity",
+    "scope": "user",
+    "path": "~/.gemini/config/skills",
+    "source": "https://antigravity.google/docs/skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Google Antigravity",
+    "scope": "project",
+    "path": ".agents/skills",
+    "source": "https://antigravity.google/docs/skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "JetBrains Junie",
+    "scope": "user",
+    "path": "~/.agents/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "JetBrains Junie",
+    "scope": "user",
+    "path": "~/.junie/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "JetBrains Junie",
+    "scope": "project",
+    "path": ".agents/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "JetBrains Junie",
+    "scope": "project",
+    "path": ".junie/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Continue.dev",
+    "scope": "project",
+    "path": ".continue/skills",
+    "source": "https://github.com/continuedev/continue/issues/11758",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Continue.dev",
+    "scope": "project",
+    "path": ".claude/skills",
+    "source": "https://github.com/continuedev/continue/issues/11758",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cline",
+    "scope": "user",
+    "path": "~/.cline/skills",
+    "source": "https://docs.cline.bot/customization/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cline",
+    "scope": "project",
+    "path": ".cline/skills",
+    "source": "https://docs.cline.bot/customization/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cline",
+    "scope": "project",
+    "path": ".clinerules/skills",
+    "source": "https://docs.cline.bot/customization/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Cline",
+    "scope": "project",
+    "path": ".claude/skills",
+    "source": "https://docs.cline.bot/customization/skills.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Claude Code",
+    "scope": "plugin",
+    "path": "-",
+    "source": "https://code.claude.com/docs/en/discover-plugins.md",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Gemini CLI",
+    "scope": "plugin",
+    "path": "-",
+    "source": "https://geminicli.com/docs/extensions/",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "OpenClaw",
+    "scope": "plugin",
+    "path": "-",
+    "source": "https://docs.openclaw.ai/tools/skills",
+    "read-on": "2026-12-08"
+  },
+  {
+    "platform": "Notion",
+    "scope": "plugin",
+    "path": "-",
+    "source": "https://www.notion.com/help/create-and-manage-skills",
+    "read-on": "2026-12-08"
+  }
+]

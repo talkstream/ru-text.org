@@ -1,0 +1,32 @@
+---
+// A line that opens: › before the name says that the reader stays and the answer comes under this very line. The mark hangs in the margin, so the
+// eye does not travel to the far edge for it, and no line is needed to lead it there. With `id` the name is a heading, and the script opens the
+// line an address like #cursor names; without JavaScript it opens by a tap. `plain`: help beside a step, set as the text round it, no heading.
+// It is no region of its own: nineteen landmarks on one page drown the four that matter to a screen reader.
+import Icon from './Icon.astro';
+interface Props { name: string; id?: string; way?: string; plain?: boolean }
+const { id, name, way, plain = false } = Astro.props;
+---
+<details class="fold">
+  <summary><Icon name="fold" />{id && !plain ? <h3 id={id} class="fold__name" set:html={name} /> : <span id={id} set:html={name} />}{way && <span class="fold__way">{way}</span>}</summary>
+  <div class="stack fold__body">
+    <slot />
+  </div>
+</details>
+<script>
+  // The line an address names, or the only one of the row it names: open at once, so that the jump finds the page at its full height. The curtain
+  // answers a press on the line itself.
+  const openNamed = () => {
+    const at = document.getElementById(location.hash.slice(1));
+    const d = at?.closest<HTMLDetailsElement>('.fold') ?? (at?.matches('.way__row') ? at.querySelector<HTMLDetailsElement>('.fold') : null);
+    if (!d) return;
+    d.classList.add('is-named');
+    d.open = true;
+    d.getBoundingClientRect();
+    d.classList.remove('is-named');
+  };
+  openNamed();
+  addEventListener('hashchange', openNamed);
+  // A second press on the same link does not change the address: open the line all the same.
+  document.addEventListener('click', (e) => { if ((e.target as Element).closest('a')?.hash === location.hash) openNamed(); });
+</script>

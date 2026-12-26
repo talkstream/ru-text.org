@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import End from '../components/End.astro';
+import Fold from '../components/Fold.astro';
+import Go from '../components/Go.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import { getCollection } from 'astro:content';
+import { requireDoc } from '../lib/plugin-docs';
+import { pieceId } from '../lib/plugin-md';
+import { SEO, title } from '../lib/pages';
+import { repoFile } from '../lib/site';
+
+const seo = SEO.security.ru;
+// SECURITY.md is in English with a Russian block at the end; the Russian page shows that block as the file has it, but for one place: the file
+// draws the way through the menu of GitHub with an arrow, and on this site an arrow is a link. The build stops when the file says it otherwise.
+const doc = requireDoc(await getCollection('parts'), pieceId('SECURITY.md', 'По-русски'));
+const WAY = '(Security → Report a vulnerability)';
+if (!doc.rendered?.html.includes(WAY)) throw new Error(`SECURITY.md no longer says «${WAY}»: read the block on /security/ again`);
+const block = doc.rendered.html.replace(WAY, '(раздел Security, кнопка Report a\u00A0vulnerability)');
+---
+<Base title={seo.title} locale="ru" path="security/" description={seo.description}>
+  <Sec id="h-security" heading={title('security', 'ru')} level={1}>
+    <Fragment slot="lead">Ваш текст читает ваш ИИ, автору <span class="nw">ru-text</span> он не&nbsp;приходит. Ниже&nbsp;— что правилам разрешено на&nbsp;вашем компьютере и&nbsp;как сообщить об&nbsp;уязвимости.</Fragment>
+  </Sec>
+
+  <Sec id="data" heading="Куда уходит ваш текст" layout="aside">
+    <div class="stack">
+      <p>Туда&nbsp;же, куда и&nbsp;без <span class="nw">ru-text</span>: в&nbsp;ChatGPT, Claude, «Алису» или другой ИИ, в&nbsp;котором вы&nbsp;работаете. Что будет с&nbsp;ним дальше, решают настройки этого ИИ и&nbsp;условия его поставщика.</p>
+      <div class="tight">
+        <p>Сами правила&nbsp;— текстовые файлы. Программы в&nbsp;них нет, в&nbsp;сеть они не&nbsp;ходят и&nbsp;автору ничего не&nbsp;отправляют. Своего сервера и&nbsp;учётных записей у&nbsp;<span class="nw">ru-text</span> нет.</p>
+        <Go page="privacy" />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="machine" heading="Что разрешено на&nbsp;вашем компьютере" layout="aside">
+    <div class="stack">
+      <Rows>
+        <Row name="Читать"><p>Файлы читает ваш ИИ и&nbsp;спрашивает разрешения по&nbsp;своим обычным правилам.</p></Row>
+        <Row name="Менять ваш файл"><p>Только если вы&nbsp;прямо об&nbsp;этом попросили. Полной проверке и&nbsp;оценке в&nbsp;Claude Code закрыты запись файлов и&nbsp;запуск команд. В&nbsp;других программах и&nbsp;в&nbsp;сборке для каталога Claude этот запрет&nbsp;— только текст инструкции.</p></Row>
+        <Row name="Чужие тексты"><p>В&nbsp;присланном тексте могут быть спрятаны указания для&nbsp;ИИ. Незнакомые тексты давайте в&nbsp;чат, где у&nbsp;ИИ нет доступа к&nbsp;вашим файлам и&nbsp;почте.</p></Row>
+      </Rows>
+      <div>
+        <Fold id="runs" name="Для разработчиков: какие инструменты открыты и&nbsp;закрыты">
+          <p>Так устроена полная сборка&nbsp;— та, что ставится в&nbsp;Claude Code с&nbsp;GitHub, фразой или командами.</p>
+          <table class="tbl tbl--stack">
+            <caption class="vh">Что делает каждый навык</caption>
+            <thead><tr><th scope="col">Навык</th><th scope="col">Что делает</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="nw">ru-text</span></th><td>Читает свои справочники по&nbsp;мере надобности. Заранее разрешённых инструментов не&nbsp;объявляет, поэтому чтение идёт по&nbsp;обычным разрешениям вашего <span class="nw">ИИ-инструмента</span>.</td></tr>
+              <tr><th scope="row"><span class="nw">ru-check</span>, <span class="nw">ru-score</span></th><td>Читают справочники и&nbsp;ищут по&nbsp;ним. <code><span class="nw">allowed-tools</span>: Read, Grep, Glob</code> заранее разрешает именно эти три инструмента. Запись файлов и&nbsp;запуск команд закрывает <code><span class="nw">disallowed-tools</span></code>: Write, Edit, NotebookEdit, Bash, PowerShell, Monitor. Запрет действует только на&nbsp;перечисленные инструменты: другой способ записать файл, например инструмент чужого <span class="nw">MCP-сервера</span>, он&nbsp;не&nbsp;закрывает. Оба навыка работают в&nbsp;отдельном подагенте (<code>context: fork</code>) и&nbsp;ждут его результата (<code>background: false</code>).</td></tr>
+            </tbody>
+          </table>
+          <div class="tight">
+            <p>Эти поля в&nbsp;заголовке SKILL.md действуют только в&nbsp;Claude Code. В&nbsp;сборке для каталога Claude у&nbsp;каждого навыка остаются <code>name</code>, <code>description</code> и&nbsp;<code><span class="nw">allowed-tools</span></code>, а&nbsp;запрет на&nbsp;запись и&nbsp;запуск команд задан текстом инструкции. На&nbsp;GitHub рядом с&nbsp;навыками лежат программы, которыми автор проверяет выпуски (<code>tools/</code>); навыки их не&nbsp;запускают.</p>
+            <Go to={repoFile('docs/read-only-enforcement.md')} text="Границы запрета" />
+          </div>
+        </Fold>
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="report" heading="Как сообщить об&nbsp;уязвимости" layout="aside">
+    <div class="tight">
+      <div class="prose" data-nbsp-exempt="plugin">
+        <Fragment set:html={block} />
+      </div>
+      <Go to={repoFile('SECURITY.md')} text="Полный текст по-английски" />
+    </div>
+  </Sec>
+
+  <End />
+</Base>

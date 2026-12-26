@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Sec from '../components/Sec.astro';
+import { getCollection, render } from 'astro:content';
+import { requireDoc } from '../lib/plugin-docs';
+import { pieceId } from '../lib/plugin-md';
+import { SEO, title } from '../lib/pages';
+import { OUTSIDE } from '../lib/links';
+import { repoFile } from '../lib/site';
+
+const seo = SEO.privacy.ru;
+// The document is the plugin's own file, rendered as it is; the site adds no wording of its own.
+const { Content } = await render(requireDoc(await getCollection('parts'), pieceId('PRIVACY_POLICY.ru.md')));
+---
+<Base title={seo.title} locale="ru" path="privacy/" description={seo.description}>
+  <Sec id="h-privacy" heading={title('privacy', 'ru').replace('конфиденциальности', 'конфиденци\u00ADальности')} level={1}>
+    <div class="prose" data-nbsp-exempt="plugin">
+      <Content />
+    </div>
+    <p class="label">Исходный файл на GitHub: <a href={repoFile('PRIVACY_POLICY.ru.md')} {...OUTSIDE}>PRIVACY_POLICY.ru.md</a>.</p>
+  </Sec>
+</Base>

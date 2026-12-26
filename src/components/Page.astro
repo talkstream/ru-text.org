@@ -1,0 +1,10 @@
+---
+// A page named inside a sentence: the link says the name of the page and nothing else, and the name comes from one place (lib/pages.ts).
+// `section` is a part of that page, called by its heading, as «Источники и литература» of /rules/.
+import { title, type Slug } from '../lib/pages';
+import { href } from '../lib/url';
+import Name from './Name.astro';
+interface Props { slug: Slug; hash?: string; section?: string }
+const { slug, hash, section } = Astro.props;
+---
+<a href={href(`/${slug}/${hash ? `#${hash}` : ''}`)}>«<Name text={section ?? title(slug, 'ru')} />»</a>

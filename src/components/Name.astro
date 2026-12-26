@@ -1,0 +1,6 @@
+---
+// Words with what never breaks at its hyphen: «ru-text», «ru-check», «ru-score», «ИИ-текст», «2-й», «как-то».
+import { nwParts } from '../lib/format';
+const { text } = Astro.props as { text: string };
+---
+{nwParts(text).map((q, i) => (i % 2 ? <span class="nw">{q}</span> : q))}

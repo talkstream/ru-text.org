@@ -1,0 +1,6 @@
+---
+// Folders in a sentence: «a, b или c».
+import Cmd from './Cmd.astro';
+const { xs } = Astro.props as { xs: readonly string[] };
+---
+{xs.map((x, i) => <>{i === 0 ? '' : i === xs.length - 1 ? ' или ' : ', '}<Cmd c={x} /></>)}

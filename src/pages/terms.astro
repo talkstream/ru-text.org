@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Sec from '../components/Sec.astro';
+import { getCollection, render } from 'astro:content';
+import { requireDoc } from '../lib/plugin-docs';
+import { pieceId } from '../lib/plugin-md';
+import { SEO, title } from '../lib/pages';
+import { OUTSIDE } from '../lib/links';
+import { repoFile } from '../lib/site';
+
+const seo = SEO.terms.ru;
+// The document is the plugin's own file, rendered as it is; the site adds no wording of its own.
+const { Content } = await render(requireDoc(await getCollection('parts'), pieceId('TERMS.ru.md')));
+---
+<Base title={seo.title} locale="ru" path="terms/" description={seo.description}>
+  <Sec id="h-terms" heading={title('terms', 'ru')} level={1}>
+    <div class="prose" data-nbsp-exempt="plugin">
+      <Content />
+    </div>
+    <p class="label">Исходный файл на GitHub: <a href={repoFile('TERMS.ru.md')} {...OUTSIDE}>TERMS.ru.md</a>.</p>
+  </Sec>
+</Base>

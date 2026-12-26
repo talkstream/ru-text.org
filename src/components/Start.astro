@@ -1,0 +1,231 @@
+---
+// The one place of the site where a visitor adds the rules. The home page asks one question and gives one button with one sentence;
+// /install/ has all three steps (`check`) and a fifth answer, «Другая программа», whose list comes in the slot `other`. Each answer has its way;
+// one way is on screen, so one red button is. The reader alone makes the choice: no link on the page makes it for him, and the help for a step
+// that failed opens under that step. The choice travels to /install/ in the address (#way-claude). Without JavaScript the choices are links to
+// /install/ and the address opens its way by CSS alone.
+import ButtonOut from './ButtonOut.astro';
+import Code from './Code.astro';
+import CodeBox from './CodeBox.astro';
+import Copy from './Copy.astro';
+import Fold from './Fold.astro';
+import Go from './Go.astro';
+import Pending from './Pending.astro';
+import ShortRules from './ShortRules.astro';
+import { CHAT_RULES } from '../data/chat-rules';
+import { PHRASE } from '../lib/copy';
+import { COMMANDS } from '../lib/install-facts';
+import { CHATGPT_CARD, CLAUDE_PLUGINS } from '../lib/site';
+import { href } from '../lib/url';
+
+interface Props { /** All three steps: /install/ only. */ check?: boolean }
+const { check = false } = Astro.props;
+const OTHER = { id: 'other', name: 'Другая программа' };
+const CHOICES = [
+  { id: 'chatgpt', name: 'ChatGPT' },
+  { id: 'claude', name: 'Claude' },
+  { id: 'chat', name: '«Алиса», ГигаЧат, DeepSeek' },
+  { id: 'agent', name: 'Claude Code, Codex, Cursor' },
+  ...(check ? [OTHER] : []),
+];
+const FIRST = 'chatgpt';
+/** The fifth answer has no room beside the four on the home page: there it is a link to the page that has it. */
+const ANOTHER = { to: href(`/install/#way-${OTHER.id}`), text: OTHER.name };
+---
+<div class="start">
+  <div class="tight">
+    <h2 class="title" id="h-start">{check && '1. '}Где вы пишете?</h2>
+    <ul class="choices choices--links" aria-labelledby="h-start">
+      {CHOICES.map((c) => <li><a class="choice" href={href(`/install/#way-${c.id}`)}>{c.name}</a></li>)}
+    </ul>
+    <div class="choices choices--buttons" id="choices" role="group" aria-labelledby="h-start">
+      {CHOICES.map((c) => <button type="button" class="choice" data-way={c.id} aria-pressed={c.id === FIRST ? 'true' : 'false'} aria-controls={`way-${c.id}`}>{c.name}</button>)}
+    </div>
+  </div>
+
+  <div class="tight">
+    {check && <h2 class="title">2. Добавьте правила</h2>}
+    <div class="way" id="way-chatgpt" data-for="chatgpt">
+      <div class="way__row">
+        <ButtonOut to={CHATGPT_CARD} text={'Добавить в\u00A0ChatGPT'} />
+        <div class="way__text">
+          {check
+            ? <p>В&nbsp;новой вкладке откроется карточка <span class="nw">ru-text</span>: нажмите «+», потом откройте новый чат. Есть&nbsp;ли она у&nbsp;вас, зависит от&nbsp;тарифа и&nbsp;региона, а&nbsp;новые версии приходят туда не&nbsp;сразу.</p>
+            : <p>В&nbsp;новой вкладке откроется карточка <span class="nw">ru-text</span>: нажмите «+», потом в&nbsp;новом чате напишите «Вычитай этот текст» и&nbsp;вставьте свой.</p>}
+          <Fold name={'Карточка не\u00A0открылась или нет\u00A0«+»'} plain>
+            <p>Возьмите короткие правила: вставьте их&nbsp;в&nbsp;чат, а&nbsp;под ними свой текст. Ставить ничего не&nbsp;нужно.{check && <> Шаг&nbsp;3 пропустите: номеров правил в&nbsp;ответе не&nbsp;будет.</>}</p>
+            <ShortRules />
+            {check && <Go page="russia" />}
+          </Fold>
+          {!check && <Go {...ANOTHER} />}
+        </div>
+      </div>
+    </div>
+    <div class="way" id="way-claude" data-for="claude" hidden>
+      {check
+        ? <>
+            {/* Three things in the order of the hands: what is switched on, what is taken along, what is opened. The address is copied before the
+                tab with the plugins hides this page. No count here: 1 to 3 are the steps. */}
+            <p>Сначала в&nbsp;«Settings», в&nbsp;разделе «Capabilities», включите «Code execution and file creation» (или «Create and edit files»).</p>
+            <div class="way__row">
+              <Copy from="address" label="Скопировать адрес" />
+              <div class="way__text">
+                <p><code id="address">talkstream/<span class="nw">ru-text</span></code>&nbsp;— этот адрес попросит Claude.</p>
+              </div>
+            </div>
+            <div class="way__row">
+              <ButtonOut to={CLAUDE_PLUGINS} text="Открыть плагины Claude" />
+              <p class="label">Плагин&nbsp;— так Claude называет набор правил. Он&nbsp;работает на&nbsp;всех тарифах, включая бесплатный.</p>
+              <div class="way__text">
+                <p>В&nbsp;новой вкладке нажмите «Add», потом «Add marketplace» и&nbsp;вставьте адрес. Найдите в&nbsp;списке <span class="nw">ru-text</span>, нажмите «Add» и&nbsp;откройте новый чат.</p>
+              </div>
+            </div>
+          </>
+        : (
+          <div class="way__row">
+            <a class="btn btn--primary" href={href('/install/#way-claude')}>Подключить к&nbsp;Claude</a>
+            <div class="way__text">
+              <p>Три шага в&nbsp;настройках Claude, все на&nbsp;следующей странице.</p>
+              <Go {...ANOTHER} />
+            </div>
+          </div>
+        )}
+    </div>
+    <div class="way" id="way-chat" data-for="chat" hidden>
+      <div class="way__row" id="pravila">
+        <Copy from="chat-rules" label="Скопировать правила" main />
+        <div class="way__text">
+          <p>Ставить ничего не&nbsp;нужно. {check ? <>Вставьте в&nbsp;одно сообщение сначала правила, а&nbsp;под ними&nbsp;— свой текст.</> : <>Вставьте правила в&nbsp;чат, а&nbsp;под ними свой текст. В&nbsp;новом чате вставьте их ещё раз. Для ChatGPT они тоже годятся.</>}</p>
+          {check && <p>Это короткие правила для «Алисы», ГигаЧата, DeepSeek, ChatGPT и&nbsp;других чатов. В&nbsp;новом чате вставьте их ещё раз.</p>}
+          {!CHAT_RULES.checkedOn && <p><Pending text={'черновик, на\u00A0моделях не\u00A0проверен'} /></p>}
+          <Fold name="Показать правила целиком" plain>
+            <Code text={CHAT_RULES.text} prose id="chat-rules" boxed />
+          </Fold>
+          {!check && <Go {...ANOTHER} />}
+        </div>
+      </div>
+    </div>
+    <div class="way" id="way-agent" data-for="agent" hidden>
+      <div class="way__row">
+        <Copy from="phrase" label="Скопировать фразу" main />
+        <div class="way__text">
+          {check
+            ? <p>Вставьте фразу в&nbsp;чат с&nbsp;агентом, потом откройте новую сессию.</p>
+            : <>
+                <p>Вставьте её в&nbsp;чат с&nbsp;агентом, он поставит <span class="nw">ru-text</span> сам. Потом откройте новую сессию.</p>
+                <Code text={PHRASE} prose id="phrase" boxed />
+                <Fold name="Команды для Claude Code" plain>
+                  <CodeBox text={COMMANDS.claudeTerminal.join('\n')} label="Скопировать команды" />
+                </Fold>
+                <Go {...ANOTHER} />
+              </>}
+        </div>
+      </div>
+      {check && (
+        <div class="way__pair">
+          <Code text={PHRASE} prose id="phrase" boxed />
+          <div class="way__or">
+            <p>Или команды Claude Code</p>
+            <Copy from="commands" label="Скопировать команды" />
+            <Code text={COMMANDS.claudeTerminal.join('\n')} id="commands" boxed />
+          </div>
+        </div>
+      )}
+    </div>
+    {check && (
+      <div class="way" id={`way-${OTHER.id}`} data-for={OTHER.id} hidden>
+        <div id="platforms">
+          {/* #checked is an old address of the page: it said how each program was checked, and leads to the programs now. */}
+          <p class="vh" id="h-platforms">Другие программы<span id="checked"></span></p>
+          <slot name="other" />
+        </div>
+      </div>
+    )}
+  </div>
+
+  {check && (
+    <div class="tight">
+      <h2 class="title" id="check">3. <span data-for="chatgpt claude agent other">Проверьте</span><span data-for="chat" hidden>Что придёт</span></h2>
+      <div class="check way__row" data-for="chatgpt claude agent other">
+        <Copy from="ask" label="Скопировать просьбу" />
+        <div class="way__text">
+          <p>«<span id="ask" data-nbsp-exempt="example">Вычитай с навыком <span class="nw">ru-text</span>: ждать <span class="nw">10-15</span> минут. Назови номер правила</span>». Верный ответ: <span class="nw">«10–15&nbsp;минут»</span>, правило R21.</p>
+          {/* The answer is whole: what to do in the program of the reader, then the case of every program, then whom to write to. */}
+          <Fold id="not-loaded" name={'Ответ не\u00A0сошёлся'} plain>
+            <p data-for="chatgpt">В&nbsp;ChatGPT откройте новый чат, наберите «@», выберите <span class="nw">ru-text</span> и&nbsp;повторите просьбу. Нет его в&nbsp;списке&nbsp;— значит, не&nbsp;добавился: повторите шаг&nbsp;2.</p>
+            <p data-for="claude" hidden>В&nbsp;Claude откройте новый чат, наберите «/», выберите <span class="nw">ru-text</span> и&nbsp;повторите просьбу. Нет его в&nbsp;списке&nbsp;— значит, не&nbsp;добавился: повторите шаг&nbsp;2.</p>
+            <div class="stack" data-for="agent other" hidden>
+              <p>Агент подхватывает навыки при старте сессии: откройте новую и&nbsp;повторите просьбу. Копия навыка должна быть одна, иначе агент может читать старую. Найти все копии на&nbsp;macOS и&nbsp;Linux:</p>
+              <CodeBox text={COMMANDS.findCopies.join('\n')} label="Скопировать команду" />
+            </div>
+            <p>Исправлено верно, а&nbsp;номера нет? Попросите: «Открой справочник типографики и&nbsp;назови номер».</p>
+            <p>Не&nbsp;помогло&nbsp;— <a href={href('/support/')}>напишите автору</a>.</p>
+          </Fold>
+        </div>
+      </div>
+      <div class="check" data-for="chat" hidden>
+        <p>Сначала исправленный текст, под ним список правок: что было, что стало и&nbsp;почему. Номеров правил в&nbsp;списке не&nbsp;будет.</p>
+      </div>
+    </div>
+  )}
+
+  {check && (
+    <div class="tight start__more">
+      <p data-for="chatgpt claude agent other">Получилось? Дальше присылайте свои тексты с&nbsp;такими просьбами: «Вычитай этот текст», «Прогони <span class="nw">ru-text</span> по&nbsp;этому письму» (это полная проверка) или «Оцени текст от&nbsp;0 до&nbsp;10».</p>
+      <p data-for="chat" hidden>Что ещё попросить в&nbsp;том&nbsp;же чате: «Верни как было» (и&nbsp;назовите правку), «Тире и&nbsp;кавычки оставь как есть», «Вот ещё текст, правила те&nbsp;же».</p>
+    </div>
+  )}
+</div>
+<script>
+  // The choice presses its tile, shows its way and goes into the address of every «Подключить» of the page.
+  const start = document.querySelector<HTMLElement>('.start');
+  const tiles = start?.querySelectorAll<HTMLElement>('[data-way]') ?? [];
+  const pick = (way: string, pressed = false) => {
+    tiles.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.way === way)));
+    // What a press has brought is new until it goes, and comes in (global.css, «Motion»); what stands stays, and a closed line has nothing to show.
+    start?.querySelectorAll<HTMLElement>('[data-for]').forEach((w) => {
+      const on = !!w.dataset.for?.split(' ').includes(way);
+      if (w.hidden === on) w.classList.toggle('is-new', pressed && on && !w.closest('details:not([open])'));
+      w.hidden = !on;
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-connect]').forEach((a) => { a.hash = `way-${way}`; });
+  };
+  // The address of the page keeps the choice too, without a step in the history: a reload, the way back and a link sent to somebody find it.
+  tiles.forEach((t) => t.addEventListener('click', () => {
+    pick(t.dataset.way ?? '', true);
+    history.replaceState(history.state, '', `#way-${t.dataset.way}`);
+  }));
+
+  // An address can make the choice too: #way-claude shows its way from the top of the page, #copilot the line of one program in the list of the
+  // fifth answer, #pravila opens the rules for a chat. An address without a choice is the page as it opens: whoever went back finds the button
+  // of ChatGPT again.
+  const named = (pressed: boolean) => {
+    if (pressed && !location.hash) pick(tiles[0]?.dataset.way ?? '', true);
+    const at = document.getElementById(location.hash.slice(1));
+    const way = at?.closest<HTMLElement>('.way');
+    if (!at || !way) return;
+    pick(way.id.slice(4), pressed && at === way);
+    if (at !== way) { // the line it names is open by now: the script of Fold.astro comes first, for a line stands inside this block
+      at.scrollIntoView();
+      return;
+    }
+    // Coming back, the reader finds the place he left: the browser has it.
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    if (pressed || entry?.type === 'navigate') scrollTo(0, 0);
+    const tile = start?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!pressed || !tile) return;
+    // The press is answered in sight: the chosen tile takes the focus with its frame, which a focus given by a script after a mouse does not draw.
+    tile.focus({ preventScroll: true });
+    tile.dataset.asked = '';
+    tile.addEventListener('blur', () => { delete tile.dataset.asked; }, { once: true });
+  };
+  // On /install/ itself a plain link would load the same page again; with the choice in it «Подключить» leads back to the question.
+  if (document.querySelector('.connect[aria-current]')) pick(start?.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.way ?? '');
+  named(false);
+  addEventListener('hashchange', () => named(true));
+  // A second press on the same link does not change the address: answer it all the same. A link to anything else is not an answer.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a');
+    if (a?.hash && a.hash === location.hash && a.pathname === location.pathname) setTimeout(() => named(true));
+  });
+</script>

@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import End from '../components/End.astro';
+import Go from '../components/Go.astro';
+import Marked from '../components/Marked.astro';
+import Sec from '../components/Sec.astro';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { GROUPS, MARKS, exampleOf, groupProblems } from '../data/ai-text';
+import { TELL_PAIRS } from '../data/tells';
+import { pluginDir } from '../lib/install-paths';
+import { SEO, title } from '../lib/pages';
+import { addendaFiles, tellsOf } from '../lib/plugin-facts';
+import { repoFile } from '../lib/site';
+import { nameProblems, tellProblems } from '../lib/tells';
+
+const seo = SEO['ai-text'].ru;
+const REF = join(pluginDir(), 'skills/ru-text/references');
+const addenda = addendaFiles(readdirSync(REF)).map((f) => readFileSync(join(REF, f), 'utf8')).join('\n');
+const problems = [...tellProblems(TELL_PAIRS, addenda), ...nameProblems(TELL_PAIRS, tellsOf(addenda)), ...groupProblems(GROUPS, TELL_PAIRS.map((p) => p.id))];
+if (problems.length) throw new Error(`/ai-text/ check failed:\n${problems.join('\n')}`);
+const pair = (id: number) => TELL_PAIRS.find((p) => p.id === id)!;
+const quoted = (s: string) => (/^«/.test(s) ? s : `«${s.replace(/«/g, '„').replace(/»/g, '“')}»`);
+const listed = (names: readonly string[]) => names.map((n, i) => (i ? `${n[0].toLowerCase()}${n.slice(1)}` : n)).join(', ');
+---
+<Base title={seo.title} locale="ru" path="ai-text/" description={seo.description}>
+  <Sec id="h-ai-text" heading={title('ai-text', 'ru').replace('ИИ-текста', '<span class="nw">ИИ-текста</span>')} level={1}>
+    <Fragment slot="lead">Семнадцать признаков, которые видно без программ. С&nbsp;правилами <span class="nw">ru-text</span> их&nbsp;найдёт и&nbsp;назовёт ваш ИИ.</Fragment>
+    <ul class="contents contents--named" aria-label="Семнадцать признаков в&nbsp;четырёх группах">
+      {GROUPS.map((g) => <li><Go to={`#${g.id}`} text={g.heading} /><p>{listed(g.items.map((t) => t.name))}</p></li>)}
+    </ul>
+  </Sec>
+
+  <Sec id="how-to-read" heading="Как читать список" layout="aside">
+    <div class="stack">
+      <p><strong>Ни&nbsp;один признак не&nbsp;доказывает, что текст писала машина.</strong> Люди пишут так&nbsp;же, а&nbsp;нейросеть умеет обходиться без этих приёмов. Обвинять по&nbsp;списку автора нельзя.</p>
+      <p>Смотрите, часто&nbsp;ли признак повторяется и&nbsp;не&nbsp;подходит&nbsp;ли строка «Не&nbsp;признак». В&nbsp;цитате, в&nbsp;разборе чужого текста и&nbsp;в&nbsp;юридической формуле приём законен.</p>
+      <p>Строка «В&nbsp;ответе&nbsp;ИИ»&nbsp;— имя и&nbsp;номер, которыми ваш ИИ с&nbsp;правилами назовёт этот признак.</p>
+      <p><span class="nw">ru-text</span> не&nbsp;определяет, кто написал текст, и&nbsp;не&nbsp;обещает, что после правки текст пройдёт проверку детектором.</p>
+    </div>
+  </Sec>
+
+  {GROUPS.map((g) => (
+    <Sec id={g.id} heading={g.heading} layout="aside">
+      <ul class="rows" aria-labelledby={g.id}>
+        {g.items.map((t) => {
+          const p = pair(t.id);
+          const ex = exampleOf(p, addenda);
+          return (
+            <li id={`ad-${t.id}`}>
+              <h3 class="title">{t.name}</h3>
+              <p>{t.see}</p>
+              <dl class="pair">
+                <div><dt>Было</dt><dd data-nbsp-exempt="example"><p><Marked text={ex.before} marks={MARKS[t.id]} said="признак" /></p></dd></div>
+                <div><dt>Стало</dt><dd><ins>{ex.after}</ins></dd></div>
+                <div><dt>Не&nbsp;признак</dt><dd><p>{p.keep}{p.example && ` ${quoted(p.example)}`}</p></dd></div>
+              </dl>
+              <p class="label">{p.fact && <>Факт для правки даёте вы: придумывать его правила не&nbsp;велят.<br /></>}В&nbsp;ответе ИИ: {quoted(p.called)}, <span class="nw">AD-{t.id}</span>.</p>
+            </li>
+          );
+        })}
+      </ul>
+    </Sec>
+  ))}
+
+  <Sec id="source" heading="Для каких моделей этот список" layout="aside">
+    <div class="tight">
+      <p>Для любых: список описывает приёмы в&nbsp;самом тексте, а&nbsp;не&nbsp;манеру ChatGPT или&nbsp;Claude.</p>
+      <Go to={repoFile('skills/ru-text/references/addenda.md')} text="Правила целиком, по-английски" />
+    </div>
+  </Sec>
+
+  <End />
+</Base>

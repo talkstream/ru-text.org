@@ -1,0 +1,37 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Name from './Name.astro';
+import { FOOTER, LEGAL, ORDER, PUBLISHER, THOUGHT, title, type Locale, type Slug } from '../lib/pages';
+import { href } from '../lib/url';
+
+interface Props { locale: Locale; path: string }
+const { locale, path } = Astro.props;
+const ru = locale === 'ru';
+const light = href('/brand/zamok-gor-osnovnoj.svg');
+const night = href('/brand/zamok-gor-inversiya.svg');
+// The page the visitor is on carries a mark here whatever it is: the header names only the main pages.
+const link = (slug: Slug) => ({ href: getRelativeLocaleUrl(locale, `${slug}/`), 'aria-current': path === `${slug}/` ? 'page' : undefined } as const);
+---
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="lockup" href={getRelativeLocaleUrl(locale, '')} aria-label={ru ? 'ru-text, главная' : 'ru-text, home'}>
+        <img class="when-light" src={light} width="132" height="26" alt="ru-text" />
+        <img class="when-dark" src={night} width="132" height="26" alt="" />
+      </a>
+      {ru && <p class="site-footer__thought"><Name text={THOUGHT} /></p>}
+    </div>
+    <nav class="site-footer__nav" aria-label={ru ? 'Подвал' : 'Footer'}>
+      {FOOTER.map((g) => (
+        <div>
+          <p class="label" id={`f-${g.id}`}>{g[locale]}</p>
+          <ul aria-labelledby={`f-${g.id}`}>
+            {/* «Заказать интеграцию» is red, except on the page it leads to. */}
+            {g.links.map((slug) => <li><a class={slug === 'b2b' && path !== 'b2b/' ? 'order' : undefined} {...link(slug)}>{slug === 'b2b' ? ORDER[locale] : title(slug, locale)}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </nav>
+    <p class="legal"><span>{PUBLISHER[locale]}</span>{LEGAL.map((slug) => <>{' '}<a {...link(slug)}>{title(slug, locale)}</a></>)}</p>
+  </div>
+</footer>

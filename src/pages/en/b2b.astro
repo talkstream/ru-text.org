@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stub from '../../components/Stub.astro';
+import { SEO, title } from '../../lib/pages';
+
+// The English page waits for the English translation of the whole site; until then it is a stub
+// with its own title and description. The Russian page is src/pages/b2b.astro.
+const seo = SEO.b2b.en;
+const heading = title('b2b', 'en');
+---
+<Base title={seo.title} locale="en" path="b2b/" description={seo.description}><Stub heading={heading} />
+  <div class="container">
+    <p class="note">Write to <a href="https://t.me/nafigator">t.me/nafigator</a> or <a href="mailto:contact@ru-text.org">contact@ru-text.org</a>.</p>
+  </div>
+</Base>

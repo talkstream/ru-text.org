@@ -1,0 +1,82 @@
+---
+// The home page: five blocks, each the answer to the question the one before it raises. What it is and what to press; what I get; why, if an
+// AI edits anyway; what still holds me; try it. Everything after the installation lives on the pages the answers lead to.
+import Base from '../layouts/Base.astro';
+import End from '../components/End.astro';
+import Example from '../components/Example.astro';
+import Go from '../components/Go.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import Start from '../components/Start.astro';
+import { homeGraph } from '../lib/jsonld';
+import { SEO } from '../lib/pages';
+
+const seo = SEO.home.ru;
+// The home URL with the deployment base: the same address the canonical link carries.
+const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
+---
+<Base title={seo.title} locale="ru" path="" description={seo.description} jsonLd={homeGraph(root, seo.description)}>
+  <section class="sec hero" aria-labelledby="h-hero">
+    <div class="container grid">
+      <div class="sec__head">
+        <h1 id="h-hero" class="display">«Вычитай этот текст»</h1>
+        <div class="tight">
+          <p class="lead">Напишите это своему ИИ: ChatGPT, Claude или «Алисе». С&nbsp;правилами <span class="nw">ru-text</span> он поправит русский текст и&nbsp;объяснит каждую правку.</p>
+          <p class="lead">Правила бесплатные, отдельная регистрация не&nbsp;нужна.</p>
+        </div>
+      </div>
+      <Start />
+    </div>
+  </section>
+
+  <Sec id="h-example" heading="Мысль ваша, а&nbsp;звучит как машина" layout="loud">
+    <Example />
+    <p>В&nbsp;этом примере последняя фраза осталась как была: живую речь правила велят не&nbsp;трогать.</p>
+  </Sec>
+
+  <Sec id="h-why" heading='Зачем <span class="nw">ru-text</span>, если ИИ и&nbsp;так правит' layout="aside">
+    <div class="stack">
+      <p>ИИ и&nbsp;сам умеет исправлять ошибки. <span class="nw">ru-text</span> добавляет три вещи.</p>
+      <Rows>
+        <Row name="Правило у&nbsp;каждой правки">
+          <p>Видно, что исправлено и&nbsp;почему. Не&nbsp;согласны&nbsp;— не&nbsp;принимайте: с&nbsp;правилом можно спорить.</p>
+        </Row>
+        <Row name="Правила открыты">
+          <p>Более 2&#8239;000 правил, примеров, словарных статей и&nbsp;исключений: кавычки и&nbsp;тире, канцелярит, штампы нейросети, письма, тексты кнопок. Можно прочитать, проверить и&nbsp;забрать себе.</p>
+          <Go page="rules" />
+        </Row>
+        <Row name="Последнее слово за&nbsp;вами">
+          <p>Скажете «пиши разговорно»&nbsp;— будет разговорно. Правила велят не&nbsp;трогать цитаты и&nbsp;не&nbsp;менять файл без спроса.</p>
+        </Row>
+      </Rows>
+    </div>
+  </Sec>
+
+  <Sec id="h-before" heading="Перед тем как подключить" layout="aside">
+    <Rows>
+      <Row name="Куда уйдёт мой текст?">
+        <p>Его прочитает ваш ИИ, и&nbsp;действуют условия ChatGPT, Claude или «Алисы». Автору <span class="nw">ru-text</span> ничего не&nbsp;приходит.</p>
+        <Go page="security" />
+      </Row>
+      <Row name='Чего <span class="nw">ru-text</span> не&nbsp;проверяет?'>
+        <p>Факты, цифры и&nbsp;авторство. Орфографического словаря внутри нет, поэтому важный текст пропустите ещё через проверку орфографии.</p>
+        <Go page="how" />
+      </Row>
+      <Row name="Я&nbsp;в&nbsp;России. Что мне подойдёт?">
+        <p>Скопируйте короткие правила, вставьте их&nbsp;в&nbsp;«Алису» или ГигаЧат, а&nbsp;под ними свой текст.</p>
+        <Go page="russia" />
+      </Row>
+      <Row name="Кто это делает?">
+        <p>Арсений Камышев: «Учу ИИ писать по-русски без синтетического акцента».</p>
+        <Go page="about" />
+      </Row>
+      <Row name="А&nbsp;если нас целая команда?">
+        <p>Автор настроит <span class="nw">ru-text</span> под ваш стиль.</p>
+        <Go page="b2b" />
+      </Row>
+    </Rows>
+  </Sec>
+
+  <End id="ustanovka" />
+</Base>

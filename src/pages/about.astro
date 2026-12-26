@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import End from '../components/End.astro';
+import Fact from '../components/Fact.astro';
+import Go from '../components/Go.astro';
+import Page from '../components/Page.astro';
+import Sec from '../components/Sec.astro';
+import { COMPANY } from '../data/company';
+import { USERS } from '../data/users';
+import { nwParts } from '../lib/format';
+import { SEO, PUBLISHER, title } from '../lib/pages';
+import { OUTSIDE } from '../lib/links';
+import { REPO } from '../lib/site';
+
+const seo = SEO.about.ru;
+---
+<Base title={seo.title} locale="ru" path="about/" description={seo.description}>
+  <Sec id="h-about" heading={title('about', 'ru')} level={1}>
+    <Fragment slot="lead"><span class="nw">ru-text</span>&nbsp;— бесплатные открытые правила русского текста для вашего&nbsp;ИИ. Собирает и&nbsp;ведёт их&nbsp;Арсений Камышев.</Fragment>
+    <div class="stack">
+      <p><Fact fact={COMPANY.author} /></p>
+      <p>Проект я&nbsp;веду один и&nbsp;сам читаю все письма: <a class="nw" href="mailto:support@ru-text.org">support@ru-text.org</a> или <a class="nw" href="https://t.me/nafigator" {...OUTSIDE}>t.me/nafigator</a>. Компаниям отвечаю за&nbsp;2&nbsp;рабочих дня, условия&nbsp;— на&nbsp;странице <Page slug="b2b" />. Остальным срок не&nbsp;обещаю.</p>
+      <div class="tight">
+        <p>Нашли неверное правило? Напишите: от&nbsp;таких писем правила становятся точнее.</p>
+        <Go page="roadmap" />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="users" heading="Кто пользуется" layout="aside">
+    <div class="stack">
+      <p>Эти проекты упоминают <span class="nw">ru-text</span> в&nbsp;своих открытых файлах.</p>
+      <ul class="rows">
+        {USERS.map((u) => (
+          <li>
+            <h3 class="title">{u.name}</h3>
+            <p>{u.what[0].toUpperCase()}{u.what.slice(1)}: {nwParts(u.how).map((q, j) => (j % 2 ? <span class="nw">{q}</span> : q))}</p>
+            <Go to={u.url} text={'Запись в\u00A0проекте'} about={u.name} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Sec>
+
+  <Sec id="stop" heading="Если я&nbsp;остановлю проект" layout="aside">
+    <div class="stack">
+      <p>Правила, которые вы&nbsp;подключили, останутся у&nbsp;вас: лицензия MIT разрешает ими пользоваться, править их и&nbsp;раздавать. Прекратятся новые выпуски и&nbsp;ответы на&nbsp;письма. Карточка в&nbsp;каталоге может исчезнуть, поэтому сохраните копию <a href={REPO} {...OUTSIDE}>с&nbsp;GitHub</a>.</p>
+      <p>Издатель&nbsp;— {PUBLISHER.ru}.</p>
+    </div>
+  </Sec>
+
+  <End />
+</Base>

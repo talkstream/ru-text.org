@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import ButtonOut from '../components/ButtonOut.astro';
+import Fact from '../components/Fact.astro';
+import Fold from '../components/Fold.astro';
+import Go from '../components/Go.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import { COMPANY, NOT_TRIED, TRIED } from '../data/company';
+import { FULL_RUN } from '../data/measure';
+import { ruDate } from '../lib/format';
+import { SEO, title } from '../lib/pages';
+import { OUTSIDE } from '../lib/links';
+import { repoFile } from '../lib/site';
+
+const seo = SEO.b2b.ru;
+const TG = 'https://t.me/nafigator';
+const MAIL = 'contact@ru-text.org';
+---
+<Base title={seo.title} locale="ru" path="b2b/" description={seo.description}>
+  <section class="sec" aria-labelledby="h-b2b">
+    <div class="container grid">
+      <div class="sec__head">
+        <div class="tight">
+          <p>{title('b2b', 'ru')}</p>
+          <h1 id="h-b2b" class="display">Встрою <span class="nw">ru-text</span> в&nbsp;работу вашей команды</h1>
+        </div>
+        <p class="lead">Быстро, профессионально и&nbsp;с&nbsp;умом проконсультирую или проведу интеграцию. Я&nbsp;Арсений Камышев, автор <span class="nw">ru-text</span>, навыка вычитки для&nbsp;<span class="nw">ИИ-агентов</span>. Скажу и&nbsp;о&nbsp;том, где навык вам не нужен.</p>
+      </div>
+      <div class="actions">
+        <ButtonOut to={TG} text={'Написать в\u00A0Telegram'} />
+        <a class="btn" href={`mailto:${MAIL}`}><span>Написать на <span class="nw">{MAIL}</span></span></a>
+      </div>
+      <Rows layout="three">
+        <Row name="Консультация" facts={`${COMPANY.consult.value} · план за\u00A03\u00A0рабочих дня`}><p>Час разговора, проверка двух ваших текстов и&nbsp;письменный план.</p></Row>
+        <Row name="Настройка" facts={`${COMPANY.setup.value} · 10\u00A0рабочих дней`}><p>Навык в&nbsp;одном <span class="nw">ИИ-инструменте</span>, файл с&nbsp;вашим стилем и&nbsp;два круга правок.</p></Row>
+        <Row name="Обучение" facts={`${COMPANY.training.value} за\u00A0группу до\u00A015\u00A0человек`}><p>Два часа онлайн на&nbsp;ваших текстах: как просить разбор и&nbsp;как читать правки.</p></Row>
+      </Rows>
+      <div class="rows rows--side">
+        <div>
+          <p>Все цены без НДС. Договор и&nbsp;счёт&nbsp;— от&nbsp;ИП. <Fact fact={COMPANY.nda} /></p>
+          <div class="tight">
+            <p>Тексты читает ваша модель, я&nbsp;вижу только ваши примеры.</p>
+            <p>Если я&nbsp;остановлю проект, навык и&nbsp;файл с&nbsp;вашим стилем останутся у&nbsp;вас.</p>
+            <p>Свой продукт? Навык можно встроить бесплатно, по&nbsp;лицензии MIT. Лицензия на&nbsp;движок&nbsp;— <Fact fact={COMPANY.licence} /> в&nbsp;год, с&nbsp;версии&nbsp;3.1.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-how">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-how" class="headline">Как идёт работа</h2>
+      </div>
+      <div>
+        <Fold id="consult" name="Консультация" way={'созвон и\u00A0письменный план'}>
+          <div class="tight">
+            <p>По&nbsp;вашему рассказу о&nbsp;процессе предлагаю план: что подключить и&nbsp;где проверять текст перед выпуском. Созваниваемся на&nbsp;час и&nbsp;прогоняем два ваших опубликованных текста с&nbsp;навыком и&nbsp;без него: разницу оцените сами. Письменный план пришлю за&nbsp;3&nbsp;рабочих дня. Дальше команда может настроить всё сама.</p>
+            <Go page="how" hash="edit" text="Так выглядит правка" />
+          </div>
+        </Fold>
+        <Fold id="setup" name="Настройка" way={'что входит и\u00A0чего пока не\u00A0делаю'}>
+          <p>Настраиваю я: ставлю навык в&nbsp;одном <span class="nw">ИИ-инструменте</span> команды и&nbsp;добавляю разбор перед выпуском. Ваш стиль записываю отдельным файлом: тон, обращение, термины, запреты. Где правила расходятся, решает ваш файл. Срок&nbsp;— 10&nbsp;рабочих дней с&nbsp;того дня, когда вы&nbsp;пришлёте свои правила и&nbsp;примеры текстов. В&nbsp;цену входят два круга правок, час показа команде и&nbsp;ответы на&nbsp;вопросы ещё 30&nbsp;дней. С&nbsp;YandexGPT и&nbsp;ГигаЧатом пока не&nbsp;работаю. Подписку на&nbsp;<span class="nw">ИИ-инструмент</span> оплачиваете вы.</p>
+        </Fold>
+        <Fold id="training" name="Обучение" way={'два часа на\u00A0ваших текстах'}>
+          <p>Показываю команде, как просить разбор и&nbsp;как читать правило у&nbsp;каждой правки: оно названо, и&nbsp;с&nbsp;ним можно спорить. Занимаемся два часа онлайн, на&nbsp;ваших текстах. Если навык настраиваю я, час показа уже входит в&nbsp;цену настройки.</p>
+        </Fold>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-who">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-who" class="headline">Кому пригодится</h2>
+        <p class="lead">Навык бесплатный и&nbsp;открыт под лицензией MIT, поставить его можно самим. Интеграция нужна команде, где тексты пишут несколько человек и&nbsp;<span class="nw">ИИ-агентов</span>, а&nbsp;правила у&nbsp;всех должны быть одни.</p>
+      </div>
+      <Rows layout="two">
+        <Row name='Сервисы для писателей и&nbsp;журналистов'><p>Если в&nbsp;вашем сервисе текст пишет модель, правила <span class="nw">ru-text</span> можно добавить в&nbsp;её инструкции. Подскажу, что взять целиком, а&nbsp;что сжать.</p></Row>
+        <Row name='Выпускающие редакторы'><p>Перед выпуском <span class="nw">ИИ-агент</span> разбирает текст: канцелярит, ошибки типографики, «эксперты отмечают» без имени эксперта. У&nbsp;каждой находки названо правило, исходный файл не меняется. Такой разбор я&nbsp;встрою в&nbsp;ваш порядок работы.</p></Row>
+        <Row name='Коммуникационные агентства'><p><span class="nw">ИИ-агент</span> вычитывает черновик до отправки клиенту и&nbsp;правит обороты вроде «не просто сервис, а&nbsp;целая экосистема». Стиль каждого клиента я&nbsp;запишу правилами в&nbsp;отдельный файл.</p></Row>
+        <Row name='Бюро переводов и&nbsp;локализации'><p>После машинного перевода остаются прямые кавычки, десятичная точка и&nbsp;дефис вместо тире. Навык ставит русскую типографику, а&nbsp;глоссарий заказчика я&nbsp;запишу правилами.</p></Row>
+        <Row name='Документация и&nbsp;интерфейсы'><p>Навык ставится в&nbsp;репозиторий проекта, и&nbsp;с&nbsp;ним пишут <span class="nw">ИИ-агенты</span> команды. Глоссарий продукта становится правилом: одно понятие&nbsp;— одно слово.</p></Row>
+        <Row name='Переписка и&nbsp;база знаний'><p><span class="nw">ИИ-агент</span> вычитывает письма и&nbsp;сообщения в&nbsp;мессенджерах по правилам деловой переписки, справочные статьи&nbsp;— по правилам инфостиля. Тон и&nbsp;стандарт вашей компании я&nbsp;запишу отдельно.</p></Row>
+        <Row name='Издательства'><p>До вёрстки <span class="nw">ИИ-агент</span> ставит в&nbsp;переводной рукописи русскую типографику и&nbsp;отмечает кальки с&nbsp;английского. Цитаты остаются как есть, литературный стиль задаёте вы, а&nbsp;правила вашего издательства я&nbsp;запишу отдельно.</p></Row>
+        <Row name='Другая задача'><p>Если ваш процесс не похож ни на один из этих, опишите его <a href={TG} {...OUTSIDE}>в&nbsp;сообщении</a>, и&nbsp;я&nbsp;подскажу, куда встроить навык.</p></Row>
+      </Rows>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="product">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="product" class="headline">Встроить в&nbsp;свой продукт</h2>
+        <p class="lead">Есть два пути. Навык можно взять сегодня и&nbsp;бесплатно. Движок появится в&nbsp;версии 3.1, его буду давать по&nbsp;договору. Начнём с&nbsp;пробного проекта на&nbsp;ваших текстах: договориться о&nbsp;нём можно уже сейчас.</p>
+      </div>
+      <ul class="rows rows--two ways2">
+        <li>
+          <h3 class="title">Навык <span class="nw">ru-text</span></h3>
+          <p class="label">работает сейчас</p>
+          <p>Открытые правила для вашей модели. По&nbsp;ним она правит текст и&nbsp;называет правило у&nbsp;каждой правки.</p>
+          <p class="ways2__price">Бесплатно, лицензия MIT</p>
+        </li>
+        <li>
+          <h3 class="title">Движок <span class="nw">ru-text</span></h3>
+          <p class="label">появится в&nbsp;версии 3.1</p>
+          <p>Программа без нейросети. Увидит каждый символ, сверит слова со&nbsp;словарями и&nbsp;на&nbsp;один и&nbsp;тот&nbsp;же текст даст один и&nbsp;тот&nbsp;же ответ.</p>
+          <p class="ways2__price">Лицензия на&nbsp;год&nbsp;— <Fact fact={COMPANY.licence} /></p>
+          <p class="ways2__price">Пробный проект&nbsp;— <Fact fact={COMPANY.pilot} /></p>
+          <p>Точную цену скажу по&nbsp;запросу.</p>
+        </li>
+      </ul>
+      <Rows layout="side">
+        <Row name='Что войдёт в&nbsp;пробный проект'><p>За&nbsp;30&#8239;000&nbsp;₽ проверю движком до&nbsp;50&nbsp;страниц ваших текстов (90&#8239;000&nbsp;знаков с&nbsp;пробелами) и&nbsp;каждую находку посмотрю сам. За&nbsp;10&nbsp;рабочих дней вы&nbsp;получите таблицу: место в&nbsp;тексте, правило, замена и&nbsp;верна&nbsp;ли она. Под таблицей будут доля неверных находок и&nbsp;мой вывод, подходит&nbsp;ли вам движок. Если за&nbsp;следующие 90&nbsp;дней вы&nbsp;купите лицензию, вычту из&nbsp;её&nbsp;цены стоимость пробы. Начну, когда выйдет версия 3.1.</p></Row>
+        <Row name='Что войдёт в&nbsp;лицензию'><p>За&nbsp;120&#8239;000&nbsp;₽ в&nbsp;год одна компания получит доступ к&nbsp;серверу <span class="nw">ru-text</span>: до&nbsp;30&#8239;000&nbsp;проверок в&nbsp;месяц, до&nbsp;20&#8239;000&nbsp;знаков в&nbsp;каждой. Обновления, которые выйдут за&nbsp;этот год, и&nbsp;ответы на&nbsp;вопросы за&nbsp;2&nbsp;рабочих дня входят в&nbsp;цену. Для большего объёма цену назову отдельно. Слова движок сверит с&nbsp;нормативными словарями, но&nbsp;орфографию, грамматику и&nbsp;пунктуацию он&nbsp;не&nbsp;проверяет. Лицензия начнётся после выхода версии 3.1. На&nbsp;ваших серверах движок заработает позже, срок пока не&nbsp;назову.</p></Row>
+      </Rows>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-deal">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-deal" class="headline">Перед договором</h2>
+      </div>
+      <Rows layout="side">
+        <Row id="stop" name='Если я&nbsp;остановлю проект'><p>Навык и&nbsp;файл с&nbsp;вашим стилем останутся у&nbsp;вас: лицензия MIT разрешает пользоваться навыком, править его и&nbsp;раздавать. Для движка впишу в&nbsp;договор отдельное условие: предупрежу за&nbsp;90&nbsp;дней, сервер всё это время проработает, а&nbsp;деньги за&nbsp;оплаченные месяцы после его отключения верну. Сам движок передать пока не&nbsp;обещаю.</p></Row>
+        <Row name='Обновления'><p>Ваш файл кладу отдельно от навыка, и&nbsp;новый выпуск <span class="nw">ru-text</span> ставится без переделки этого файла. Как обновлять навык в&nbsp;ваших <span class="nw">ИИ-инструментах</span>, покажу при настройке.</p></Row>
+        <Row name='Юристу'>
+            <p>Навык под лицензией MIT можно бесплатно встроить и&nbsp;в&nbsp;платный продукт. Условие одно: сохранить <a href={repoFile('LICENSE')} {...OUTSIDE}>текст лицензии</a>.</p>
+            <p>Договор нужен на&nbsp;движок: его код закрыт. Правила остаются открытыми для всех, исключительных прав на&nbsp;них договор не&nbsp;даёт.</p>
+            <p>Договор и&nbsp;счёт&nbsp;— от&nbsp;ИП Камышева Арсения Сергеевича. <span class="nw">ИНН: <Fact fact={COMPANY.inn} />,</span> <span class="nw">ОГРНИП: <Fact fact={COMPANY.ogrnip} /></span></p>
+        </Row>
+        <Row name='Техническому директору'>
+            <p>Навык&nbsp;— это тексты инструкций, к&nbsp;одной модели он не&nbsp;привязан. На&nbsp;{TRIED.model} версия {TRIED.version} нашла {FULL_RUN.found} из&nbsp;{FULL_RUN.places} ошибок в&nbsp;{FULL_RUN.keyed}&nbsp;открытых текстах (данные на&nbsp;{ruDate(TRIED.on)}&nbsp;года). Для {NOT_TRIED.models} замеров пока нет.</p>
+            <p>В&nbsp;версии 3.1 появится сервер: к&nbsp;нему можно будет подключиться по&nbsp;адресу (MCP) или отправлять запросы из&nbsp;своей программы.</p>
+            <Go page="how" hash="check" text={'Насколько точен ru-text'} />
+        </Row>
+        <Row id="data" name='Службе безопасности'>
+            <p>С&nbsp;навыком текст читает ваша модель, автору он не&nbsp;уходит: своего сервера у&nbsp;навыка нет. Что происходит с&nbsp;текстом и&nbsp;персональными данными дальше, определяют условия поставщика модели.</p>
+            <p>С&nbsp;движком иначе: в&nbsp;версии 3.1 текст пойдёт на&nbsp;сервер <span class="nw">ru-text</span>. Где он стоит и&nbsp;что хранит, напишу к&nbsp;выпуску.</p>
+            <p>Тексты для настройки и&nbsp;для пробы движка пришлите без персональных данных.</p>
+        </Row>
+      </Rows>
+    </div>
+  </section>
+
+  <section class="sec sec--aside" aria-labelledby="h-me">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-me" class="headline">Обо мне</h2>
+      </div>
+      <p><Fact fact={COMPANY.author} /></p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-start">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-start" class="headline">Как начать</h2>
+        <p class="lead">Напишите, чем занимается команда, где в&nbsp;работе участвует ИИ и&nbsp;кто читает тексты перед выпуском. Для продукта добавьте, какая модель в&nbsp;нём работает и&nbsp;сколько текста через неё проходит. Отвечу за&nbsp;2&nbsp;рабочих дня, ответ бесплатный.</p>
+      </div>
+      <div class="actions">
+        <ButtonOut to={TG} text={'Написать в\u00A0Telegram'} />
+        <a class="btn" href={`mailto:${MAIL}`}><span>Написать на <span class="nw">{MAIL}</span></span></a>
+      </div>
+    </div>
+  </section>
+</Base>

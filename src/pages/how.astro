@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeBox from '../components/CodeBox.astro';
+import End from '../components/End.astro';
+import Fold from '../components/Fold.astro';
+import Go from '../components/Go.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import { GROUPS } from '../data/ai-text';
+import { FINDING, TRIED } from '../data/company';
+import { TOKENS } from '../data/install-checks';
+import { BENEFIT, COMPARED, FULL_RUN, MODEL } from '../data/measure';
+import { LINE } from '../lib/copy';
+import { ruDate } from '../lib/format';
+import { SEO, title } from '../lib/pages';
+import { OUTSIDE } from '../lib/links';
+import { REPO, repoFile } from '../lib/site';
+import { href } from '../lib/url';
+
+const seo = SEO.how.ru;
+// The sign the edit was made by: the link carries the name it has on /ai-text/, so the reader lands on the words he pressed.
+const sign = GROUPS.flatMap((g) => g.items).find((t) => `AD-${t.id}` === FINDING.rule)!;
+// A name with a hyphen is tied, so that it never breaks at the hyphen («ru-» at the end of a line).
+const nw = (s: string) => s.replace(/ru-(text|check|score)/g, '<span class="nw">$&</span>');
+const SKILLS = [
+  { name: 'ru-text', words: ['вычитай', 'проверь текст', 'поправь', 'отредактируй', 'причеши', 'ru-text'], back: 'исправленный текст и\u00A0список правок' },
+  { name: 'ru-check', words: ['прогони ru-text', 'полная вычитка', 'вычитай через ru-text', 'проверь по ru-text', 'ru-check'], back: 'находки по\u00A0всем правилам, файл не\u00A0меняется' },
+  { name: 'ru-score', words: ['оцени текст', 'ru-score', 'балл за текст'], back: 'оценка от 0 до\u00A010' },
+];
+---
+<Base title={seo.title} locale="ru" path="how/" description={seo.description}>
+  <Sec id="h-how" heading={title('how', 'ru')} level={1}>
+    <Fragment slot="lead">Вы&nbsp;просите вычитать текст. ИИ открывает правила <span class="nw">ru-text</span>, правит по&nbsp;ним и&nbsp;у&nbsp;каждой правки называет правило. Что принять, решаете вы.</Fragment>
+  </Sec>
+
+  <Sec id="ask" heading="Что попросить">
+    <div class="stack">
+      <Rows layout="three">
+        <Row name="«Вычитай этот текст»"><p>Вернётся исправленный текст и&nbsp;список правок: что было, что стало и&nbsp;почему.</p></Row>
+        <Row name='«Прогони <span class="nw">ru-text</span> по&nbsp;этому письму»'><p>Полная проверка: находки по&nbsp;всем правилам, у&nbsp;каждой названо правило. Сам текст не&nbsp;меняется.</p></Row>
+        <Row name="«Оцени текст от&nbsp;0 до&nbsp;10»"><p>Балл по&nbsp;пяти шкалам и&nbsp;замечания, к&nbsp;каждому приведена цитата.</p></Row>
+      </Rows>
+      <p>Если ИИ не&nbsp;узнаёт второй и&nbsp;третий запрос, попросите его поставить и&nbsp;эти два навыка: <span class="nw">ru-check</span> и&nbsp;<span class="nw">ru-score</span>.</p>
+    </div>
+  </Sec>
+
+  <Sec id="modes" heading="Чтобы правила работали всегда" layout="aside">
+    <div class="stack">
+      <p>Правила включаются по&nbsp;вашей просьбе. Чтобы ИИ писал по&nbsp;ним весь русский текст, добавьте в&nbsp;его постоянные инструкции одну строку:</p>
+      <CodeBox text={LINE} prose label="Скопировать строку" />
+      <p>В&nbsp;ChatGPT это поле «Custom instructions» в&nbsp;настройках, раздел «Personalization»; в&nbsp;Claude Code&nbsp;— файл CLAUDE.md; в&nbsp;приложении Claude&nbsp;— инструкции проекта или личные настройки; в&nbsp;других агентах&nbsp;— файл правил или настройки.</p>
+      <p>Хотите реже&nbsp;— напишите там&nbsp;же: «Вызывай <span class="nw">ru-text</span>, только когда я&nbsp;прошу вычитку».</p>
+    </div>
+  </Sec>
+
+  <Sec id="decide" heading="Последнее слово за&nbsp;вами" layout="aside">
+    <Rows>
+      <Row name="Просьба важнее правил"><p>Скажете «пиши разговорно»&nbsp;— будет разговорно. С&nbsp;академическим, юридическим, литературным и&nbsp;<span class="nw">SEO-стилем</span>&nbsp;— так&nbsp;же.</p></Row>
+      <Row name="Лишнюю правку не&nbsp;принимайте" id="extra"><p>Напишите «Верни как&nbsp;было» и&nbsp;назовите правку или номер правила. Если неверным кажется само правило, <a href={href('/support/')}>напишите автору</a> и&nbsp;приложите фразу, на&nbsp;которой это видно.</p></Row>
+      <Row name="Файл без спроса не&nbsp;меняется"><p>При вычитке вы&nbsp;получаете исправленный вариант и&nbsp;список изменений. Сам файл правила велят менять, только если вы&nbsp;прямо об&nbsp;этом попросили.</p></Row>
+      <Row name="Цитаты и&nbsp;код остаются как есть"><p>Правила велят не&nbsp;трогать их и&nbsp;чужие фрагменты внутри вашего документа: замечание ИИ сделать может, переписывать не&nbsp;должен.</p></Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="edit" heading="Так выглядит правка" layout="aside">
+    <div class="stack">
+      <dl class="pair">
+        <div><dt>Было</dt><dd data-nbsp-exempt="example">«<mark>{FINDING.before}</mark>»</dd></div>
+        <div><dt>Стало</dt><dd>«<ins>{FINDING.after}</ins>»</dd></div>
+        <div><dt>Правило</dt><dd>{FINDING.why}.</dd></div>
+      </dl>
+      <div class="tight">
+        <p class="label"><span class="nw">ru-text</span> {TRIED.version} на&nbsp;{TRIED.model}</p>
+        <Go page="ai-text" hash={FINDING.rule.toLowerCase()} text={`${sign.name}, ${FINDING.rule}`} />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="questions" heading="Вопросы" layout="aside">
+    <Rows>
+      <Row id="chatgpt" name="Чем это лучше просьбы к&nbsp;ChatGPT «поправь текст»?">
+        <p>ChatGPT правит по&nbsp;усреднённым образцам. <span class="nw">ru-text</span> передаёт ему вкус и&nbsp;приёмы сильных редакторов рунета, мастеров живой, связной и&nbsp;грамотной речи. Их&nbsp;тексты легко читать, и&nbsp;они работают на&nbsp;репутацию автора или бренда.</p>
+        <p>И&nbsp;устроено это иначе: у&nbsp;каждой правки названо правило, и&nbsp;с&nbsp;ним можно спорить.</p>
+      </Row>
+      <Row id="typos" name="Заметит&nbsp;ли он опечатки?">
+        <p>Да, но&nbsp;без гарантии. Орфографического словаря внутри нет: модель сама решает, верно&nbsp;ли написано слово, и&nbsp;может ошибку пропустить. Попросите полную проверку, а&nbsp;важный текст пропустите ещё через обычную проверку орфографии.</p>
+      </Row>
+      <Row id="limits" name="Чего правила не&nbsp;проверяют?">
+        <p>Верны&nbsp;ли факты и&nbsp;цифры, подходит&nbsp;ли текст читателю, решает&nbsp;ли он вашу задачу, не&nbsp;списан&nbsp;ли он.</p>
+      </Row>
+      <Row id="voice" name="Тронет&nbsp;ли он мой стиль?">
+        <p>Живую речь правила велят оставлять. В&nbsp;личном блоге, соцсетях и&nbsp;переписке с&nbsp;коллегами «ну», «кстати» и&nbsp;«<span class="nw">как-то</span>» лишними не&nbsp;считаются, а&nbsp;в&nbsp;статье и&nbsp;деловом письме считаются.</p>
+        <p>Живее текст от&nbsp;правил не&nbsp;станет: живым его делают подробности и&nbsp;истории, а&nbsp;знаете их только вы. Если фраза стала суше, верните свою.</p>
+      </Row>
+      <Row id="dashes" name="Можно&nbsp;ли оставить мои тире и&nbsp;кавычки?">
+        <p>Да. Скажите: «Вычитай, а&nbsp;тире и&nbsp;кавычки оставь как есть». Длинное тире и&nbsp;«ёлочки»&nbsp;— норма русской типографики, а&nbsp;не&nbsp;примета нейросети. Замечание будет, когда тире больше двух на&nbsp;абзац.</p>
+      </Row>
+      <Row id="nbsp" name="Поставит&nbsp;ли он неразрывные пробелы?">
+        <p>В&nbsp;чате&nbsp;— нет: полная проверка только перечисляет в&nbsp;списке «Не&nbsp;проверено», где они нужны. В&nbsp;файле они могут появиться, если вы попросили править сам файл. Не&nbsp;нужны&nbsp;— скажите «без неразрывных пробелов».</p>
+      </Row>
+      <Row id="word" name="А&nbsp;если у&nbsp;меня файл Word или большой текст?">
+        <p>Файл откроет ваш ИИ, если умеет. Не&nbsp;умеет&nbsp;— вставьте текст в&nbsp;чат, а&nbsp;правки перенесите сами. Большой текст отдавайте по&nbsp;частям, например по&nbsp;главам: предел объёма у&nbsp;каждого ИИ свой.</p>
+      </Row>
+      <Row id="score" name="Что значит оценка от&nbsp;0 до&nbsp;10?">
+        <p>Пять шкал&nbsp;— это типографика, чистота языка, грамматика, структура и&nbsp;точность для читателя. Балл ставит модель, и&nbsp;две проверки могут разойтись, поэтому сравнивайте один текст до&nbsp;и&nbsp;после правки. Авторский голос в&nbsp;балл не&nbsp;входит.</p>
+        <Go to={repoFile('skills/ru-text/references/scoring.md')} text="Как считают балл" />
+      </Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="check" heading="Насколько точен <span class='nw'>ru-text</span>" layout="aside">
+    <div class="stack">
+      <p>Из&nbsp;{FULL_RUN.places} ошибок в&nbsp;{FULL_RUN.keyed} текстах <span class="nw">ru-text</span> нашёл {FULL_RUN.found}, а&nbsp;в&nbsp;{FULL_RUN.clean} чистых текстах ничего лишнего не&nbsp;отметил. Это версия {FULL_RUN.version} на&nbsp;{MODEL}, данные на&nbsp;{ruDate(FULL_RUN.on)}&nbsp;года; <a href={`${REPO}/tree/main/tools/golden`} {...OUTSIDE}>тексты открыты на&nbsp;GitHub</a>.</p>
+      <p>Сами ошибки модель почти так&nbsp;же исправляет и&nbsp;без правил: на&nbsp;{COMPARED.texts} длинных текстах разницы не&nbsp;видно. Правила дают другое: за&nbsp;правкой стоит записанное правило, его можно открыть, проверить и&nbsp;оспорить.</p>
+      {BENEFIT && <p>{BENEFIT.text} ({ruDate(BENEFIT.on)}&nbsp;года).</p>}
+      <div>
+        <Fold id="not-passed" name="Где он&nbsp;ошибается">
+          <ul class="list">
+            <li>Числа словами: в&nbsp;<a href={`${REPO}/tree/main/${FULL_RUN.worst.file}`} {...OUTSIDE}>одном из&nbsp;текстов</a> пропустил все {FULL_RUN.worst.places}.</li>
+            <li>Ещё в&nbsp;{FULL_RUN.keyed - FULL_RUN.keyedWhole - 1} текстах пропустил часть ошибок, в&nbsp;{FULL_RUN.keyedWhole} нашёл все. В&nbsp;счёт не&nbsp;вошли {FULL_RUN.unlisted} текста: ошибки в&nbsp;них описаны словами, а&nbsp;не&nbsp;списком.</li>
+            <li>Лишние замечания: на&nbsp;{COMPARED.texts} длинных текстах их&nbsp;{COMPARED.extra.with}, у&nbsp;той&nbsp;же модели без правил&nbsp;— {COMPARED.extra.without}.</li>
+          </ul>
+          <p>В&nbsp;этих {COMPARED.texts} текстах {COMPARED.places} ошибок. Версия и&nbsp;модель те&nbsp;же: {COMPARED.version} на&nbsp;{MODEL}, данные на&nbsp;{ruDate(COMPARED.on)}&nbsp;года. Сами тексты закрыты, чтобы под них не&nbsp;подгоняли правила.</p>
+        </Fold>
+        <Fold id="skills" name="Для разработчиков: слова, команды, быстрая проверка">
+          <table class="tbl tbl--stack">
+            <caption class="vh">Слова, навык и&nbsp;то, что вернётся</caption>
+            <thead><tr><th scope="col">Что вы говорите</th><th scope="col">Навык</th><th scope="col">Что вернётся</th></tr></thead>
+            <tbody>
+              {SKILLS.map((s) => <tr><td data-label="Что вы говорите">{s.words.map((w, i) => <>{i ? ', ' : ''}<Fragment set:html={nw(w)} /></>)}</td><th scope="row"><span class="nw">{s.name}</span></th><td data-label="Что вернётся">{s.back}</td></tr>)}
+            </tbody>
+          </table>
+          <p>В&nbsp;Claude Code у&nbsp;двух последних есть команды <span class="nw">/ru-text:ru-check</span> и&nbsp;<span class="nw">/ru-text:ru-score</span>, в&nbsp;других программах достаточно слов. Если навык ставил агент, он вызывает его и&nbsp;сам, когда идёт работа над качеством русского текста.</p>
+          <p>Свой текст агент начинает проверять с&nbsp;быстрого прохода: типографика и&nbsp;стоп-слова. Пять замечаний, признак <span class="nw">ИИ-текста</span> или текст для публикации&nbsp;— и&nbsp;идёт полная проверка: оговорки о&nbsp;том, когда спорный оборот допустим, есть только в&nbsp;полных правилах.</p>
+          <p>До&nbsp;вызова три навыка занимают около {TOKENS.before}&nbsp;токенов. «Вычитай» добавит около&nbsp;{TOKENS.call} и&nbsp;нужные справочники, «прогони <span class="nw">ru-text</span>»&nbsp;— около {TOKENS.full} и&nbsp;все справочники. Это числа для Claude Code; у&nbsp;вас они могут быть в&nbsp;полтора раза больше.</p>
+        </Fold>
+      </div>
+    </div>
+  </Sec>
+
+  <End />
+</Base>

@@ -1,0 +1,10 @@
+---
+// The red button that leads to another site: the mark ↗ stands after its words, as after any link that leaves, and the site opens in a new tab.
+// Words and mark stand in one line of text, so the button keeps the line of its words.
+import Icon from './Icon.astro';
+import { OUTSIDE } from '../lib/links';
+interface Props { to: string; text: string }
+const { to, text } = Astro.props;
+const last = Math.max(text.lastIndexOf(' '), text.lastIndexOf('\u00A0')) + 1;
+---
+<a class="btn btn--primary" href={to} {...OUTSIDE}><span>{text.slice(0, last)}<span class="nw">{text.slice(last)}<Icon name="out" /></span></span></a>

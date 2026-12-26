@@ -1,0 +1,8 @@
+---
+// A list of names with their texts, and of questions with their answers: what used to be cards, ticks and ruled lists. Air parts the rows.
+// stack: the text under its name; side: from 1120 the name in four columns, the text in eight; two: two rows beside each other from 601;
+// three: three beside each other from 1120, for things a reader compares, such as services with their prices.
+interface Props { layout?: 'stack' | 'side' | 'two' | 'three' }
+const { layout = 'stack' } = Astro.props;
+---
+<dl class={`rows rows--${layout}`}><slot /></dl>

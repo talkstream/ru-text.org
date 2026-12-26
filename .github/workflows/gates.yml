@@ -1,0 +1,47 @@
+# Gates of the new site. Runs on the working branch only; nothing here deploys.
+# Actions are pinned by commit; tags read on 08.12.2026: checkout v7.0.1, setup-node v7.2.0.
+# The plugin repository is checked out at plugin-src, the same place the local default reads.
+# plugin_ref is the branch or tag the pages are built from: v3 until the release, then its tag.
+name: gates
+# Started by hand: the pages are built from the 3.0 edition of the skill, and it is not on GitHub before the release. Then `push` comes back.
+on:
+  workflow_dispatch:
+    inputs:
+      plugin_ref:
+        description: Tag or branch of the plugin repository to build the pages from
+        required: false
+        default: v3
+permissions:
+  contents: read
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PLUGIN_DIR: ${{ github.workspace }}/plugin-src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: talkstream/ru-text
+          ref: ${{ inputs.plugin_ref || 'v3' }}
+          path: plugin-src
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run check:tokens
+      - run: npm run check:private
+      - run: npm test
+      - name: Build (the budget is 60 s)
+        # The gates look at the site as it is; `npm run build`, the release build, stops while a price or a text waits for approval.
+        run: timeout 60 npm run build:show
+      - run: npm run check:html
+      - run: npm run check:budget
+      - run: npm run check:nbsp
+      - run: npm run check:private

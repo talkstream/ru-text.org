@@ -1,0 +1,7 @@
+---
+// A line of the roadmap's data: links, and the names that never break on their hyphen.
+import { outside } from '../lib/links';
+import { pieces } from '../lib/roadmap';
+interface Props { text: string }
+---
+{pieces(Astro.props.text).map((p) => p.href ? <a href={p.href} {...outside(p.href)} class={p.nw ? 'nw' : undefined}>{p.text}</a> : p.nw ? <span class="nw">{p.text}</span> : p.text)}

@@ -1,0 +1,215 @@
+---
+import Base from '../layouts/Base.astro';
+import Page from '../components/Page.astro';
+import Sec from '../components/Sec.astro';
+import ShortRules from '../components/ShortRules.astro';
+import CodeBox from '../components/CodeBox.astro';
+import Cmd from '../components/Cmd.astro';
+import Fold from '../components/Fold.astro';
+import FolderPlatform from '../components/FolderPlatform.astro';
+import Platform from '../components/Platform.astro';
+import Start from '../components/Start.astro';
+import { INSTALL_ANCHORS } from '../lib/anchors';
+import { PHRASE, PLATFORM_LABELS } from '../lib/copy';
+import { pluginDir } from '../lib/install-paths';
+import { contextKb } from '../lib/plugin-facts';
+import { COMMANDS, ADDRESSES, RELEASE_FEED, SHARED, onWindows } from '../lib/install-facts';
+import { RELEASE, TOKENS } from '../data/install-checks';
+import { OUTSIDE } from '../lib/links';
+import { SEO, title } from '../lib/pages';
+import { CHATGPT_CARD, CLAUDE_PLUGINS, REPO, repoFile } from '../lib/site';
+
+const seo = SEO.install.ru;
+const L = PLATFORM_LABELS;
+const nl = (xs: readonly string[]) => xs.join('\n');
+const context = contextKb(pluginDir());
+// Cursor has been Grok Build since 30.11.2026 (grok.com/news/cursor-is-now-grok-build); people still know the old name, and the guide of the plugin keeps it.
+const CURSOR = `${L.cursor} (теперь Grok Build)`;
+// How each platform takes the skill: the second half of its line.
+const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
+  'claude-code': 'фраза или две команды',
+  'claude-ai': 'три шага в\u00A0настройках',
+  chatgpt: 'карточка в\u00A0каталоге; в\u00A0Codex CLI\u00A0— две команды',
+  cursor: 'фраза или папка',
+  copilot: 'фраза или папка',
+  gemini: 'одна команда',
+  antigravity: 'одна команда',
+  windsurf: 'фраза или папка',
+  continue: 'фраза внутри проекта',
+  cline: 'фраза или папка',
+  junie: 'фраза или папка',
+  openclaw: 'одна команда',
+  notion: 'страница-навык или Claude Code',
+};
+---
+<Base title={seo.title} locale="ru" path="install/" description={seo.description}>
+  <Sec id="h-install" heading={title('install', 'ru').replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>
+    <Fragment slot="lead"><span class="nw">ru-text</span>&nbsp;— навык (skill) для вашего&nbsp;ИИ: правила русского текста. Бесплатно, отдельная регистрация не&nbsp;нужна.</Fragment>
+    {/* The fifth answer of step 1: nine programs it did not name, and at the end what to do in none of them. */}
+    <Start check>
+      <Fragment slot="other">
+        <FolderPlatform id="copilot" way={WAY.copilot} />
+        <Platform id="gemini" way={WAY.gemini}>
+          <CodeBox text={nl(COMMANDS.gemini)} label="Скопировать команду" />
+          <p>Команда спросит, доверяете ли вы папке и&nbsp;согласны ли на&nbsp;установку. Ответьте «y». Обновление: <Cmd c={COMMANDS.geminiUpdate[0]} />.</p>
+        </Platform>
+        <FolderPlatform id="antigravity" way={WAY.antigravity} />
+        <FolderPlatform id="windsurf" way={WAY.windsurf} />
+        <FolderPlatform id="continue" way={WAY.continue} />
+        <FolderPlatform id="cline" way={WAY.cline} />
+        <FolderPlatform id="junie" way={WAY.junie} />
+        <Platform id="openclaw" way={WAY.openclaw}>
+          <CodeBox text={nl(COMMANDS.openclaw)} label="Скопировать команду" />
+          <p>Имя навыка пишите вместе с&nbsp;именем владельца: навыков с&nbsp;названием <span class="nw">ru-text</span> в&nbsp;каталоге <a href={ADDRESSES.clawhub} {...OUTSIDE}>ClawHub</a> несколько. Обновление: <Cmd c={COMMANDS.openclawUpdate[0]} />.</p>
+        </Platform>
+        <Platform id="notion" way={WAY.notion}>
+          <h4 class="h3">Навык для Notion Agent</h4>
+          <ol class="list">
+            <li>Скопируйте <a href={ADDRESSES.notionTemplate} {...OUTSIDE}>текст навыка</a> на&nbsp;новую страницу Notion.</li>
+            <li>В&nbsp;меню страницы (три точки) выберите «Use with AI», затем «Use as AI skill».</li>
+            <li>Выделите текст и&nbsp;выберите <span class="nw">ru-text</span> или наберите «/» в&nbsp;чате Notion Agent.</li>
+          </ol>
+          <h4 class="h3">Через Claude Code</h4>
+          <p>Поставьте <span class="nw">ru-text</span> в&nbsp;Claude Code:</p>
+          <CodeBox text={nl(COMMANDS.claudeTerminal)} label="Скопировать команды" />
+          <p>Потом подключите <a href="https://developers.notion.com/guides/mcp/get-started-with-mcp" {...OUTSIDE}>Notion</a> к&nbsp;Claude Code и&nbsp;просите читать и&nbsp;править страницы.</p>
+        </Platform>
+        <Fold id="another-chat" name="Другой чат" way={'короткие правила, без установки'}>
+          <p>Возьмите короткие правила: вставьте их&nbsp;в&nbsp;чат, а&nbsp;под ними свой текст. Ставить ничего не&nbsp;нужно, в&nbsp;новом чате вставьте их ещё раз. Шаг&nbsp;3 пропустите: номеров правил в&nbsp;ответе не&nbsp;будет.</p>
+          <ShortRules />
+        </Fold>
+      </Fragment>
+    </Start>
+  </Sec>
+
+  {/* What the steps have no room for: the four programs of step 1, each to the end. */}
+  <div class="container plats" id="chosen">
+    <h2 class="headline" id="h-chosen">Подробно: Claude Code, Claude, ChatGPT, Cursor</h2>
+    <div>
+      <Platform id="claude-code" way={WAY['claude-code']}>
+        <p>Отправьте агенту эту фразу, и&nbsp;он поставит навык сам:</p>
+        <CodeBox text={PHRASE} prose label="Скопировать фразу" />
+        <p>Команды ставят плагин&nbsp;— набор из&nbsp;трёх навыков: <span class="nw">ru-text</span>, <span class="nw">ru-check</span> и&nbsp;<span class="nw">ru-score</span>. Обновляется он целиком. Одна установка работает в&nbsp;терминале, в&nbsp;VS Code, в&nbsp;JetBrains и&nbsp;в&nbsp;приложении Claude Desktop.</p>
+        <h4 class="h3">В&nbsp;терминале</h4>
+        <CodeBox text={nl(COMMANDS.claudeTerminal)} label="Скопировать команды" />
+        <h4 class="h3">Внутри сессии</h4>
+        <p>Вводите по&nbsp;одной.</p>
+        <CodeBox text={nl(COMMANDS.claudeSession)} label="Скопировать команды" />
+        <h4 class="h3">В&nbsp;приложении Claude Desktop</h4>
+        <p>Нажмите «+» у&nbsp;поля ввода и&nbsp;выберите «Add plugins». Если такого пункта нет, откройте «Plugins», затем «Browse plugins». Каталог <code>talkstream/<span class="nw">ru-text</span></code> сначала добавьте командой из&nbsp;терминала: приложение читает те же настройки.</p>
+        <h4 class="h3">Закрепить версию</h4>
+        <p>Допишите к&nbsp;адресу решётку, букву v и&nbsp;номер выпуска. Новые выпуски приходить не&nbsp;будут.</p>
+        <CodeBox text={nl(COMMANDS.claudePin)} label="Скопировать команды" />
+        <h4 class="h3">Раздать команде</h4>
+        <p>Выполните эти команды в&nbsp;папке проекта и&nbsp;сохраните в&nbsp;git файл <code>.claude/settings.json</code>. Плагин включится у&nbsp;всех, но&nbsp;скачать его каждый должен сам: вторую команду коллеги запускают у&nbsp;себя по&nbsp;разу.</p>
+        <CodeBox text={nl(COMMANDS.claudeTeam)} label="Скопировать команды" />
+        <p>В&nbsp;организациях Team и&nbsp;Enterprise администратор может поставить плагин всем сразу через <a href="https://code.claude.com/docs/en/plugins/org" {...OUTSIDE}>управляемые настройки</a>.</p>
+        <h4 class="h3">Облачные сессии</h4>
+        <p>Плагин с&nbsp;вашего компьютера туда не&nbsp;переходит. Добавьте <span class="nw">ru-text</span> в&nbsp;аккаунт claude.ai: на&nbsp;<a href={CLAUDE_PLUGINS} {...OUTSIDE}>странице плагинов</a> нажмите «Add», потом «Add marketplace» и&nbsp;введите <code>talkstream/<span class="nw">ru-text</span></code>. Потом начните новую облачную сессию.</p>
+        <h4 class="h3">WSL</h4>
+        <p>В&nbsp;приложении Claude Desktop <a href="https://code.claude.com/docs/en/desktop-wsl" {...OUTSIDE}>плагины недоступны</a> в&nbsp;сессиях WSL. В&nbsp;терминале внутри WSL попробуйте команды для Linux.</p>
+        <h4 class="h3">Сколько контекста занимает</h4>
+        <p>Контекст&nbsp;— это то, что модель держит в&nbsp;памяти за&nbsp;одну сессию; его считают в&nbsp;токенах. До&nbsp;вызова три навыка занимают около {TOKENS.before}&nbsp;токенов. Просьба «вычитай» добавит около {TOKENS.call}&nbsp;токенов плюс нужные справочники. «Прогони <span class="nw">ru-text</span>»&nbsp;— около {TOKENS.full} плюс все справочники. Это числа версии {RELEASE}; у&nbsp;вас они могут быть в&nbsp;полтора раза больше. Свои покажет команда <code>claude plugin details <span class="nw">ru-text</span></code>; справочники она не&nbsp;считает. В&nbsp;килобайтах: до&nbsp;вызова&nbsp;— {context.before}; «вычитай»&nbsp;— {context.call + context.index} плюс справочники по&nbsp;задаче; «прогони <span class="nw">ru-text</span>»&nbsp;— со&nbsp;справочниками от&nbsp;{context.full} до&nbsp;{context.fullMost}.</p>
+        <h4 class="h3">На&nbsp;какой модели идёт полная проверка</h4>
+        <p>На&nbsp;последней версии Sonnet с&nbsp;уровнем <code>effort: medium</code>&nbsp;— так записано в&nbsp;<a href={repoFile('skills/ru-check/SKILL.md')} {...OUTSIDE}>SKILL.md</a> навыка <span class="nw">ru-check</span>. Если Sonnet вам недоступен, переключитесь на&nbsp;последнюю версию Opus: <code>/model opus</code>.</p>
+        <h4 class="h3">Обновление</h4>
+        <p>Автоматическое обновление включается так: наберите <code>/plugin</code>, откройте «Marketplaces» и&nbsp;выберите <span class="nw">ru-text</span>. Вручную&nbsp;— двумя командами, потом перезапустите Claude Code.</p>
+        <CodeBox text={nl(COMMANDS.claudeUpdate)} label="Скопировать команды" />
+        <h4 class="h3">Если ставили раньше</h4>
+        <p>В&nbsp;каталоге <code>claude-community</code> осталась версия 2.0.1, и&nbsp;сам каталог закрывается. Если навык установлен оттуда, удалите его командой <code>claude plugin uninstall <span class="nw">ru-text</span>@claude-community</code> и&nbsp;поставьте заново командами из&nbsp;части «В&nbsp;терминале». Что стоит у&nbsp;вас, покажет <code>claude plugin list</code>.</p>
+      </Platform>
+      <Platform id="claude-ai" way={WAY['claude-ai']}>
+        <ol class="list">
+          <li>Откройте <a href={CLAUDE_PLUGINS} {...OUTSIDE}>страницу плагинов в&nbsp;Claude</a>. Плагин здесь&nbsp;— набор навыков, который добавляется целиком.</li>
+          <li>Нажмите «Add», потом «Add marketplace» и&nbsp;введите <code>talkstream/<span class="nw">ru-text</span></code>.</li>
+          <li>Найдите в&nbsp;списке <span class="nw">ru-text</span> и&nbsp;нажмите «Add».</li>
+        </ol>
+        <p>Потом напишите в&nbsp;новом чате «Вычитай этот текст» и&nbsp;вставьте текст. Навык работает в&nbsp;браузере, в&nbsp;приложении на&nbsp;компьютере и&nbsp;на&nbsp;телефоне. Выбрать его вручную можно через «/».</p>
+        <h4 class="h3">Обновление</h4>
+        <p>У&nbsp;каталога <span class="nw">ru-text</span> на&nbsp;странице плагинов есть кнопка «Check for updates». Чтобы каталог обновлялся сам, включите «Sync automatically».</p>
+        <h4 class="h3">Одним файлом</h4>
+        <p>Скачайте <code><span class="nw">ru-text</span>-skill.zip</code> на&nbsp;странице <a href={ADDRESSES.releaseLatest} {...OUTSIDE}>последнего выпуска</a>. На&nbsp;странице плагинов нажмите «Add», потом «Upload plugin» и&nbsp;выберите файл. Если в&nbsp;боковой панели есть «Customize», можно иначе: «Customize», «Skills», «+», «Create skill», «Upload a&nbsp;skill». В&nbsp;этом файле только <span class="nw">ru-text</span>, без <span class="nw">ru-check</span> и&nbsp;<span class="nw">ru-score</span>, а&nbsp;обновлять его придётся новым файлом. Как загрузить навык через Claude API, написано в&nbsp;<a href={repoFile('INSTALL.md')} {...OUTSIDE}>INSTALL.md на&nbsp;GitHub</a>.</p>
+        <h4 class="h3">Раздать отделу</h4>
+        <p>На&nbsp;тарифах Team и&nbsp;Enterprise владелец организации добавляет <span class="nw">ru-text</span> в&nbsp;«Organization settings», раздел «Plugins & skills», и&nbsp;выбирает режим: по&nbsp;желанию, установлен у&nbsp;всех или обязателен.</p>
+      </Platform>
+      <Platform id="chatgpt" way={WAY.chatgpt}>
+        <ol class="list">
+          <li>Откройте <a href={CHATGPT_CARD} {...OUTSIDE}>карточку <span class="nw">ru-text</span></a> или найдите <span class="nw">ru-text</span> на&nbsp;вкладке Plugins&nbsp;— это каталог плагинов ChatGPT. Плагин&nbsp;— набор навыков, который ставится целиком.</li>
+          <li>Нажмите «+».</li>
+          <li>Начните новый чат, напишите «Вычитай этот текст» и&nbsp;вставьте текст. Придёт исправленный вариант и&nbsp;список правок.</li>
+        </ol>
+        <p>Работает в&nbsp;браузере, в&nbsp;приложении на&nbsp;компьютере и&nbsp;на&nbsp;телефоне. Не&nbsp;сработало само&nbsp;— наберите «@» и&nbsp;выберите <span class="nw">ru-text</span>.</p>
+        <p>На&nbsp;тарифах Business и&nbsp;Enterprise <a href="https://help.openai.com/en-us/articles/20001256-plugins-in-chatgpt" {...OUTSIDE}>администратор управляет плагинами</a> для всей рабочей области.</p>
+        <h4 class="h3">Codex CLI</h4>
+        <CodeBox text={nl(COMMANDS.codex)} label="Скопировать команды" />
+        <p>Начните новую сессию и&nbsp;назовите навык по&nbsp;имени: <code>$<span class="nw">ru-text</span>:<span class="nw">ru-text</span> вычитай этот текст</code>. Полная проверка&nbsp;— <code>$<span class="nw">ru-text</span>:<span class="nw">ru-check</span></code>.</p>
+        <p>Закрепить версию:</p>
+        <CodeBox text={nl(COMMANDS.codexPin)} label="Скопировать команды" />
+        <p>Обновить каталог: <Cmd c={COMMANDS.codexUpdate[0]} />.</p>
+        <h4 class="h3">Codex в&nbsp;редакторе кода</h4>
+        <p>В&nbsp;расширении Codex плагинов нет, но&nbsp;папку <code>~/.agents/skills</code> оно читает. Отправьте агенту эту фразу:</p>
+        <CodeBox text={PHRASE} prose label="Скопировать фразу" />
+      </Platform>
+      <FolderPlatform id="cursor" way={WAY.cursor} name={CURSOR} />
+    </div>
+  </div>
+
+  <div class="container plats" id="reference">
+    <h2 class="headline" id="h-reference">Другие способы и&nbsp;обновление</h2>
+    <div>
+      <Fold id="one-command" name="Одной командой" way={'программы skills и\u00A0skillsbd'}>
+        <p>Две программы ставят <span class="nw">ru-text</span> прямо с&nbsp;GitHub. Для них нужен Node.js.</p>
+        <h4 class="h3">skills</h4>
+        <p>Ставит все три навыка и&nbsp;спрашивает, в&nbsp;какие программы их поставить. По&nbsp;умолчанию&nbsp;— в&nbsp;текущий проект, в&nbsp;<code>.agents/skills</code>.</p>
+        <CodeBox text={nl(COMMANDS.skills)} label="Скопировать команду" />
+        <p>Без ключа <code class="nw">-y</code> программа skills ждёт ваших ответов, с&nbsp;ним вопросов не&nbsp;будет. Той&nbsp;же командой навыки обновляются:</p>
+        <CodeBox text={COMMANDS.skillsUpdate[0]} label="Скопировать команду" />
+        <p>Для всех проектов сразу&nbsp;— с&nbsp;ключом <code class="nw">-g</code>:</p>
+        <CodeBox text={COMMANDS.skillsUpdate[1]} label="Скопировать команду" />
+        <p>С&nbsp;закреплённой версией:</p>
+        <CodeBox text={COMMANDS.skillsPin[0]} label="Скопировать команду" />
+        <h4 class="h3">skillsbd</h4>
+        <p>Программа каталога NeuralDeep. Ставит один навык, <span class="nw">ru-text</span>, в&nbsp;<code>.agents/skills</code> текущего проекта.</p>
+        <CodeBox text={nl(COMMANDS.skillsbd)} label="Скопировать команду" />
+      </Fold>
+
+      <Fold id="copy" name="Копированием" way={'одна папка на\u00A0несколько программ'}>
+        <p>Папку <code>~/.agents/skills</code> читают Codex CLI, Cursor, GitHub Copilot, Windsurf, Antigravity и&nbsp;Junie CLI. Положите навык туда один раз, и&nbsp;он появится во&nbsp;всех этих программах.</p>
+        <h4 class="h3">macOS и&nbsp;Linux</h4>
+        <CodeBox text={nl(COMMANDS.copy)} label="Скопировать команды" />
+        <h4 class="h3">Windows</h4>
+        <p>Скачайте <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> с&nbsp;GitHub</a> и&nbsp;положите папку <code>skills\<span class="nw">ru-text</span></code> в&nbsp;<code>{onWindows(SHARED)}</code>. Нет такой папки&nbsp;— создайте.</p>
+      </Fold>
+
+      <Fold id="update" name="Обновление" way={'тем\u00A0же способом, каким ставили'}>
+        <p>О&nbsp;новой версии расскажет <a href={RELEASE_FEED} {...OUTSIDE}>лента выпусков</a>. Обновляйте тем же способом, каким ставили.</p>
+        <h4 class="h3">Ставили фразой</h4>
+        <p>Попросите агента заменить папку <span class="nw">ru-text</span> новой версией целиком.</p>
+        <h4 class="h3">Ставили командой</h4>
+        <ul class="list">
+          <li>Claude Code: <Cmd c={COMMANDS.claudeUpdate[0]} />, за&nbsp;ней <Cmd c={COMMANDS.claudeUpdate[1]} />. Потом перезапустите программу.</li>
+          <li>Codex CLI: <Cmd c={COMMANDS.codexUpdate[0]} />.</li>
+          <li>Antigravity: <Cmd c={COMMANDS.antigravity[0]} />.</li>
+          <li>Gemini CLI: <Cmd c={COMMANDS.geminiUpdate[0]} />.</li>
+          <li>OpenClaw: <Cmd c={COMMANDS.openclawUpdate[0]} />.</li>
+          <li>Программа skills: <Cmd c={COMMANDS.skillsUpdate[0]} />. Ставили с&nbsp;ключом <code class="nw">-g</code>&nbsp;— обновляйте тоже с&nbsp;ним.</li>
+        </ul>
+        <h4 class="h3">Скопировали папку</h4>
+        <p>Не&nbsp;повторяйте ту же команду: <code>cp -r</code> положит новую версию внутрь старой. Замените содержимое:</p>
+        <CodeBox text={nl(COMMANDS.copyUpdate)} label="Скопировать команду" />
+        <p>Косые черты в&nbsp;конце обоих путей обязательны. Правки, которые вы внесли в&nbsp;папку, эта команда сотрёт. Если rsync нет (например, в&nbsp;Windows), удалите папку <span class="nw">ru-text</span> и&nbsp;скопируйте её заново.</p>
+        <p>Список изменений&nbsp;— на&nbsp;странице <Page slug="changelog" />.</p>
+      </Fold>
+
+      <Fold id="off" name={'Как выключить'} way={'там\u00A0же, где подключали'}>
+        <ul class="list">
+          <li>Claude Code: список <code>/plugin</code>, там плагин выключают или удаляют.</li>
+          <li>ChatGPT и&nbsp;Notion: выключите навык там&nbsp;же, где добавляли.</li>
+          <li>claude.ai: удалите его на&nbsp;странице плагинов.</li>
+          <li>Codex CLI, Gemini CLI, Antigravity, OpenClaw: удалите той&nbsp;же программой, которой ставили.</li>
+          <li>Ставили фразой или копированием: удалите папку <code><span class="nw">ru-text</span></code>.</li>
+        </ul>
+      </Fold>
+    </div>
+  </div>
+</Base>

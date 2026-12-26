@@ -1,0 +1,6 @@
+---
+// The mark of a thing that waits for approval: words in a dashed frame, no accent. A release build never prints it.
+interface Props { text?: string }
+const { text = 'на\u00A0утверждение' } = Astro.props;
+---
+<span class="pending">{text}</span>

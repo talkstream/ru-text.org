@@ -1,0 +1,213 @@
+---
+// The roadmap page in one language. Text: src/data/roadmap.ts; numbers that age: src/data/roadmap-facts.json.
+// The graph of the first screen is the accepted one of 24.12.2026: a filled square is what works, an outlined accent square is what
+// is to come; the state is in the shape and in the words, never in the colour alone. Under the graph the page is made of the parts of the site:
+// air parts the rows, a mark stands once, in the head of its column, and what tells the same from another side opens at a press.
+import Fold from './Fold.astro';
+import Inline from './Inline.astro';
+import Row from './Row.astro';
+import Rows from './Rows.astro';
+import Sec from './Sec.astro';
+import { DISCLAIMER, FLOW, PAIRS, PATH, PLACES, RELEASES, STATIONS, TEXT, USES, WAYS, type Cell, type L } from '../data/roadmap';
+import { title } from '../lib/pages';
+import { facts, fill, grouped, longDate, state, type Locale } from '../lib/roadmap';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const slots = { cases: facts.cases, date: longDate(facts.numbersOn, locale) };
+const t = (l: L, extra: Record<string, string> = {}) => fill(l[locale], { ...slots, ...extra });
+const said = (from: number) => state(from) === 'now' ? t(TEXT.keyNow) : STATIONS[from].release ? `${t(TEXT.since)} ${STATIONS[from].release}` : t(TEXT.later);
+// A release says under its number whether it is out.
+const status = (from: number) => STATIONS[from].release && t(state(from) === 'now' ? TEXT.released : TEXT.keyNext);
+const columns = [['now', TEXT.now, 0], ['v30', TEXT.from30, 2], ['v31', TEXT.from31, 3]] as const;
+const cellText = (c: Cell) => typeof c === 'string' ? t(TEXT[c]) : t(c);
+const numbers = [
+  { over: t(TEXT.over), n: grouped(facts.rulesOver, locale), text: t(TEXT.rules) },
+  { n: String(facts.places.length), text: t(TEXT.places) },
+  { n: String(facts.stars), text: t(TEXT.stars) },
+];
+---
+<Sec id="roadmap" heading={title('roadmap', locale)} level={1}>
+  <Inline slot="lead" text={t(TEXT.lead)} />
+  <div class="stack">
+    <div class="rm-path">
+      <div class="rm-heads" aria-hidden="true">{STATIONS.map((s, i) => <span>{i ? t(s.label) : <><span class="rm-wide">{t(s.label)}</span><span class="rm-narrow">{t(TEXT.now)}</span></>}</span>)}</div>
+      <ul>
+        {PATH.map((row) => (
+          <li data-from={row.from} data-state={state(row.from)}>
+            <p><Inline text={t(row.text)} /><span class="vh">: {said(row.from)}</span></p>
+            <div class="rm-track" aria-hidden="true">{STATIONS.map((_, i) => <i class:list={i < row.from ? [] : [`rm-${state(row.from)}`, i === row.from && 'rm-start']}></i>)}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <ul class="rm-key">
+      <li><span class="rm-mark rm-now" aria-hidden="true"></span>{t(TEXT.keyNow)}</li>
+      <li><span class="rm-mark rm-will" aria-hidden="true"></span>{t(TEXT.keyNext)}</li>
+    </ul>
+    <p>{t(TEXT.directions)}</p>
+  </div>
+</Sec>
+
+<Sec id="releases" heading={t(TEXT.releases)}>
+  <Rows layout="side">
+    {RELEASES.map((r) => <Row name={t(STATIONS[r.from].label)} facts={status(r.from)}><p><Inline text={t(r.text)} /></p></Row>)}
+  </Rows>
+  <Fold id="next" name={t(TEXT.pairs)} way={PAIRS.map((p) => t(p.title)).join(' · ')}>
+    <table class="tbl tbl--air tbl--stack rm-pairs" aria-labelledby="next">
+      <thead><tr><td></td>{([[TEXT.now, 'now'], [TEXT.next, 'will']] as const).map(([l, is]) => <th scope="col"><span class:list={['rm-mark', `rm-${is}`]} aria-hidden="true"></span>{t(l)}</th>)}</tr></thead>
+      <tbody>
+        {PAIRS.map((p) => (
+          <tr>
+            <th scope="row">{t(p.title)}</th>
+            {([[TEXT.now, p.now], [TEXT.next, p.next]] as const).map(([l, x]) => <td><span class="label rm-when">{t(l)}</span><Inline text={t(x)} /></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </Fold>
+</Sec>
+
+<Sec id="models" heading={t(TEXT.models)}>
+  <div class="stack">
+    {[TEXT.models1, TEXT.models2, TEXT.models3].map((p) => <p><Inline text={t(p)} /></p>)}
+  </div>
+  <ol class="rm-flow">
+    {FLOW.map((f, i) => (
+      <li data-from={f.from}>
+        <h3 class="title">{i + 1}. <Inline text={t(f.title)} /></h3>
+        <p>{t(f.text)}</p>
+        {f.from !== undefined && <p class="label">{state(f.from) === 'now' ? t(TEXT.worksNow) : said(f.from)}</p>}
+      </li>
+    ))}
+  </ol>
+  <div class="stack"><p><Inline text={t(TEXT.today)} /></p></div>
+  <Fold id="connect" name={t(TEXT.connect)} way={PLACES.map((g) => t(g.group)).join(' · ')}>
+    <table class="tbl tbl--air tbl--stack rm-places" aria-labelledby="connect">
+      <thead><tr><th scope="col">{t(TEXT.where)}</th>{columns.map(([, l, from]) => <th scope="col"><span class:list={['rm-mark', `rm-${state(from)}`]} aria-hidden="true"></span>{t(l)}</th>)}</tr></thead>
+      {PLACES.map((g) => (
+        <tbody>
+          <tr class="rm-group"><th colspan="4" scope="rowgroup">{t(g.group)}</th></tr>
+          {g.rows.map((r) => (
+            <tr class="rm-place">
+              <th scope="row">{t(r.name)}</th>
+              {columns.map(([key, l]) => (
+                <td class:list={[typeof r[key] === 'string' && 'rm-none']}><span class="label rm-when">{t(l)}</span><Inline text={cellText(r[key])} /></td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+    <p>{t(TEXT.yourself)} {t(DISCLAIMER)}</p>
+  </Fold>
+</Sec>
+
+<Sec id="numbers" heading={t(TEXT.numbers)}>
+  <div class="stack">
+    <ul class="rows rows--three rm-numbers">
+      {numbers.map((n) => <li><p class="headline">{n.over && `${n.over} `}{n.n}</p><p>{n.text}</p></li>)}
+    </ul>
+    <p class="label">{t(TEXT.asOf)}</p>
+  </div>
+</Sec>
+
+<Sec id="measure" heading={t(TEXT.measure)} layout="aside">
+  <div class="stack">{[TEXT.measure1, TEXT.measure2].map((p) => <p><Inline text={t(p)} /></p>)}</div>
+</Sec>
+
+<Sec id="integrations" heading={t(TEXT.integrations)}>
+  <div class="stack"><p><Inline text={t(TEXT.integrations1)} /></p></div>
+  <Rows layout="side">
+    {WAYS.map((w) => (
+      <Row name={t(w.title)}>
+        <dl class="pair rm-way">
+          {([[TEXT.when, w.when], [TEXT.who, w.who], [TEXT.need, w.need]] as const).map(([k, v]) => <div><dt>{t(k)}</dt><dd><p><Inline text={t(v)} /></p></dd></div>)}
+        </dl>
+      </Row>
+    ))}
+  </Rows>
+</Sec>
+
+<Sec id="uses" heading={t(TEXT.uses)}>
+  <Rows layout="two">{USES.map((u) => <Row name={t(u.title)}><p>{t(u.text)}</p></Row>)}</Rows>
+  <div class="stack"><p><Inline text={t(TEXT.task)} /></p></div>
+</Sec>
+
+<Sec id="contact" heading={t(TEXT.contact)} layout="aside">
+  <div class="stack">{[TEXT.contact1, TEXT.contact2].map((p) => <p><Inline text={t(p)} /></p>)}</div>
+</Sec>
+
+<style>
+  ol { margin: 0; padding: 0; list-style: none; }
+  p { text-wrap: pretty; }
+  .stack > ul, .stack > .rm-path { max-width: none; }
+
+  /* The marker: filled for what works, outlined in the accent for what is to come. */
+  .rm-mark { display: inline-block; flex: none; width: 12px; height: 12px; border: 2px solid var(--fg); }
+  .rm-mark.rm-now { background: var(--fg); }
+  .rm-mark.rm-will { border-color: var(--accent); }
+
+  /* The path: a row per thing, its line starts at the station that brings it. */
+  .rm-heads, .rm-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rm-heads { align-items: end; padding-bottom: var(--space-step-1); font: 600 var(--type-label-md-size) / var(--type-label-md-line) var(--ff); }
+  /* «Уже работает» is wider than a fifth of a phone, and on a line of its own it read as the heading of all five: there the short word stands. */
+  .rm-narrow { display: none; }
+  @media (max-width: 600px) { .rm-wide { display: none; } .rm-narrow { display: inline; } }
+  /* A fifth of the narrowest phone is 54: at 14 px the short word would touch the number beside it. */
+  @media (max-width: 359px) { .rm-heads { font-size: 12px; } }
+  .rm-path li { border-top: 1px solid var(--rule); padding-top: var(--space-step-1); }
+  .rm-path p { line-height: 1.4; }
+  .rm-track { height: 48px; }
+  .rm-track i { position: relative; border-left: 1px solid var(--rule); }
+  .rm-track .rm-now { --c: var(--fg); border-color: transparent; }
+  .rm-track .rm-will { --c: var(--accent); border-color: transparent; }
+  .rm-track [class]::after { content: ''; position: absolute; left: -1px; right: 0; top: calc(50% - 1px); height: 2px; background: var(--c); }
+  .rm-track .rm-start::after { left: 15px; }
+  .rm-track .rm-start::before { content: ''; position: absolute; left: -1px; top: calc(50% - 8px); width: 16px; height: 16px; border: 2px solid var(--c); }
+  .rm-track .rm-now.rm-start::before { background: var(--fg); }
+  .rm-key { display: flex; flex-wrap: wrap; gap: var(--space-step-1) var(--space-step-2); color: var(--fg-soft); font-size: var(--type-label-md-size); line-height: var(--type-label-md-line); }
+  .rm-key li { display: flex; align-items: center; gap: var(--space-step-1); }
+
+  th > .rm-mark { margin-right: var(--space-step-1); }
+  .rm-way dt { white-space: nowrap; }
+
+  /* The way of a text: four steps in their order, each with its number. An arrow would say «press me»: on this site it is a link. */
+  .rm-flow { display: grid; gap: var(--space-step-3) var(--gutter); }
+  .rm-flow li { display: grid; gap: var(--space-step-1); align-content: start; }
+
+  .rm-when { display: none; }
+  .rm-none { color: var(--fg-soft); }
+  .rm-places .rm-group th { padding-top: var(--space-step-3); font: var(--type-title-weight) var(--type-title-size) / var(--type-title-line) var(--ff); }
+  .rm-places tbody:first-of-type .rm-group th { padding-top: 0; }
+
+  @media (max-width: 600px) {
+    .rm-when { display: block; }
+    /* «not yet» and «no change» say nothing on a phone, where each cell is a line of its own. */
+    .rm-places .rm-none { display: none; }
+    .rm-places .rm-group th { padding-top: 0; }
+  }
+  /* On a tablet four columns cut words: the name takes a line of its own above three columns, each under its own label. */
+  @media (min-width: 601px) and (max-width: 1119px) {
+    .rm-places, .rm-places tbody { display: block; }
+    .rm-places thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .rm-places tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-step-1) var(--gutter); padding-bottom: var(--space-step-2); }
+    .rm-places tr :is(th, td) { width: auto; padding: 0; }
+    .rm-places tr th { grid-column: 1 / -1; }
+    .rm-places .rm-when { display: block; }
+  }
+  /* On a small tablet the longest word of the English page needs the air between two columns. */
+  @media (min-width: 601px) and (max-width: 767px) { .rm-pairs td { padding-right: var(--space-step-1); } }
+  @media (min-width: 1120px) {
+    .rm-heads { margin-left: calc((100% + var(--gutter)) / 3); }
+    .rm-path li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; padding: 0; }
+    .rm-path p { grid-column: span 4; padding-block: var(--space-step-1); }
+    .rm-track { grid-column: span 8; height: auto; min-height: 48px; align-self: stretch; }
+    .rm-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .rm-flow li { padding-right: var(--space-step-2); }
+    /* Both tables stand on the columns of the page: three times four, and four times three. */
+    .rm-pairs, .rm-places { max-width: none; }
+    .rm-pairs tr > :not(:last-child) { width: 34.05%; }
+    .rm-places tr > :not(:last-child) { width: 25.55%; }
+  }
+</style>

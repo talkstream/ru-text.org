@@ -1,0 +1,6 @@
+---
+// A command inside a sentence: the name of the skill in it never breaks.
+import { nwParts } from '../lib/format';
+const { c } = Astro.props as { c: string };
+---
+<code>{nwParts(c).map((q, j) => (j % 2 ? <span class="nw">{q}</span> : q))}</code>

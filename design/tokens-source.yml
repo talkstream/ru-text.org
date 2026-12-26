@@ -1,0 +1,184 @@
+---
+version: alpha
+name: ru-text.org
+colors:
+  paper: "#fbfbf8"
+  paper-2: "#f4f3ee"
+  ink: "#18181b"
+  ink-soft: "#57534e"
+  ink-faint: "#6f6a61"
+  line: "#e7e4dd"
+  accent: "#c4261d"
+  night: "#18181b"
+  night-2: "#232326"
+  line-night: "#38383d"
+  on-night: "#f4f3ee"
+  on-night-soft: "#b9b5ad"
+  accent-night: "#f0564a"
+  ok: "#2f7048"
+  ok-night: "#7fc08f"
+typography:
+  wordmark:
+    fontFamily: "Golos Text"
+    fontSize: "72px"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0em"
+  display:
+    fontFamily: "Golos Text"
+    fontSize: "56px"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "Golos Text"
+    fontSize: "32px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Golos Text"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: "0em"
+  body-md:
+    fontFamily: "Golos Text"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: "0em"
+  specimen:
+    fontFamily: "Golos Text"
+    fontSize: "28px"
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: "0em"
+  label-lg:
+    fontFamily: "Golos Text"
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: "0em"
+  label-md:
+    fontFamily: "Golos Text"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0em"
+  code-md:
+    fontFamily: "ui-monospace"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: "0em"
+spacing:
+  base: "8px"
+  step-1: "8px"
+  step-2: "24px"
+  step-3: "48px"
+  step-4: "96px"
+  step-5: "144px"
+  gutter: "24px"
+  margin: "40px"
+rounded:
+  none: "0px"
+motion:
+  dur-1: "120ms"
+  dur-2: "180ms"
+  dur-3: "900ms"
+  ease-out: "cubic-bezier(0.2, 0, 0, 1)"
+components:
+  page:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-md}"
+  page-night:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.on-night}"
+    typography: "{typography.body-md}"
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.paper}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.none}"
+    padding: "8px 24px"
+    height: "48px"
+  button-primary-night:
+    backgroundColor: "{colors.accent-night}"
+    textColor: "{colors.night}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.none}"
+    padding: "8px 24px"
+    height: "48px"
+  button-secondary:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.none}"
+    padding: "8px 24px"
+    height: "48px"
+  button-secondary-night:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.on-night}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.none}"
+    padding: "8px 24px"
+    height: "48px"
+  example:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.specimen}"
+  example-note:
+    backgroundColor: "{colors.paper-2}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.none}"
+    padding: "24px"
+  example-note-night:
+    backgroundColor: "{colors.night-2}"
+    textColor: "{colors.on-night}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.none}"
+    padding: "24px"
+  link:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-md}"
+  link-night:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.on-night}"
+    typography: "{typography.body-md}"
+  caption:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.label-md}"
+  caption-faint:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-faint}"
+    typography: "{typography.label-md}"
+  code-block:
+    backgroundColor: "{colors.paper-2}"
+    textColor: "{colors.ink}"
+    typography: "{typography.code-md}"
+    rounded: "{rounded.none}"
+    padding: "24px"
+  code-block-night:
+    backgroundColor: "{colors.night-2}"
+    textColor: "{colors.on-night}"
+    typography: "{typography.code-md}"
+    rounded: "{rounded.none}"
+    padding: "24px"
+  caption-night:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.on-night-soft}"
+    typography: "{typography.label-md}"
+  rule:
+    backgroundColor: "{colors.line}"
+    textColor: "{colors.ink}"
+    height: "1px"
+  rule-night:
+    backgroundColor: "{colors.line-night}"
+    textColor: "{colors.on-night}"
+    height: "1px"
+---

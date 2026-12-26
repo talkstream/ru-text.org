@@ -1,0 +1,555 @@
+// Red cases of the gates: each gate is run against a tree made to be wrong and MUST fail, then
+// against the fixed tree and must pass. A gate that cannot turn red is not a gate.
+// SCRIPTS_DIR lets the same suite run against an older copy of the scripts (to see the new cases fail).
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+
+const repo = new URL('..', import.meta.url).pathname;
+const scripts = process.env.SCRIPTS_DIR ?? join(repo, 'scripts');
+const made = [];
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), 'gate-')); made.push(d); return d; };
+after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }); });
+const run = (script, args = [], env = {}) =>
+  spawnSync('node', [join(scripts, script), ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
+const nb = '\u00A0';
+
+// ---------- check-nbsp ----------
+test('check-nbsp: red on «в» + plain space, on a number + unit, on a plain space before a dash; green on NBSP', () => {
+  const root = tmp();
+  mkdirSync(join(root, 'dist'));
+  const html = (t) => `<!doctype html><html lang="ru"><body><h1>Т</h1><p>${t.split('\n').join('</p><p>')}</p></body></html>`;
+  writeFileSync(join(root, 'dist/index.html'), html('Живу в Москве.\n5 кг сахара.\nСлово — слово.'));
+  const red = run('check-nbsp.mjs', ['--root', root]);
+  assert.equal(red.status, 1);
+  assert.equal((red.stderr.match(/^FAIL/gm) ?? []).length, 3);
+  writeFileSync(join(root, 'dist/index.html'), html(`Живу в${nb}Москве.\n5${nb}кг сахара.\nСлово${nb}— слово.`));
+  assert.equal(run('check-nbsp.mjs', ['--root', root]).status, 0);
+});
+
+test('check-nbsp: English prose and code are not flagged; no dist is a failure, not a pass', () => {
+  const root = tmp();
+  mkdirSync(join(root, 'dist'));
+  writeFileSync(join(root, 'dist/index.html'), '<!doctype html><html lang="en"><body><h1>T</h1><p>a b c — d</p></body></html>');
+  assert.equal(run('check-nbsp.mjs', ['--root', root]).status, 0);
+  const empty = tmp();
+  assert.equal(run('check-nbsp.mjs', ['--root', empty]).status, 1);
+});
+
+test('check-nbsp: sources are not scanned; the marked example and a <pre> in src/a.astro are green after the build, an unmarked one is red', () => {
+  const root = tmp();
+  mkdirSync(join(root, 'src'));
+  mkdirSync(join(root, 'dist'));
+  const source = '<p data-nbsp-exempt="example">Было: в Москве</p>\n<pre>в Москве</pre>\n<p>Дом</p>\n';
+  writeFileSync(join(root, 'src/a.astro'), source);
+  const built = (extra) => `<!doctype html><html lang="ru"><body><h1>Т</h1>${source}${extra}</body></html>`;
+  writeFileSync(join(root, 'dist/index.html'), built(''));
+  const green = run('check-nbsp.mjs', ['--root', root]);
+  assert.equal(green.status, 0, green.stderr);
+  assert.match(green.stdout, /exempted: dist\/index\.html: \d+ characters/);
+  writeFileSync(join(root, 'dist/index.html'), built('<p>Живу в Москве.</p>'));
+  const red = run('check-nbsp.mjs', ['--root', root]);
+  assert.equal(red.status, 1);
+  assert.equal((red.stderr.match(/^FAIL/gm) ?? []).length, 1);
+});
+
+test('check-nbsp: reads the built pages, so a one-letter word before a tag or a line break is seen', () => {
+  const root = tmp();
+  mkdirSync(join(root, 'dist'));
+  const page = (inner) => `<!doctype html><html lang="ru"><body><p>${inner}</p></body></html>`;
+  for (const inner of ['Живу в <a href="/">Москве</a>', 'Живу в\n  Москве', 'Живу в {x}'.replace('{x}', '<b>Москве</b>')]) {
+    writeFileSync(join(root, 'dist/index.html'), page(inner));
+    assert.equal(run('check-nbsp.mjs', ['--root', root]).status, 1, inner);
+  }
+  writeFileSync(join(root, 'dist/index.html'), page(`Живу в&nbsp;<a href="/">Москве</a>`));
+  assert.equal(run('check-nbsp.mjs', ['--root', root]).status, 0);
+  writeFileSync(join(root, 'dist/index.html'), '<!doctype html><html lang="ru"><body><h1>Дом</h1><p>в</p><p>Москве</p></body></html>');
+  assert.equal(run('check-nbsp.mjs', ['--root', root]).status, 0, 'a block boundary is not a plain space');
+});
+
+// ---------- check-private ----------
+test('check-private: red on each marker shape, green when clean', () => {
+  const markers = ['x.ru-text.org', '10.0.0.1', 'talkstream/ru-text-foo', 'ru-text-zzz', 'ЮKassa', 'Selectel', 'ADMIN_TOKEN',
+    'a.XYZ', '12345678901.xyz', '/Users/someone/work/x', '~/Projects/a', '~/.claude/rules', 'a/_scratch/b', 'Scratchpad dir', '/private/tmp/x'];
+  for (const m of markers) {
+    const root = tmp();
+    writeFileSync(join(root, 'page.html'), `<p>${m}</p>\n`);
+    assert.equal(run('check-private.mjs', ['--root', root]).status, 1, `marker «${m}» must fail`);
+  }
+  const clean = tmp();
+  writeFileSync(join(clean, 'page.html'), '<p>https://ru-text.org/en/ and talkstream/ru-text and ru-text-org-site</p>\n');
+  assert.equal(run('check-private.mjs', ['--root', clean]).status, 0);
+});
+
+test('check-private: also scans dist/', () => {
+  const root = tmp();
+  mkdirSync(join(root, 'dist'));
+  writeFileSync(join(root, 'dist/index.html'), '<p>/Users/x/y/</p>');
+  assert.equal(run('check-private.mjs', ['--root', root]).status, 1);
+});
+
+test('check-private: the git path sees a non-ASCII file name', () => {
+  const root = tmp();
+  assert.equal(spawnSync('git', ['init', '-q', root]).status, 0);
+  writeFileSync(join(root, 'файл.html'), '<p>/Users/someone/x/</p>');
+  const r = run('check-private.mjs', ['--root', root]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /файл\.html/);
+});
+
+test('check-private: a local deny-list file adds literal entries, and the shapes stay without it', () => {
+  const root = tmp();
+  writeFileSync(join(root, 'page.html'), '<p>zq-placeholder-literal</p>');
+  assert.equal(run('check-private.mjs', ['--root', root]).status, 0);
+  writeFileSync(join(root, '.private-denylist'), 'zq-placeholder-literal\n');
+  assert.equal(run('check-private.mjs', ['--root', root]).status, 1);
+});
+
+test('check-private: package-lock is scanned on its resolved lines only', () => {
+  const root = tmp();
+  writeFileSync(join(root, 'package-lock.json'), '{"a":{"version":"1.2.3.4"}}\n');
+  assert.equal(run('check-private.mjs', ['--root', root]).status, 0);
+  writeFileSync(join(root, 'package-lock.json'), '{"a":{"resolved":"https://x.ru-text.org/a.tgz"}}\n');
+  assert.equal(run('check-private.mjs', ['--root', root]).status, 1);
+});
+
+// ---------- path arguments ----------
+test('every gate refuses a --root outside the project and the temporary directory', () => {
+  for (const s of ['check-nbsp.mjs', 'check-private.mjs', 'check-html.mjs', 'check-budget.mjs', 'check-tokens.mjs']) {
+    const r = run(s, ['--root', '/etc']);
+    assert.equal(r.status, 2, s);
+    assert.match(r.stderr, /outside the project/);
+  }
+});
+
+// ---------- check-budget ----------
+function fakeSite({ heavy = false, dep = 0, caret = false, fontNoRange = false, heavyPage = false } = {}) {
+  const root = tmp();
+  const dist = join(root, 'dist');
+  mkdirSync(dist);
+  const body = heavy ? randomBytes(200_000).toString('base64') : 'text';
+  const face = fontNoRange ? '<style>@font-face{font-family:x;src:url("/f.woff2") format("woff2")}</style>' : '';
+  writeFileSync(join(dist, 'index.html'), `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>t</title>${face}</head><body><h1>x</h1><p>${body}</p></body></html>`);
+  if (fontNoRange) writeFileSync(join(dist, 'f.woff2'), randomBytes(70_000));
+  if (heavyPage) {
+    mkdirSync(join(dist, 'en'));
+    writeFileSync(join(dist, 'en/index.html'), `<!doctype html><html lang="en"><head><title>t</title></head><body><h1>x</h1><p>${randomBytes(200_000).toString('base64')}</p></body></html>`);
+  }
+  const deps = { astro: caret ? '^7.4.14' : '7.4.14' };
+  for (let i = 0; i < dep; i++) deps[`extra-${i}`] = '1.0.0';
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ dependencies: deps, devDependencies: {} }));
+  return root;
+}
+
+test('check-budget: green on a light site; red on a heavy page, on a second dependency, on a caret', () => {
+  assert.equal(run('check-budget.mjs', ['--root', fakeSite()]).status, 0);
+  const heavy = run('check-budget.mjs', ['--root', fakeSite({ heavy: true })]);
+  assert.equal(heavy.status, 1);
+  assert.match(heavy.stdout, /transfer.*FAIL/);
+  assert.equal(run('check-budget.mjs', ['--root', fakeSite({ dep: 1 })]).status, 1);
+  assert.equal(run('check-budget.mjs', ['--root', fakeSite({ caret: true })]).status, 1);
+});
+
+test('check-budget: a @font-face without unicode-range counts as downloaded, and the fonts row turns red', () => {
+  const r = run('check-budget.mjs', ['--root', fakeSite({ fontNoRange: true })]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /of it fonts.*FAIL/);
+});
+
+test('check-budget: every built page is measured, not only the RU home', () => {
+  const r = run('check-budget.mjs', ['--root', fakeSite({ heavyPage: true })]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /worst: en\/index\.html/);
+});
+
+// ---------- check-html ----------
+const CSP = '<meta http-equiv="content-security-policy" content="script-src \'self\'; style-src \'self\'">';
+const CANON = '<link rel="canonical" href="https://ru-text.org/">';
+const page = (inner, head = '<title>t</title>', csp = CSP) =>
+  `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${csp}${head}${CANON}</head><body>${inner}</body></html>`;
+function htmlRoot(html, extra = {}) {
+  const root = tmp();
+  mkdirSync(join(root, 'dist'));
+  writeFileSync(join(root, 'dist/index.html'), html);
+  for (const [name, text] of Object.entries(extra)) {
+    mkdirSync(join(root, 'dist', name, '..'), { recursive: true });
+    writeFileSync(join(root, 'dist', name), text);
+  }
+  return root;
+}
+
+test('check-html: red on each kind of broken page, green on a good one', () => {
+  const cases = {
+    unclosed: page('<h1>x</h1><div><p>a</div>'),
+    notitle: page('<h1>x</h1>', ''),
+    twoh1: page('<h1>a</h1><h1>b</h1>'),
+    brokenlink: page('<h1>a</h1><a href="/nope/">x</a>'),
+    inlinescript: page('<h1>a</h1><script>window.x = 1</script>'),
+    inlinestyle: page('<h1>a</h1><style>p{color:red}</style>'),
+    styleattr: page('<h1 style="color:red">a</h1>'),
+    nocsp: page('<h1>a</h1>', '<title>t</title>', ''),
+    onclick: page('<h1 onclick="x()">a</h1>'),
+    jsurl: page('<h1>a</h1><a href="javascript:x()">b</a>'),
+    missingimg: page('<h1>a</h1><img src="/nope.svg" alt="">'),
+    selfclosingdiv: page('<h1>a</h1><div/>'),
+    blockinp: page('<h1>a</h1><p>text<div>x</div></p>'),
+    badfragment: page('<h1>a</h1><a href="#nope">x</a>'),
+    badfragmentother: page('<h1>a</h1><a href="/other/#nope">x</a>'),
+    entityastext: page('<h1>a</h1><p>в&amp;nbsp;проекте</p>'),
+  };
+  for (const [name, html] of Object.entries(cases)) {
+    const root = htmlRoot(html, { 'other/index.html': page('<h1 id="here">o</h1>') });
+    const r = run('check-html.mjs', ['--root', root]);
+    assert.equal(r.status, 1, `${name} must fail:\n${r.stdout}${r.stderr}`);
+  }
+  const ok = htmlRoot(page('<h1 id="top">a</h1><a href="/">home</a><a href="#top">up</a><a href="/other/#here">o</a>'), { 'other/index.html': page('<h1 id="here">o</h1>') });
+  const r = run('check-html.mjs', ['--root', ok]);
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('check-html: hashed inline script and style pass the CSP rule', () => {
+  const h = (b) => `'sha256-${createHash('sha256').update(b).digest('base64')}'`;
+  const js = 'window.a=1';
+  const css = 'p{color:red}';
+  const csp = `<meta http-equiv="content-security-policy" content="script-src 'self' ${h(js)}; style-src 'self' ${h(css)}">`;
+  const root = htmlRoot(page(`<h1>a</h1><script>${js}</script>`, `<title>t</title><style>${css}</style>`, csp));
+  assert.equal(run('check-html.mjs', ['--root', root]).status, 0);
+});
+
+test('check-html: with SITE_BASE set an internal link without the base is red; with the base it is green', () => {
+  const env = { SITE_BASE: '/site/' };
+  const at = (html) => html.replace(CANON, '<link rel="canonical" href="https://ru-text.org/site/">');
+  const bad = htmlRoot(at(page('<h1>a</h1><a href="/other/">x</a>')), { 'other/index.html': at(page('<h1>o</h1>')) });
+  assert.equal(run('check-html.mjs', ['--root', bad], env).status, 1);
+  const good = htmlRoot(at(page('<h1>a</h1><a href="/site/other/">x</a>')), { 'other/index.html': at(page('<h1>o</h1>')) });
+  assert.equal(run('check-html.mjs', ['--root', good], env).status, 0);
+});
+
+test('check-html: a CSS url() that does not resolve is red', () => {
+  const csp = "<meta http-equiv=\"content-security-policy\" content=\"script-src 'self'; style-src 'self' 'sha256-x'\">";
+  const css = 'p{background:url(/missing.png)}';
+  const hash = `'sha256-${createHash('sha256').update(css).digest('base64')}'`;
+  const root = htmlRoot(page('<h1>a</h1>', `<title>t</title><style>${css}</style>`, csp.replace("'sha256-x'", hash)));
+  const r = run('check-html.mjs', ['--root', root]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /missing\.png/);
+});
+
+// ---------- check-tokens ----------
+test('check-tokens: red when tokens.css drifts from the source, green when it matches', () => {
+  const root = tmp();
+  cpSync(join(repo, 'design'), join(root, 'design'), { recursive: true });
+  mkdirSync(join(root, 'src/styles'), { recursive: true });
+  const css = readFileSync(join(repo, 'src/styles/tokens.css'), 'utf8');
+  writeFileSync(join(root, 'src/styles/tokens.css'), css);
+  assert.equal(run('check-tokens.mjs', ['--root', root]).status, 0);
+  writeFileSync(join(root, 'src/styles/tokens.css'), css.replace('--color-accent: #c4261d', '--color-accent: #c4261e'));
+  const red = run('check-tokens.mjs', ['--root', root]);
+  assert.equal(red.status, 1);
+  assert.match(red.stderr, /--color-accent/);
+  writeFileSync(join(root, 'src/styles/tokens.css'), css.replace('  --space-gutter: 24px;\n', ''));
+  assert.equal(run('check-tokens.mjs', ['--root', root]).status, 1);
+  // The motion group is a token group too: a drifted duration is red.
+  writeFileSync(join(root, 'src/styles/tokens.css'), css.replace('--motion-dur-1: 120ms', '--motion-dur-1: 300ms'));
+  assert.equal(run('check-tokens.mjs', ['--root', root]).status, 1);
+});
+
+test('check-tokens: --require-design fails when DESIGN_MD is unset, and when the design file differs', () => {
+  const root = tmp();
+  cpSync(join(repo, 'design'), join(root, 'design'), { recursive: true });
+  mkdirSync(join(root, 'src/styles'), { recursive: true });
+  writeFileSync(join(root, 'src/styles/tokens.css'), readFileSync(join(repo, 'src/styles/tokens.css'), 'utf8'));
+  const unset = run('check-tokens.mjs', ['--root', root, '--require-design'], { DESIGN_MD: '' });
+  assert.equal(unset.status, 1);
+  assert.match(unset.stderr, /needs DESIGN_MD/);
+  const dir = tmp();
+  const source = readFileSync(join(repo, 'design/tokens-source.yml'), 'utf8');
+  writeFileSync(join(dir, 'DESIGN.md'), source.replace('#c4261d', '#c4261f') + '\n## Overview\n');
+  const diff = run('check-tokens.mjs', ['--root', root, '--require-design'], { DESIGN_MD: join(dir, 'DESIGN.md') });
+  assert.equal(diff.status, 1);
+  assert.match(diff.stderr, /differs from DESIGN\.md at colors\.accent/);
+  writeFileSync(join(dir, 'DESIGN.md'), source + '\n## Overview\n');
+  assert.equal(run('check-tokens.mjs', ['--root', root, '--require-design'], { DESIGN_MD: join(dir, 'DESIGN.md') }).status, 0);
+});
+
+// ---------- plugin-docs ----------
+test('requireDoc: throws when the collection is empty or the id is absent', async () => {
+  const { requireDoc } = await import('../src/lib/plugin-docs.ts');
+  assert.throws(() => requireDoc([], 'changelog'), /PLUGIN_DIR is wrong/);
+  assert.throws(() => requireDoc([{ id: 'security' }], 'changelog'), /1 entries loaded/);
+  assert.deepEqual(requireDoc([{ id: 'changelog' }], 'changelog'), { id: 'changelog' });
+});
+
+// ---------- round 3 ----------
+test('check-private: the plugin\'s public names pass, any other ru-text-<word> is a hit (real lines of the plugin)', () => {
+  const real = [
+    'the published `ru-text-skill.zip` still holds «Also any Russian output» at line',
+    '- Notion integration: AI Custom Skill template (`notion/ru-text-notion-skill.md`)',
+    '[шаблон-страницу](notion/ru-text-notion-skill.md) в Notion, откройте меню страницы',
+    'Здесь навык загружают архивом, и архив уже собран: `ru-text-skill.zip` из [последнего',
+    'zip -q -r -X "$STAGE/ru-text-skills.zip" ru-text ru-check ru-score',
+    '"name": "ru-text-org-site"',
+  ];
+  const root = tmp();
+  writeFileSync(join(root, 'page.html'), real.join('\n'));
+  assert.equal(run('check-private.mjs', ['--root', root]).status, 0);
+  for (const bad of ['ru-text-zzz', 'ru-text-skillful', 'ru-text-example', 'ru-text-notion-skills', 'ru-text-org-private']) {
+    const r2 = tmp();
+    writeFileSync(join(r2, 'page.html'), `<p>${bad}</p>`);
+    assert.equal(run('check-private.mjs', ['--root', r2]).status, 1, bad);
+  }
+});
+
+const nbPage = (inner) => `<!doctype html><html lang="ru"><body><h1>Т</h1>${inner}</body></html>`;
+function nbRoot(inner) {
+  const root = tmp();
+  mkdirSync(join(root, 'dist'));
+  writeFileSync(join(root, 'dist/index.html'), nbPage(inner));
+  return root;
+}
+
+test('check-nbsp: a violation outside a marked region is red; the same text inside each exempt region is green', () => {
+  const wrong = 'Вес 5 кг.';
+  assert.equal(run('check-nbsp.mjs', ['--root', nbRoot(`<p>${wrong}</p>`)]).status, 1);
+  for (const open of ['<div data-nbsp-exempt="example">', '<section data-nbsp-exempt="plugin">', '<pre>', '<code>', '<kbd>', '<samp>']) {
+    const name = /<(\w+)/.exec(open)[1];
+    const r = run('check-nbsp.mjs', ['--root', nbRoot(`${open}<p>${wrong}</p></${name}>`)]);
+    assert.equal(r.status, 0, `${open}\n${r.stderr}`);
+    assert.match(r.stdout, /exempted: dist\/index\.html: \d+ characters/);
+  }
+});
+
+test('check-nbsp: the exemption ends with its element; a violation after it is red', () => {
+  const r = run('check-nbsp.mjs', ['--root', nbRoot('<div data-nbsp-exempt="plugin"><p>Вес 5 кг.</p></div><p>Живу в Москве.</p>')]);
+  assert.equal(r.status, 1);
+  assert.equal((r.stderr.match(/^FAIL/gm) ?? []).length, 1);
+});
+
+test('check-nbsp: an unknown or empty data-nbsp-exempt value is red', () => {
+  for (const attr of ['data-nbsp-exempt="all"', 'data-nbsp-exempt']) {
+    const r = run('check-nbsp.mjs', ['--root', nbRoot(`<div ${attr}><p>Дом</p></div>`)]);
+    assert.equal(r.status, 1, attr);
+    assert.match(r.stderr, /unknown data-nbsp-exempt value/);
+  }
+});
+
+test('check-html: srcset, video poster, a block inside a span and an own-origin link are checked', () => {
+  const cases = {
+    srcset: page('<h1>a</h1><img src="/ok.svg" srcset="/ok.svg 1x, /nope@2x.png 2x" alt="">'),
+    poster: page('<h1>a</h1><video src="/ok.svg" poster="/nope.png"></video>'),
+    videosrc: page('<h1>a</h1><video src="/nope.mp4"></video>'),
+    divinspan: page('<h1>a</h1><span><div>x</div></span>'),
+    ownorigin: page('<h1>a</h1><a href="https://ru-text.org/nope/">x</a>'),
+    canonical: page('<h1>a</h1>', '<title>t</title><link rel="canonical" href="https://ru-text.org/nope/">'),
+  };
+  for (const [name, html] of Object.entries(cases)) {
+    const root = htmlRoot(html, { 'ok.svg': '<svg/>' });
+    assert.equal(run('check-html.mjs', ['--root', root]).status, 1, name);
+  }
+  const ok = htmlRoot(page('<h1>a</h1><img src="/ok.svg" srcset="/ok.svg 1x, /ok.svg 2x" alt=""><a href="https://ru-text.org/">h</a>', '<title>t</title><link rel="canonical" href="https://ru-text.org/">'), { 'ok.svg': '<svg/>' });
+  const r = run('check-html.mjs', ['--root', ok]);
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('astro.config: SITE_URL must be an origin without a path; SITE_BASE needs SITE_URL', () => {
+  const load = (env) => spawnSync('node', ['--input-type=module', '-e', "await import('./astro.config.mjs')"], { cwd: repo, encoding: 'utf8', env: { ...process.env, SITE_URL: '', SITE_BASE: '', ...env } });
+  assert.notEqual(load({ SITE_URL: 'https://x.example/sub/' }).status, 0);
+  assert.match(load({ SITE_URL: 'https://x.example/sub/' }).stderr, /SITE_URL must be an origin/);
+  assert.notEqual(load({ SITE_BASE: '/b/' }).status, 0);
+  assert.equal(load({ SITE_URL: 'https://x.example', SITE_BASE: '/b/' }).status, 0);
+});
+
+test('check-tokens --if-design: prints «skipped» without DESIGN_MD, compares with it', () => {
+  const none = run('check-tokens.mjs', ['--if-design'], { DESIGN_MD: '' });
+  assert.equal(none.status, 0);
+  assert.match(none.stdout, /skipped.*DESIGN_MD not set/);
+  const dir = tmp();
+  const source = readFileSync(join(repo, 'design/tokens-source.yml'), 'utf8');
+  writeFileSync(join(dir, 'DESIGN.md'), source.replace('#c4261d', '#c4261f') + '\n## Overview\n');
+  assert.equal(run('check-tokens.mjs', ['--if-design'], { DESIGN_MD: join(dir, 'DESIGN.md') }).status, 1);
+});
+
+// ---------- check-html: the address in a <meta content>, and indexing ----------
+test('check-html: an og:image or twitter:image that is not a file of dist is red; an existing one and a description are green', () => {
+  const meta = (img) => `<title>t</title><meta name="description" content="/ not a path, it has spaces"><meta property="og:image" content="${img}"><meta name="twitter:image" content="${img}">`;
+  const missing = htmlRoot(page('<h1>a</h1>', meta('https://ru-text.org/og/card.png')));
+  const r = run('check-html.mjs', ['--root', missing]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /og\/card\.png does not resolve/);
+  const present = htmlRoot(page('<h1>a</h1>', meta('https://ru-text.org/og/card.png')), { 'og/card.png': 'png' });
+  const g = run('check-html.mjs', ['--root', present]);
+  assert.equal(g.status, 0, g.stderr);
+  const rooted = htmlRoot(page('<h1>a</h1>', meta('/og/none.png')));
+  assert.equal(run('check-html.mjs', ['--root', rooted]).status, 1);
+  const base = htmlRoot(page('<h1>a</h1>', meta('https://ru-text.org/site/og/card.png')).replace(CANON, '<link rel="canonical" href="https://ru-text.org/site/">'), { 'og/card.png': 'png' });
+  assert.equal(run('check-html.mjs', ['--root', base], { SITE_BASE: '/site/' }).status, 0);
+});
+
+test('check-html: a preview build is red without noindex on a page; the real build is red on noindex with a canonical and on neither', () => {
+  const NOINDEX = '<meta name="robots" content="noindex">';
+  const indexable = htmlRoot(page('<h1>a</h1>'));
+  const kept = htmlRoot(page('<h1>a</h1>', '<title>t</title>' + NOINDEX).replace(CANON, ''));
+  const both = htmlRoot(page('<h1>a</h1>', '<title>t</title>' + NOINDEX));
+  const neither = htmlRoot(page('<h1>a</h1>').replace(CANON, ''));
+  const prod = (root) => run('check-html.mjs', ['--root', root], { SITE_PREVIEW: '' });
+  const preview = (root) => run('check-html.mjs', ['--root', root], { SITE_PREVIEW: '1' });
+  assert.equal(prod(indexable).status, 0);
+  assert.equal(prod(kept).status, 0);
+  assert.equal(prod(both).status, 1, 'noindex beside a canonical link');
+  assert.equal(prod(neither).status, 1, 'neither a canonical link nor noindex');
+  assert.equal(preview(indexable).status, 1, 'a preview page without noindex');
+  assert.match(preview(indexable).stderr, /preview build must carry/);
+  assert.equal(preview(both).status, 0);
+  assert.equal(run('check-html.mjs', ['--root', indexable], { SITE_URL: 'https://example.github.io', SITE_PREVIEW: '' }).status, 1, 'another origin is a preview too');
+});
+
+// ---------- check-seo ----------
+const ORIGIN = 'https://ru-text.org';
+function seoRoot(over = {}) {
+  const canon = (p) => `<link rel="canonical" href="${ORIGIN}${p}">`;
+  const files = {
+    'index.html': page('<h1>a</h1>', `<title>t</title>${canon('/')}`).replace(CANON, ''),
+    'install/index.html': page('<h1>i</h1>', `<title>t</title>${canon('/install/')}`).replace(CANON, ''),
+    '404.html': page('<h1>n</h1>', '<title>t</title><meta name="robots" content="noindex">').replace(CANON, ''),
+    'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
+    'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n<url><loc>${ORIGIN}/</loc></url>\n<url><loc>${ORIGIN}/install/</loc><lastmod>2026-12-08</lastmod><xhtml:link rel="alternate" hreflang="ru" href="${ORIGIN}/install/"/></url>\n</urlset>\n`,
+    'llms.txt': `# ru-text\n\n> d\n\n- [Install](${ORIGIN}/install/): x\n- [Repo](https://github.com/talkstream/ru-text): y\n`,
+    ...over,
+  };
+  const root = tmp();
+  mkdirSync(join(root, 'dist'));
+  for (const [name, text] of Object.entries(files)) {
+    if (text === undefined) continue;
+    mkdirSync(join(root, 'dist', name, '..'), { recursive: true });
+    writeFileSync(join(root, 'dist', name), text);
+  }
+  return root;
+}
+const seo = (root, env = {}) => run('check-seo.mjs', ['--root', root], env);
+
+test('check-seo: green on a consistent site; each of the rules turns it red', () => {
+  const ok = seo(seoRoot());
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /2 indexable/);
+  const red = (name, over, re) => {
+    const r = seo(seoRoot(over));
+    assert.equal(r.status, 1, `${name} must fail:\n${r.stdout}${r.stderr}`);
+    assert.match(r.stderr, re, name);
+  };
+  red('a path closed', { 'robots.txt': `User-agent: *\nDisallow: /dashboard/\n\nSitemap: ${ORIGIN}/sitemap.xml\n` }, /Disallow: \/dashboard\//);
+  red('a crawler closed', { 'robots.txt': `User-agent: Claude-SearchBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n` }, /Claude-SearchBot/);
+  red('everything closed', { 'robots.txt': `User-agent: *\nDisallow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n` }, /Disallow: \//);
+  red('wrong sitemap line', { 'robots.txt': 'User-agent: *\nAllow: /\n\nSitemap: https://ru-text.org/map.xml\n' }, /Sitemap line/);
+  red('no robots', { 'robots.txt': undefined }, /robots\.txt/);
+  red('a page missing from the sitemap', { 'sitemap.xml': `<?xml version="1.0"?>\n<urlset xmlns="x">\n<url><loc>${ORIGIN}/</loc></url>\n</urlset>\n` }, /install\/ is missing/);
+  red('a noindex page in the sitemap', { 'sitemap.xml': `<?xml version="1.0"?>\n<urlset xmlns="x">\n<url><loc>${ORIGIN}/</loc></url><url><loc>${ORIGIN}/install/</loc></url><url><loc>${ORIGIN}/404.html</loc></url>\n</urlset>\n` }, /404\.html/);
+  red('priority', { 'sitemap.xml': `<?xml version="1.0"?>\n<urlset xmlns="x">\n<url><loc>${ORIGIN}/</loc><priority>1</priority></url><url><loc>${ORIGIN}/install/</loc></url>\n</urlset>\n` }, /priority/);
+  red('a made-up date', { 'sitemap.xml': `<?xml version="1.0"?>\n<urlset xmlns="x">\n<url><loc>${ORIGIN}/</loc><lastmod>today</lastmod></url><url><loc>${ORIGIN}/install/</loc></url>\n</urlset>\n` }, /lastmod/);
+  red('no H1 in llms.txt', { 'llms.txt': `ru-text\n\n- [Install](${ORIGIN}/install/)\n` }, /H1/);
+  red('a link of llms.txt that is not a file', { 'llms.txt': `# ru-text\n\n- [Gone](${ORIGIN}/gone/)\n` }, /gone\/ does not resolve/);
+  red('a foreign link in llms.txt', { 'llms.txt': '# ru-text\n\n- [Other](https://example.com/x)\n' }, /example\.com/);
+});
+
+test('check-seo: with a base the Sitemap line and the links carry it', () => {
+  const root = seoRoot({
+    'index.html': page('<h1>a</h1>', '<title>t</title><link rel="canonical" href="https://ru-text.org/s/">').replace(CANON, ''),
+    'install/index.html': page('<h1>i</h1>', '<title>t</title><link rel="canonical" href="https://ru-text.org/s/install/">').replace(CANON, ''),
+    'robots.txt': 'User-agent: *\nAllow: /\n\nSitemap: https://ru-text.org/s/sitemap.xml\n',
+    'sitemap.xml': '<?xml version="1.0"?>\n<urlset xmlns="x">\n<url><loc>https://ru-text.org/s/</loc></url><url><loc>https://ru-text.org/s/install/</loc></url>\n</urlset>\n',
+    'llms.txt': '# ru-text\n\n- [Install](https://ru-text.org/s/install/)\n',
+  });
+  assert.equal(seo(root, { SITE_BASE: '/s/' }).status, 0);
+  assert.equal(seo(root).status, 1, 'without the base the same tree is red');
+});
+
+// ---------- check-copy ----------
+/** A plugin and a site that agree: every quote, phrase, name and line on the page that carries it, the thought of the site on all. */
+async function copyFixture() {
+  const { QUOTES } = await import('../src/lib/quotes.ts');
+  const { PHRASE, LINE, PLATFORM_LABELS, AREAS } = await import('../src/lib/copy.ts');
+  const { PAGES, THOUGHT } = await import('../src/lib/pages.ts');
+  const plugin = tmp();
+  const readme = [PHRASE, LINE, ...QUOTES.filter((q) => q.file === 'README.md').map((q) => q.text), ...AREAS.map((a) => a[2].replace(/\.$/, ''))].join('\n\n');
+  writeFileSync(join(plugin, 'README.md'), readme);
+  const pages = Object.fromEntries(['', ...PAGES.map((p) => p.slug)].map((p) => [p, [THOUGHT]]));
+  for (const q of QUOTES) pages[q.page].push(q.text);
+  pages[''].push(PHRASE);
+  pages.install.push(PHRASE, ...Object.values(PLATFORM_LABELS));
+  pages.how.push(LINE);
+  pages.rules.push(...AREAS.flatMap((a) => [a[1], a[2]]));
+  const build = (change = (html) => html) => {
+    const root = tmp();
+    for (const [p, texts] of Object.entries(pages)) {
+      mkdirSync(join(root, 'dist', p), { recursive: true });
+      const body = `<h1>x</h1>${texts.map((t) => `<p>${t.replace(/ /g, '&nbsp;')}</p>`).join('')}`;
+      writeFileSync(join(root, 'dist', p, 'index.html'), `<!doctype html><html><body>${change(body, p)}</body></html>`);
+    }
+    return root;
+  };
+  return { QUOTES, plugin, readme, build, check: (root) => run('check-copy.mjs', ['--root', root], { PLUGIN_DIR: plugin }) };
+}
+
+test('check-copy: a quoted sentence missing from its page, or edited in the plugin, turns the gate red', async () => {
+  const { QUOTES, plugin, readme, build, check } = await copyFixture();
+  const ok = check(build());
+  assert.equal(ok.status, 0, ok.stderr);
+  const lost = QUOTES.find((q) => q.page === 'rules').text.replace(/ /g, '&nbsp;');
+  const dropped = check(build((html) => html.replace(`<p>${lost}</p>`, '')));
+  assert.equal(dropped.status, 1);
+  assert.match(dropped.stderr, /does not carry/);
+  writeFileSync(join(plugin, 'README.md'), readme.replace('Формулировки оригинальные', 'Формулировки свои'));
+  const edited = check(build());
+  assert.equal(edited.status, 1);
+  assert.match(edited.stderr, /no longer says/);
+});
+
+test('check-copy: each text is looked for on its own page: the phrase, the line, a platform, an area, the thought of the site', async () => {
+  const { build, check } = await copyFixture();
+  for (const [page, text, says] of [
+    ['', 'Установи', /\/ does not carry the install phrase/],
+    ['install', 'Установи', /\/install does not carry the install phrase/],
+    ['how', 'Русский', /\/how does not carry the one-line instruction/],
+    ['install', 'OpenClaw', /\/install does not carry the platform «OpenClaw»/],
+    ['rules', 'UX-тексты', /\/rules does not carry the area «UX-тексты»/],
+    ['support', 'правилами', /\/support does not carry the thought of the site/],
+  ]) {
+    const r = check(build((html, p) => (p === page ? html.replaceAll(text, 'x') : html)));
+    assert.equal(r.status, 1, `${page}: ${text}`);
+    assert.match(r.stderr, says);
+  }
+});
+
+test('check-copy: a page that speaks of its own work is red, a red case a phrase; what answers the reader is not', async () => {
+  const { SELF, selfTalk } = await import('../scripts/check-copy.mjs');
+  const { build, check } = await copyFixture();
+  for (const { label, red } of SELF) {
+    for (const said of [red, red.toUpperCase(), red.replaceAll(' ', '&nbsp;'), red.replace(' ', ' <b>').concat('</b>')]) {
+      assert.ok(selfTalk(`<body><p>${said}.</p></body>`).some((hit) => hit.startsWith(`«${label}»`)), `${label}: ${said}`);
+    }
+    // On a built page, in its description and in a label for a screen reader the gate turns red too.
+    for (const at of [(h) => `${h}<p>${red}</p>`, (h) => `${h}<ol aria-label="${red}"></ol>`]) {
+      const r = check(build((html, page) => (page === 'support' ? at(html) : html)));
+      assert.equal(r.status, 1, label);
+      assert.match(r.stderr, /\/support\/ speaks of its own work, «/);
+    }
+  }
+  assert.equal(selfTalk('<head><title>x</title><meta name="description" content="Здесь собрано всё"></head><body><p>a</p></body>').length, 1);
+  for (const ok of ['Явного запрета нет, но это ещё не разрешение.', 'Такие места идут в список «Не&nbsp;проверено».', 'Чего ru-text не проверяет?', 'Нашли неверное правило? Напишите.', 'Не нашли свою программу? Возьмите короткие правила.', 'Данные на 25 декабря 2026 года.', 'Работает в Gemini CLI 0.74.1. Источник: geminicli.com', 'Из 156 ошибок нашёл 141.', '<span class="pending">черновик, на моделях не проверен</span>', '<div class="prose"><p>Команда не проверена</p></div>', 'Отчёт, собранный за ночь', 'Не нужно проверять дважды', 'Как считают балл']) {
+    assert.deepEqual(selfTalk(`<body><p>${ok}</p></body>`), [], ok);
+  }
+});
+
+test('check-copy: an inline span (the unbroken «ru-text») is no space, so a lost space next to it is caught', async () => {
+  const { build, check } = await copyFixture();
+  const wrap = (html) => html.replace(/talkstream\//g, 'talkstream/<wbr>').replace(/ru-text/g, '<span class="nw">ru-text</span>');
+  const wrapped = check(build(wrap));
+  assert.equal(wrapped.status, 0, wrapped.stderr);
+  // The wrap ate the space before the name: read as a space, the span would hide it (the old normalisation did).
+  const glued = check(build((html, p) => (p === 'how' ? wrap(html).replace(/&nbsp;<span class="nw">ru-text<\/span><\/p>/, '<span class="nw">ru-text</span></p>') : wrap(html))));
+  assert.equal(glued.status, 1, 'a space lost next to the span must turn the gate red');
+  assert.match(glued.stderr, /does not carry/);
+});

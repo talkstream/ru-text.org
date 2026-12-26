@@ -1,0 +1,12 @@
+---
+// One pair «Было — стало» with its rule (src/lib/pairs.ts). The page that shows it runs the check of its pairs first.
+import Marked from './Marked.astro';
+import type { Pair } from '../lib/pairs.ts';
+interface Props { pair: Pair }
+const { pair: p } = Astro.props;
+---
+<dl class="pair">
+  <div><dt>Было</dt><dd data-nbsp-exempt="example"><Marked text={p.before} marks={p.marks} said="ошибка" /></dd></div>
+  <div><dt>Стало</dt><dd><ins>{p.after}</ins></dd></div>
+  <div><dt>Правило</dt><dd>{p.rule}</dd></div>
+</dl>

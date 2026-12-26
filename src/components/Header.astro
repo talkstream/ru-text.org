@@ -1,0 +1,134 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Icon from './Icon.astro';
+import { OUTSIDE } from '../lib/links';
+import { MENU, NAV, title, type Locale, type Slug } from '../lib/pages';
+import { href } from '../lib/url';
+import { REPO } from '../lib/jsonld';
+
+interface Props { locale: Locale; path: string; switchHref: string }
+const { locale, path, switchHref } = Astro.props;
+const ru = locale === 'ru';
+const light = href('/brand/zamok-gor-osnovnoj.svg');
+const night = href('/brand/zamok-gor-inversiya.svg');
+// The page the visitor is on, and no other: a page that has no line here is marked in the footer.
+const link = (slug: Slug) => ({ href: getRelativeLocaleUrl(locale, `${slug}/`), 'aria-current': path === `${slug}/` ? 'page' : undefined } as const);
+const menu = ru ? 'Меню' : 'Menu';
+// The button is called by the name of its page; where the row is narrow it keeps the first word.
+const [act, ...more] = title('install', locale).split(' ');
+---
+<header class="site-header">
+  <div class="container site-header__row">
+    <a class="lockup" href={getRelativeLocaleUrl(locale, '')} aria-label={ru ? 'ru-text, главная' : 'ru-text, home'}>
+      <img class="when-light" src={light} width="132" height="26" alt="ru-text" />
+      <img class="when-dark" src={night} width="132" height="26" alt="" />
+    </a>
+    <nav class="site-header__nav" aria-label={ru ? 'Разделы' : 'Sections'}>
+      <ul>{NAV.map((slug) => <li><a {...link(slug)}>{title(slug, locale)}</a></li>)}</ul>
+    </nav>
+    {/* What is not a reader's first question lives here: the other pages, then three things that have a picture everybody knows. */}
+    <nav class="site-header__menu" aria-label={menu}>
+      <details class="nav-menu">
+        <summary><Icon name="menu" /><Icon name="close" /><span class="vh">{menu}</span></summary>
+        <div class="nav-menu__list">
+          <ul>
+            {NAV.map((slug) => <li class="nav-menu__row"><a {...link(slug)}>{title(slug, locale)}</a></li>)}
+            {MENU.map((slug) => <li><a {...link(slug)}>{title(slug, locale)}</a></li>)}
+          </ul>
+          <ul>
+            <li><a href={REPO} {...OUTSIDE} aria-label={ru ? 'ru-text на GitHub' : 'ru-text on GitHub'}><Icon name="github" />GitHub</a></li>
+            <li><a href={switchHref} hreflang={ru ? 'en' : 'ru'} lang={ru ? 'en' : 'ru'}><Icon name="globe" />{ru ? 'English' : 'Русский'}</a></li>
+            {/* The line names what a press gives, as the other lines do, so it needs no tick and no pressed state. */}
+            <li class="nav-menu__theme"><button type="button" data-theme-button>
+              <span class="when-light"><Icon name="moon" />{ru ? 'Тёмная тема' : 'Dark theme'}</span>
+              <span class="when-dark"><Icon name="sun" />{ru ? 'Светлая тема' : 'Light theme'}</span>
+            </button></li>
+          </ul>
+        </div>
+      </details>
+    </nav>
+    <a class="btn connect" {...link('install')} data-connect><span>{act}{more.length > 0 && <span class="connect__more"> {more.join(' ')}</span>}</span></a>
+  </div>
+</header>
+<script>
+  import { THEME_KEY } from '../lib/theme-key';
+  // The theme entry of the menu shows only when JavaScript runs (CSS keys it on html.js, set by the boot script).
+  // A press stores the opposite of the theme now on screen; until then the system setting rules.
+  const root = document.documentElement;
+  document.querySelector('[data-theme-button]')?.addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = dark ? 'light' : 'dark';
+    root.dataset.theme = next;
+    document.getAnimations().forEach((a) => a.finish()); // the whole page turns in one frame, the red button does not come after it
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // Storage may be closed (private mode): the choice then lasts for this page only.
+    }
+  });
+
+  // The edge of the header shows once the page has gone under it.
+  const header = document.querySelector('.site-header');
+  const over = () => header?.classList.toggle('is-over', scrollY > 0);
+  over();
+  addEventListener('scroll', over, { passive: true });
+
+  // The header stays on the screen, so an open menu would stay over the page. It closes at a choice, at Escape, at a press outside, when the
+  // focus moves on, and at «back»: an open menu is a step of the history, so that the button or the swipe of a phone closes it and leaves the
+  // reader where he was. Closed in any other way, the menu takes its step back itself and only then lets the link lead.
+  const menu = document.querySelector<HTMLDetailsElement>('.nav-menu');
+  if (menu) {
+    let leaving = false;
+    let address = '';
+    let next: (() => void) | undefined;
+    const step = () => {
+      history.scrollRestoration = 'manual'; // the way back does not move the page
+      history.pushState({ menu: true }, '');
+    };
+    if (history.state?.menu) { // a reload finds the menu closed, and the place of the reader is the browser's again
+      history.replaceState(null, '');
+      history.scrollRestoration = 'auto';
+    }
+    menu.addEventListener('toggle', () => {
+      if (leaving) return;
+      if (menu.open && !history.state?.menu) step();
+      if (menu.open || !history.state?.menu) return;
+      leaving = true;
+      address = location.href;
+      history.back();
+    });
+    // The browser reads the mode after `popstate`, in the same task. Given back at once, it would take a reader who has scrolled under the open
+    // menu to the place where he opened it; and a press would lose its aim between the finger down and the finger up.
+    const release = () => { if (!history.state?.menu) history.scrollRestoration = 'auto'; };
+    addEventListener('popstate', () => {
+      setTimeout(release);
+      if (!leaving) {
+        menu.open = !!history.state?.menu;
+        return;
+      }
+      leaving = false;
+      if (location.href !== address) history.replaceState(history.state, '', address); // a choice made by the same press stays in the address
+      next?.();
+      next = undefined;
+      if (menu.open) step(); // opened again before the step was taken back
+    });
+    const close = (back: boolean) => {
+      menu.open = false;
+      if (back) menu.querySelector('summary')?.focus({ preventScroll: true });
+    };
+    document.addEventListener('click', (e) => {
+      const at = e.target as Element;
+      const inside = menu.contains(at);
+      // A press on the icon itself is the browser's own business, one on the paper of the list is no choice.
+      if (!menu.open || (inside && !at.closest('.nav-menu__list a, .nav-menu__list button'))) return;
+      const a = at.closest('a');
+      if (a && a.target !== '_blank' && !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        next = () => location.assign(a.href);
+      }
+      close(inside || !at.closest('a, button, summary'));
+    });
+    menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) close(false); });
+    menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) close(true); });
+  }
+</script>

@@ -1,0 +1,16 @@
+---
+// A link alone on its line: no line under it, an arrow after the last word, tied to it. A mark after the words says that the reader leaves: → for
+// another page of the site, ↗ for another site, which opens in a new tab. ↓ stays on the page, so it stands only in the contents of a long one
+// (`.contents` of /rules/ and /ai-text/). A page is called by its name: give `page`, not a text.
+import Icon from './Icon.astro';
+import Name from './Name.astro';
+import { isOutside, outside } from '../lib/links';
+import { title, type Slug } from '../lib/pages';
+import { href } from '../lib/url';
+type Props = { hash?: string; text?: string; /** Said to a screen reader after the text, where many links read alike. */ about?: string } & ({ page: Slug; to?: undefined } | { to: string; page?: undefined; text: string });
+const { page, to, hash, text = page ? title(page, 'ru') : '', about } = Astro.props;
+const address = to ?? href(`/${page}/${hash ? `#${hash}` : ''}`);
+const arrow = isOutside(address) ? 'out' : address.startsWith('#') ? 'down' : 'on';
+const last = Math.max(text.lastIndexOf(' '), text.lastIndexOf('\u00A0')) + 1;
+---
+<a class="go" href={address} {...outside(address)}><Name text={text.slice(0, last)} /><span class="nw">{text.slice(last)}{about && <span class="vh">: {about}</span>}<Icon name={arrow} /></span></a>

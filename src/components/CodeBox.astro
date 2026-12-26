@@ -1,0 +1,14 @@
+---
+import Code from './Code.astro';
+import Copy from './Copy.astro';
+interface Props {
+  text: string;
+  prose?: boolean;
+  label?: string;
+}
+const { text, prose = false, label = 'Скопировать' } = Astro.props;
+---
+<div class="codebox">
+  <Code text={text} prose={prose} />
+  <Copy label={label} />
+</div>

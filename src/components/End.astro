@@ -1,0 +1,15 @@
+---
+// The end of a page: the thought of the site and the way to the installation, the same on every page that has it.
+import Name from './Name.astro';
+import { THOUGHT, title } from '../lib/pages';
+import { href } from '../lib/url';
+interface Props { id?: string }
+const { id = 'h-end' } = Astro.props;
+---
+<section class="sec" aria-labelledby={id}>
+  <div class="container end">
+    <h2 id={id} class="headline">Попробуйте на&nbsp;своём тексте</h2>
+    <p class="lead"><Name text={THOUGHT} /></p>
+    <a class="btn btn--primary" href={href('/install/')} data-connect><span class="nw">{title('install', 'ru')}</span></a>
+  </div>
+</section>

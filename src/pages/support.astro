@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Sec from '../components/Sec.astro';
+import { getCollection, render } from 'astro:content';
+import { requireDoc } from '../lib/plugin-docs';
+import { pieceId } from '../lib/plugin-md';
+import { SEO, title } from '../lib/pages';
+
+const seo = SEO.support.ru;
+// SUPPORT.md holds a Russian and an English block; the Russian page shows the Russian one as the file has it.
+const { Content } = await render(requireDoc(await getCollection('parts'), pieceId('SUPPORT.md', 'По-русски')));
+---
+<Base title={seo.title} locale="ru" path="support/" description={seo.description}>
+  <Sec id="h-support" heading={title('support', 'ru')} level={1}>
+    <Fragment slot="lead">Проще всего написать на&nbsp;<a class="nw" href="mailto:support@ru-text.org">support@ru-text.org</a>: письмо читает только автор. Туда&nbsp;же пришлите текст, который нельзя показывать всем.</Fragment>
+    <div class="prose" data-nbsp-exempt="plugin">
+      <Content />
+    </div>
+  </Sec>
+</Base>

@@ -1,0 +1,9 @@
+---
+// A line of src/data/company.ts: the value, and the mark while it is not approved; an empty place when there is no value.
+import type { Fact } from '../data/company';
+import { nwParts } from '../lib/format';
+import Pending from './Pending.astro';
+interface Props { fact: Fact }
+const { fact } = Astro.props;
+---
+{fact.value && nwParts(fact.value).map((q, j) => (j % 2 ? <span class="nw">{q}</span> : q))}{!fact.approved && <>{fact.value ? ' ' : ''}<Pending text={fact.value ? undefined : 'ждёт\u00A0номера'} /></>}

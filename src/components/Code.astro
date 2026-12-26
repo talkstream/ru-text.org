@@ -1,0 +1,21 @@
+---
+// The text of a code box. Prose for the agent is one text; otherwise every line is a command: it wraps with a hanging indent, so that
+// a long one is seen whole on a phone and still reads as one (plan step 4.8; until then a command scrolled inside its box).
+import { nwParts } from '../lib/format';
+interface Props {
+  text: string;
+  prose?: boolean;
+  /** For a copy button that stands apart from the text (data-from). */
+  id?: string;
+  /** The text is a box of its own, with no button inside. */
+  boxed?: boolean;
+}
+const { text, prose = false, id, boxed = false } = Astro.props;
+// A long address may break only after a slash, never inside a word («talkstream/r | u-text» at 390).
+const split = (s: string) => s.split(/(?<=[/\\])/);
+const lines = prose ? [text] : text.split('\n');
+---
+<pre class:list={['codebox__text', { 'codebox__text--cmd': !prose, codebox: boxed }]}><code id={id}>{lines.map((l, n) => {
+  const parts = split(l).map((p, i) => <>{i ? <wbr /> : null}{nwParts(p).map((q, j) => (j % 2 ? <span class="nw">{q}</span> : q))}</>);
+  return prose ? parts : <span class="cmd">{parts}{n < lines.length - 1 ? '\n' : ''}</span>;
+})}</code></pre>

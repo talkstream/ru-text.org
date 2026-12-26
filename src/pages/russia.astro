@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import End from '../components/End.astro';
+import Go from '../components/Go.astro';
+import Pending from '../components/Pending.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import { CHAT_RULES } from '../data/chat-rules';
+import { LEAD, LEGENDS, LOCAL, MARKS, PLATFORMS, RUSSIA_APPROVED, type Row as Service } from '../data/russia';
+import { nwParts, ruDate } from '../lib/format';
+import { SEO, title } from '../lib/pages';
+import { OUTSIDE } from '../lib/links';
+import { REPO } from '../lib/site';
+import { href } from '../lib/url';
+
+const seo = SEO.russia.ru;
+const APPEALS = 'https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals';
+const local = { id: 'local', heading: 'Без зарубежного аккаунта', caption: 'Сервисы, которым не\u00A0нужен зарубежный аккаунт', mark: 'works', rows: LOCAL } as const;
+const abroad = { id: 'platforms', heading: 'Зарубежные сервисы', caption: 'Что зарубежные сервисы пишут о\u00A0доступе из\u00A0России', mark: 'no-ban', rows: PLATFORMS } as const;
+/** «ГигаЧат, «Алиса» и Битрикс24»: the services with a mark, by their short names. */
+const named = (rows: readonly Service[], mark: Service['mark']) => {
+  const names = rows.filter((r) => r.mark === mark).map((r) => r.name.replace(/ \(.*\)$/, ''));
+  return `${names.slice(0, -1).join(', ')} и\u00A0${names.at(-1)}`;
+};
+/** The official list of countries of a service: the first page of its row, so the answer and the table lead to one place. */
+const countries = (id: Service['covers'][number]) => PLATFORMS.find((r) => r.covers.includes(id))!.pages[0].url;
+/** The days of the data of a table: one line above it. */
+const opened = (rows: readonly Service[]) => [...new Set(rows.map((r) => r.on))].sort();
+---
+<Base title={seo.title} locale="ru" path="russia/" description={seo.description}>
+  <Sec id="h-russia" heading={title('russia', 'ru')} level={1}>
+    <Fragment slot="lead">{nwParts(LEAD).map((q, j) => (j % 2 ? <span class="nw">{q}</span> : q))}</Fragment>
+    <ul class="rows rows--three answers">
+      <li>
+        <p class="title"><span class="mk mk--works">{MARKS.works}</span></p>
+        <p>{named(LOCAL, 'works')}.</p>
+        <Go page="install" hash="way-chat" text={'Правила для\u00A0«Алисы» и\u00A0ГигаЧата'} />
+      </li>
+      <li>
+        <p class="title">ChatGPT или&nbsp;Claude уже&nbsp;есть?</p>
+        <p>Подключайте: правила бесплатные, отдельный аккаунт для них не&nbsp;нужен.</p>
+      </li>
+      <li>
+        <p class="title"><span class="mk mk--no-ban">{MARKS['no-ban']}</span></p>
+        <p>{named(PLATFORMS, 'no-ban')}. Это ещё не&nbsp;разрешение.</p>
+      </li>
+    </ul>
+    {!RUSSIA_APPROVED && <p><Pending text={'страница ждёт утверждения'} /></p>}
+  </Sec>
+
+  <Sec id="have" heading="Если ChatGPT или Claude уже&nbsp;есть" layout="aside">
+    <Rows>
+      <Row name="Подключать&nbsp;ли правила?">
+        <p>Да. Навыки&nbsp;— обычная функция ChatGPT и&nbsp;Claude. В&nbsp;справке Claude перечислены <a href={APPEALS} {...OUTSIDE}>причины</a>, по&nbsp;которым закрывают аккаунты, и&nbsp;навыков среди них нет.</p>
+        <p>России нет ни&nbsp;в&nbsp;<a href={countries('chatgpt')} {...OUTSIDE}>списке стран у&nbsp;ChatGPT</a>, ни&nbsp;в&nbsp;<a href={countries('claude-ai')} {...OUTSIDE}>списке стран у&nbsp;Claude</a>.</p>
+        <p>Карточка <span class="nw">ru-text</span> в&nbsp;ChatGPT открывается не&nbsp;у&nbsp;всех: это зависит от&nbsp;тарифа и&nbsp;региона. Не&nbsp;открылась&nbsp;— вставьте в&nbsp;чат короткие правила.</p>
+        <Go page="install" hash="way-chat" text={'Короткие правила'} />
+      </Row>
+      <Row name="Как оставить правила у&nbsp;себя" id="stays">
+        <p>Правила, добавленные в&nbsp;ChatGPT или&nbsp;на&nbsp;сайте Claude, хранятся в&nbsp;аккаунте, поэтому заранее скачайте копию <a href={REPO} {...OUTSIDE}>с&nbsp;GitHub</a>: входить туда не&nbsp;нужно. Папка с&nbsp;правилами на&nbsp;вашем компьютере останется на&nbsp;месте. Та&nbsp;же копия подойдёт другому ИИ.</p>
+        <p>Тексты и&nbsp;переписку сохраняйте отдельно, <span class="nw">ru-text</span> их&nbsp;не&nbsp;хранит. В&nbsp;той&nbsp;же справке Claude сказано, что и&nbsp;после закрытия аккаунта можно войти и&nbsp;выгрузить данные, хотя не&nbsp;всегда полностью.</p>
+        <Go page="install" hash="copy" text={'Установка копированием'} />
+      </Row>
+    </Rows>
+  </Sec>
+
+  {[local, abroad].map((t) => (
+    <Sec id={t.id} heading={t.heading}>
+      {t.id === 'local' && <div class="stack"><p>Начните с&nbsp;«Алисы» или ГигаЧата: вставьте в&nbsp;чат <a href={href('/install/#way-chat')}>короткие правила</a>, а&nbsp;под ними свой текст. Для рабочих текстов в&nbsp;«Алисе» нужна подписка «Алиса&nbsp;Плюс».</p><p>GigaCode, SourceCraft и&nbsp;Битрикс24 читают навыки того&nbsp;же формата, что у&nbsp;<span class="nw">ru-text</span>. Любому из&nbsp;этих сервисов сначала дайте короткий текст и&nbsp;посмотрите, что вернётся.</p>{!CHAT_RULES.checkedOn && <p><Pending text={'черновик, на\u00A0моделях не\u00A0проверен'} /></p>}</div>}
+      <div class="tight legends">
+        <p class="legend"><span class={`mk mk--${t.mark}`}>{MARKS[t.mark]}</span>{LEGENDS[t.mark]}</p>
+        <p class="legend">{opened(t.rows).length === 1
+          ? <>Данные на&nbsp;<time datetime={opened(t.rows)[0]}>{ruDate(opened(t.rows)[0])}</time>&nbsp;года.</>
+          : <>Данные с&nbsp;<time datetime={opened(t.rows)[0]}>{ruDate(opened(t.rows)[0])}</time> по&nbsp;<time datetime={opened(t.rows).at(-1)}>{ruDate(opened(t.rows).at(-1)!)}</time>.</>}</p>
+      </div>
+      <table class="tbl tbl--stack tbl--says">
+        <caption class="vh">{t.caption}</caption>
+        <thead><tr><th scope="col">Сервис</th><th scope="col">Что говорит</th><th scope="col">Страница</th></tr></thead>
+        <tbody>
+          {t.rows.map((r) => (
+            <tr id={r.covers.includes('chatgpt') ? 'chatgpt' : undefined}>
+              <th scope="row">{r.name}{r.mark && <>{' '}<span class={`mk mk--${r.mark}`}>{MARKS[r.mark]}</span></>}</th>
+              <td>{nwParts(r.says).map((q, j) => (j % 2 ? <span class="nw">{q}</span> : q))}</td>
+              <td>{r.pages.map((p) => <Go to={p.url} text={p.text} />)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {t.id === 'platforms' && <p>Условия меняются, и&nbsp;на&nbsp;деле доступ может отличаться, поэтому перед оплатой загляните на&nbsp;страницу сервиса. Доступа <span class="nw">ru-text</span> не&nbsp;даёт и&nbsp;не&nbsp;подсказывает, как его получить. Юридических советов здесь нет.</p>}
+    </Sec>
+  ))}
+
+  <End />
+</Base>

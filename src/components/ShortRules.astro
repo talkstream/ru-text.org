@@ -1,0 +1,9 @@
+---
+// The short rules for whoever has no card, no plugin and no agent: a button that copies them. Without JavaScript no button can copy, so the rules
+// themselves stand in its place. The text is the one of the way of a chat (Start.astro, #chat-rules).
+import Code from './Code.astro';
+import Copy from './Copy.astro';
+import { CHAT_RULES } from '../data/chat-rules';
+---
+<Copy from="chat-rules" label="Скопировать правила" />
+<div class="nojs"><Code text={CHAT_RULES.text} prose boxed /></div>

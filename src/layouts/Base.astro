@@ -1,0 +1,99 @@
+---
+import { Font, fontData } from 'astro:assets';
+import { getRelativeLocaleUrl, getAbsoluteLocaleUrl } from 'astro:i18n';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { OG, type Locale } from '../lib/pages';
+import { isProduction } from '../lib/seo';
+import { HOLD, THEME_BOOT, cspHash } from '../lib/theme';
+import { href } from '../lib/url';
+import { jsonLdBody } from '../lib/jsonld';
+
+interface Common {
+  title: string;
+  locale: Locale;
+  /** Path without the locale prefix, '' for the home page, otherwise like 'install/'. */
+  path: string;
+  /** Path of an og image under public/ (PNG, 1200 x 628); the light card of the site when absent. */
+  ogImage?: string;
+  ogImageAlt?: string;
+  /** A JSON-LD object, written as a data block whose hash goes into the CSP. */
+  jsonLd?: unknown;
+}
+// An indexable page cannot be written without its description: it feeds the meta description and every
+// Open Graph tag, and `astro check` fails the page that forgets it. Only a page kept out of the index
+// (404, /dashboard/) may go without.
+type Props = Common & ({ indexable: false; description?: string } | { indexable?: true; description: string });
+const { title, locale, path, indexable = true, description, ogImage = OG.ogImage, ogImageAlt = OG.ogImageAlt[Astro.props.locale], jsonLd } = Astro.props;
+// A build for any address but the real one, or with SITE_PREVIEW=1, is a preview: it carries noindex whatever the page.
+const noindex = !indexable || !isProduction(Astro.site, process.env);
+const other: Locale = locale === 'ru' ? 'en' : 'ru';
+const abs = (l: Locale) => getAbsoluteLocaleUrl(l, path);
+for (const script of [THEME_BOOT, HOLD]) Astro.csp?.insertScriptHash(cspHash(script));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ldBody = jsonLd === undefined ? undefined : jsonLdBody(jsonLd);
+if (ldBody) Astro.csp?.insertScriptHash(cspHash(ldBody));
+// The Cyrillic face and the Latin one, by their place in astro.config.mjs (cyrillic, cyrillic-ext, latin, latin-ext): the `preload` filter of
+// <Font> knows subsets, and a local provider has none. e2e/panel.spec.ts checks that these are the two a page uses.
+const FACES = [0, 2].map((i) => fontData['--font-golos'][i].src[0].url);
+const ogUrl = `${Astro.site?.origin}${base}/${ogImage}`;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    {process.env.SITE_PREVIEW === '1' ? <script is:inline src={href('/theme-boot.js')}></script> : <script is:inline set:html={THEME_BOOT} />}
+    <title>{title}</title>
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}/favicon-48.png`} type="image/png" sizes="48x48" />
+    <link rel="icon" href={`${base}/favicon-96.png`} type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
+    {indexable && (
+      <>
+        <link rel="canonical" href={abs(locale)} />
+        <link rel="alternate" hreflang={locale} href={abs(locale)} />
+        <link rel="alternate" hreflang={other} href={abs(other)} />
+        <link rel="alternate" hreflang="x-default" href={abs('ru')} />
+      </>
+    )}
+    {noindex && <meta name="robots" content="noindex" />}
+    {description && <meta name="description" content={description} />}
+    {description && indexable && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="ru-text" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={abs(locale)} />
+        <meta property="og:locale" content={locale === 'ru' ? 'ru_RU' : 'en_US'} />
+        <meta property="og:locale:alternate" content={locale === 'ru' ? 'en_US' : 'ru_RU'} />
+        <meta property="og:image" content={ogUrl} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="628" />
+        <meta property="og:image:alt" content={ogImageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={ogUrl} />
+      </>
+    )}
+    {ldBody && <script type="application/ld+json" set:html={ldBody} />}
+    {/* Two of the four faces are on every page: they are asked for with the page itself, so the text is set in Golos from the first frame. */}
+    {FACES.map((url) => <link rel="preload" as="font" type="font/woff2" href={url} crossorigin />)}
+    <Font cssVariable="--font-golos" />
+  </head>
+  <body>
+    {process.env.SITE_PREVIEW === '1' ? <script is:inline src={href('/theme-boot.js')}></script> : <script is:inline set:html={HOLD} />}
+    <a class="skip" href="#main">{locale === 'ru' ? 'К\u00a0содержимому' : 'Skip to content'}</a>
+    <Header locale={locale} path={path} switchHref={getRelativeLocaleUrl(other, path)} />
+    <main id="main" data-path={path}><slot /></main>
+    <Footer locale={locale} path={path} />
+    {/* What a screen reader adds to a link that leaves the site (src/lib/links.ts). */}
+    <span id="new-tab" hidden>{locale === 'ru' ? 'откроется в\u00a0новой вкладке' : 'opens in a new tab'}</span>
+  </body>
+</html>

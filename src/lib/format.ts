@@ -1,0 +1,22 @@
+// Dates as the Russian pages write them. U+00A0 is written by its escape, so the NBSP gate can read the file.
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+/** `2026-12-08` → `8 декабря 2026` (no-break spaces); anything but a calendar date in that form throws.
+ * `breakYear`: the year may go to the next line (a narrow table cell); the day stays with its month. */
+export function ruDate(iso: string, breakYear = false): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  if (!m || !month || Number(m[3]) < 1 || Number(m[3]) > 31) throw new Error(`not a date: ${iso}`);
+  return `${Number(m[3])}\u00A0${month}${breakYear ? ' ' : '\u00A0'}${m[1]}`;
+}
+
+/** Text split so that every «ru-text», «ru-check», «ru-score», every word like «ИИ-текст», «2-й» and «как-то» can be set unbroken: the odd items are these.
+ * A name inside a longer word («ru-textbook», «xru-text») is not one — the same word boundaries as NAME in inner-html.ts. */
+export function nwParts(s: string): string[] {
+  return s.split(/((?<![\wА-Яа-яЁё-])(?:ru-(?:text|check|score)(?![\wА-Яа-яЁё])|ИИ-[а-яё]+|\d+-[а-яё]{1,3}(?![а-яё])|[а-яё]+-(?:то|либо|нибудь)(?![а-яё])))/);
+}
+
+/** The host of an address, as a link text: `https://docs.github.com/en/x` → `docs.github.com`. */
+export function hostOf(url: string): string {
+  return new URL(url).hostname;
+}

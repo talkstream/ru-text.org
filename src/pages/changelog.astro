@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Fold from '../components/Fold.astro';
+import Go from '../components/Go.astro';
+import Name from '../components/Name.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { versionsOf, type Version } from '../lib/plugin-facts';
+import { pluginDir } from '../lib/install-paths';
+import { ruDate } from '../lib/format';
+import { SEO, title } from '../lib/pages';
+import { RELEASE_FEED } from '../lib/install-facts';
+import { REPO, repoFile } from '../lib/site';
+import { CHANGES } from '../data/changes-ru';
+
+const seo = SEO.changelog.ru;
+const versions = versionsOf(readFileSync(join(pluginDir(), 'CHANGELOG.md'), 'utf8'));
+if (versions.length === 0) throw new Error('CHANGELOG.md of the plugin holds no «## [x.y.z] - date» headings');
+const gist = (version: string) => {
+  const change = CHANGES[version];
+  if (!change) throw new Error(`src/data/changes-ru.ts has no line for the release ${version}`);
+  return change;
+};
+// A build for the Claude directory lives on its own branch and is not a release of the main line.
+const label = (note: string) => (/directory/.test(note) ? 'только для\u00A0каталога Claude; обычная установка её не\u00A0ставит' : '');
+const main = versions.filter((v) => !gist(v.version).service);
+const service = versions.filter((v) => gist(v.version).service);
+const first = versions[versions.length - 1].version;
+const lists: readonly (readonly Version[])[] = [main, service];
+---
+<Base title={seo.title} locale="ru" path="changelog/" description={seo.description}>
+  <Sec id="h-changelog" heading={title('changelog', 'ru')} level={1}>
+    <Fragment slot="lead">Новый выпуск может поправить тот&nbsp;же текст иначе. Где&nbsp;правки прежние, это отмечено.</Fragment>
+    <div class="tight">
+      <Go to={RELEASE_FEED} text="Лента новых выпусков, RSS" />
+      <Go to={`${REPO}/releases`} text={'Все выпуски на\u00A0GitHub'} />
+      <Go to={repoFile('CHANGELOG.md')} text={'Полные записи, по-английски'} />
+    </div>
+  </Sec>
+
+  <Sec id="releases" heading="Выпуски">
+    {lists.map((list) => {
+      const rows = (
+        <Rows layout="side">
+          {list.map((v) => (
+            <Row name={v.version} facts={ruDate(v.date, true)}>
+              <p><Name text={gist(v.version).text} /></p>
+              {label(v.note) && <p class="label">{label(v.note)}</p>}
+              {/* The mark stands on the few: most releases change the edits, and the lead says so once. */}
+              {list === main && !gist(v.version).edits && v.version !== first && <p class="label">Правки прежние</p>}
+            </Row>
+          ))}
+        </Rows>
+      );
+      return list === service ? <Fold id="service" name={`Служебные выпуски: ${service.length}`} way="правки прежние">{rows}</Fold> : rows;
+    })}
+  </Sec>
+</Base>

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Go from '../components/Go.astro';
+import Sec from '../components/Sec.astro';
+import { href } from '../lib/url';
+---
+<Base title={'Такой страницы нет\u00A0— ru-text'} locale="ru" path="" indexable={false}>
+  <Sec id="h-404" heading="Такой страницы нет" level={1}>
+    <Fragment slot="lead">Возможно, в&nbsp;адресе опечатка или страница переехала. Начните отсюда:</Fragment>
+    <div class="tight">
+      <Go to={href('/')} text="Главная" />
+      <Go page="install" />
+      <Go page="how" />
+      <Go page="support" />
+    </div>
+  </Sec>
+</Base>

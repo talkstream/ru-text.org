@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import End from '../components/End.astro';
+import Fold from '../components/Fold.astro';
+import Go from '../components/Go.astro';
+import PairCard from '../components/PairCard.astro';
+import Sec from '../components/Sec.astro';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { RULE_PAIRS } from '../data/rule-pairs';
+import { SOURCES } from '../data/sources';
+import { rowId, typoRows } from '../data/typography';
+import { AREAS } from '../lib/copy';
+import { pluginDir } from '../lib/install-paths';
+import { SEO, title } from '../lib/pages';
+import { checkPairs } from '../lib/pairs';
+import { OUTSIDE } from '../lib/links';
+import { REPO, repoFile } from '../lib/site';
+
+const seo = SEO.rules.ru;
+const REFERENCES = 'skills/ru-text/references';
+/** The files that hold the rules of each area whole, with the words of the link. */
+const FILES: Record<string, readonly (readonly [string, string])[]> = {
+  typography: [['typography.md', 'Все правила типографики']],
+  'info-style': [['info-style.md', 'Все правила информационного стиля'], ['anti-patterns.md', 'Частые ошибки списком']],
+  machine: [['addenda.md', 'Правила целиком, по-английски']],
+  grammar: [['editorial-grammar.md', 'Все правила грамматики']],
+  ux: [['ux-writing.md', 'Все правила для\u00A0интерфейсов']],
+  business: [['business-writing.md', 'Все правила переписки']],
+  punctuation: [['editorial-punctuation.md', 'Все правила пунктуации']],
+};
+for (const [f] of Object.values(FILES).flat()) if (!existsSync(join(pluginDir(), REFERENCES, f))) throw new Error(`/rules/ leads to ${f}, and the plugin has no such file`);
+const typography = typoRows(readFileSync(join(pluginDir(), 'skills/ru-text/SKILL.md'), 'utf8'));
+const problems = checkPairs(Object.values(RULE_PAIRS), pluginDir());
+if (problems.length) throw new Error(`rule pairs check failed:\n${problems.join('\n')}`);
+---
+<Base title={seo.title} locale="ru" path="rules/" description={seo.description}>
+  <Sec id="h-rules" heading={title('rules', 'ru')} level={1}>
+    <Fragment slot="lead">По&nbsp;этим правилам ваш ИИ правит русский текст. Назвал номер&nbsp;— ищите его в&nbsp;таблице или в&nbsp;полном списке темы.</Fragment>
+    <ul class="contents" aria-label="Темы правил">
+      {AREAS.map(([id, name]) => <li><Go to={`#${id}`} text={name} /></li>)}
+    </ul>
+    <p>Здесь по&nbsp;одному примеру на&nbsp;тему. Всего в&nbsp;<span class="nw">ru-text</span> более 2&nbsp;000 правил, примеров, словарных статей и&nbsp;исключений, <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>полные тексты</a> открыты на&nbsp;GitHub.</p>
+  </Sec>
+
+  {AREAS.map(([id, name, line]) => (
+    <Sec id={id} heading={name} layout="aside">
+      <div class="stack">
+        <p>{line}</p>
+        {id === 'typography'
+          ? (
+            <table class="tbl tbl--pairs">
+              <caption class="vh">Правила типографики: как не&nbsp;надо и&nbsp;как надо</caption>
+              <thead><tr><th scope="col">Правило</th><th scope="col">Не&nbsp;так</th><th scope="col">Так</th></tr></thead>
+              <tbody>
+                {typography.map((r) => <tr id={rowId(r.number)}><th scope="row"><span class="tbl__rule"><span>{r.number}</span> <span>{r.name}</span></span></th><td data-nbsp-exempt="example">{r.wrong}</td><td data-nbsp-exempt="example"><ins>{r.right}</ins></td></tr>)}
+              </tbody>
+            </table>
+          )
+          : <PairCard pair={RULE_PAIRS[id as keyof typeof RULE_PAIRS]} />}
+        <div class="tight">
+          {id === 'machine' && <Go page="ai-text" />}
+          {FILES[id].map(([f, text]) => <Go to={repoFile(`${REFERENCES}/${f}`)} text={text} />)}
+        </div>
+      </div>
+    </Sec>
+  ))}
+
+  <Sec id="sources" heading="Источники и&nbsp;литература" layout="aside">
+    <div class="stack">
+      <p>Автор учился работе с&nbsp;русским текстом по&nbsp;книгам, гайдам и&nbsp;инструментам ниже. Если <span class="nw">ru-text</span> экономит вам время, купите эти книги и&nbsp;пользуйтесь этими инструментами.</p>
+      <p>Правила опираются на&nbsp;эти источники и&nbsp;на&nbsp;редакторскую практику.</p>
+      <p>Авторы и&nbsp;издатели перечисленных источников этот навык не&nbsp;одобряли и&nbsp;не&nbsp;рецензировали. Ссылки&nbsp;— для удобства читателя. Названия продуктов принадлежат их&nbsp;правообладателям.</p>
+      <div>
+        <Fold id="books" name="Книги, гайды и&nbsp;инструменты">
+          {SOURCES.map((g) => (
+            <div class="tight">
+              <h4 class="title">{g.theme}</h4>
+              {g.items.map(([text, url]) => (url ? <Go to={url} text={text} /> : <p>{text}</p>))}
+            </div>
+          ))}
+          <Go to={repoFile(`${REFERENCES}/sources.md`)} text={'Полный список и\u00A0вклад каждого источника'} />
+        </Fold>
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="rights" heading="Правовая справка" layout="aside">
+    <div class="stack"><p><span class="nw">ru-text</span>&nbsp;— самостоятельное авторское произведение Арсения Камышева. Правила в&nbsp;нём&nbsp;— то, как автор понимает стандарты русской типографики и&nbsp;редактуры; это понимание сложилось за&nbsp;годы практики и&nbsp;чтения перечисленных источников. Формулировки оригинальные, дословных цитат нет. Сами принципы (правила типографики, нормы грамматики, приёмы редактуры) авторским правом не&nbsp;охраняются: ст.&nbsp;1259(5) ГК&nbsp;РФ, 17&nbsp;USC&nbsp;§102(b), Бернская конвенция.</p></div>
+  </Sec>
+
+  <End />
+</Base>
