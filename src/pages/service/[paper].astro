@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sec from '../../components/Sec.astro';
+import { getCollection, render } from 'astro:content';
+import { requireDoc } from '../../lib/plugin-docs';
+
+// The policy and the terms of the service one connects to by a button. The page of consent leads here (auth.ru-text.org), and nothing on the site does until
+// /connect/ is open: until then they stay out of the index and of sitemap.xml.
+const PAPERS = { privacy: { file: 'PRIVACY.ru.md' }, terms: { file: 'TERMS.ru.md' } } as const;
+export const getStaticPaths = () => ['privacy', 'terms'].map((paper) => ({ params: { paper } }));
+const paper = Astro.params.paper as keyof typeof PAPERS;
+const doc = requireDoc(await getCollection('service'), PAPERS[paper].file);
+const { Content } = await render(doc);
+const { heading } = doc.data as { heading: string };
+---
+<Base title={heading} locale="ru" path={`service/${paper}/`} indexable={false}>
+  <Sec id={`h-service-${paper}`} heading={heading.replace('конфиденциальности', 'конфиденци\u00ADальности').replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>
+    <div class="prose">
+      <Content />
+    </div>
+  </Sec>
+</Base>

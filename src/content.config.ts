@@ -43,6 +43,23 @@ const parts = defineCollection({
   },
 });
 
+/** The two papers of the service one connects to by a button. They come from the repository of the service as they are (its tools/bumagi-na-sajt.mjs). */
+export const SERVICE_FILES = ['PRIVACY.ru.md', 'TERMS.ru.md', 'PRIVACY.en.md', 'TERMS.en.md'] as const;
+const service = defineCollection({
+  loader: {
+    name: 'service-papers',
+    load: async ({ store, renderMarkdown }) => {
+      store.clear();
+      for (const file of SERVICE_FILES) {
+        const [first = '', ...rest] = readFileSync(join('src/service', file), 'utf8').split('\n');
+        const body = rest.join('\n').replaceAll('https://ru-text.org/', href('/'));
+        const rendered = await renderMarkdown(body);
+        store.set({ id: file, data: { heading: first.replace(/^# /, '') }, body, rendered: { ...rendered, html: adjustInnerHtml(rendered.html) } });
+      }
+    },
+  },
+});
+
 /** Two recorded answers to one request, with the skill and without it, as they came (src/data/answer.json): /how/ shows them whole. */
 const answers = defineCollection({
   loader: {
@@ -58,4 +75,4 @@ const answers = defineCollection({
   },
 });
 
-export const collections = { parts, answers };
+export const collections = { parts, answers, service };

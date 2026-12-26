@@ -656,9 +656,9 @@ test('check-tally: the address and the policy stand on every page the contract n
   }
 });
 
-test('check-private: of the sub-domains the counter alone may be named', () => {
+test('check-private: of the sub-domains the counter and the page of consent alone may be named', () => {
   for (const [text, status] of [
-    ['https://go.ru-text.org/n', 0], ['go.ru-text.org', 0], ['the key ru-text-own', 0], ['support@ru-text.org https://ru-text.org/', 0],
+    ['https://go.ru-text.org/n', 0], ['go.ru-text.org', 0], ['auth.ru-text.org', 0], ['x.auth.ru-text.org', 1], ['auth-x.ru-text.org', 1], ['the key ru-text-own', 0], ['support@ru-text.org https://ru-text.org/', 0],
     ['x.ru-text.org', 1], ['x.go.ru-text.org', 1], ['logo.ru-text.org', 1], ['go-x.ru-text.org', 1], ['go.x.ru-text.org', 1], ['ru-text-owner', 1],
   ]) {
     const root = tmp();

@@ -18,8 +18,8 @@ export const PATTERNS = [
   // ru-text-<word> is a sibling project unless it is a PUBLIC name of the plugin repository:
   // the release archives, the Notion template, this site's own package name and the key that keeps our own visits out of the counter.
   ['name of a sibling project (ru-text-<word>)', new RegExp(`ru-text-(?!(?:${PUBLIC_NAMES.join('|')})(?![a-z0-9-]))[a-z0-9]`, 'i')],
-  // One sub-domain is public, the counter of the site: go.ru-text.org and nothing before it.
-  ['service sub-domain', /(?<![a-z0-9.-])(?!go\.ru-text\.org(?![a-z0-9-]))(?:[a-z0-9-]+\.)+ru-text\.org/i],
+  // Two sub-domains are public, the counter of the site and the page where one connects the service: go. and auth.ru-text.org, and nothing before them.
+  ['service sub-domain', /(?<![a-z0-9.-])(?!(?:go|auth)\.ru-text\.org(?![a-z0-9-]))(?:[a-z0-9-]+\.)+ru-text\.org/i],
   ['any IP address literal', /(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)/],
   ['long all-digit domain label', /(^|[^0-9])[0-9]{8,}\.(xyz|com|ru|org|net|io|app|dev|top|site)\b/i],
   ['preview domain suffix', /\.xyz\b/i],
