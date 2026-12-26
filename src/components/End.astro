@@ -1,15 +1,16 @@
 ---
 // The end of a page: the thought of the site and the way to the installation, the same on every page that has it.
 import Name from './Name.astro';
+import { localeOf, pathIn } from '../lib/locale';
 import { THOUGHT, title } from '../lib/pages';
-import { href } from '../lib/url';
 interface Props { id?: string }
 const { id = 'h-end' } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
 ---
 <section class="sec" aria-labelledby={id}>
   <div class="container end">
-    <h2 id={id} class="headline">Попробуйте на&nbsp;своём тексте</h2>
-    <p class="lead"><Name text={THOUGHT} /></p>
-    <a class="btn btn--primary" href={href('/install/')} data-connect><span class="nw">{title('install', 'ru')}</span></a>
+    <h2 id={id} class="headline">{locale === 'en' ? 'Try it on your own text' : <>Попробуйте на&nbsp;своём тексте</>}</h2>
+    <p class="lead"><Name text={THOUGHT[locale]} /></p>
+    <a class="btn btn--primary" href={pathIn(locale, '/install/')} data-connect><span class="nw">{title('install', locale)}</span></a>
   </div>
 </section>

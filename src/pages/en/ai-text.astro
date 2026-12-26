@@ -1,0 +1,74 @@
+---
+// The tells in English (src/pages/ai-text.astro). Every example is a line of the corpus, so it is Russian; its meaning stands under it.
+import Base from '../../layouts/Base.astro';
+import End from '../../components/End.astro';
+import Go from '../../components/Go.astro';
+import Marked from '../../components/Marked.astro';
+import Sec from '../../components/Sec.astro';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { GROUPS, MARKS, exampleOf } from '../../data/ai-text';
+import { HEADINGS_EN, TELLS_EN } from '../../data/en/ai-text';
+import { TELL_PAIRS } from '../../data/tells';
+import { pluginDir } from '../../lib/install-paths';
+import { SEO, title } from '../../lib/pages';
+import { addendaFiles } from '../../lib/plugin-facts';
+import { repoFile } from '../../lib/site';
+
+const seo = SEO['ai-text'].en;
+const REF = join(pluginDir(), 'skills/ru-text/references');
+const addenda = addendaFiles(readdirSync(REF)).map((f) => readFileSync(join(REF, f), 'utf8')).join('\n');
+const pair = (id: number) => TELL_PAIRS.find((p) => p.id === id)!;
+const quoted = (s: string) => (/^«/.test(s) ? s : `«${s.replace(/«/g, '„').replace(/»/g, '“')}»`);
+const listed = (names: readonly string[]) => names.map((n, i) => (i ? `${n[0].toLowerCase()}${n.slice(1)}` : n)).join(', ');
+---
+<Base title={seo.title} locale="en" path="ai-text/" description={seo.description}>
+  <Sec id="h-ai-text" heading={title('ai-text', 'en')} level={1}>
+    <Fragment slot="lead">Seventeen tells of Russian text written by an AI. You can see them without any software; with the <span class="nw">ru-text</span> rules your AI will find them and name them.</Fragment>
+    <ul class="contents contents--named" aria-label="Seventeen tells in four groups">
+      {GROUPS.map((g) => <li><Go to={`#${g.id}`} text={HEADINGS_EN[g.id]} /><p>{listed(g.items.map((t) => TELLS_EN[t.id].name))}</p></li>)}
+    </ul>
+  </Sec>
+
+  <Sec id="how-to-read" heading="How to read the list" layout="aside">
+    <div class="stack">
+      <p><strong>No tell proves that a text was written by a machine.</strong> People write this way too, and a model can do without these devices. The list is no grounds for accusing an author.</p>
+      <p>See how often a tell repeats and whether the line “Not a tell” applies. In a quotation, in an analysis of someone else’s text and in legal wording the device is legitimate.</p>
+      <p>The examples are Russian, each with its meaning in English. The line “In the AI’s answer” gives the Russian name and the number your AI will use for the tell.</p>
+      <p><span class="nw">ru-text</span> does not determine who wrote a text and does not promise that an edited text will pass a detector.</p>
+    </div>
+  </Sec>
+
+  {GROUPS.map((g) => (
+    <Sec id={g.id} heading={HEADINGS_EN[g.id]} layout="aside">
+      <ul class="rows" aria-labelledby={g.id}>
+        {g.items.map(({ id }) => {
+          const p = pair(id);
+          const t = TELLS_EN[id];
+          const ex = exampleOf(p, addenda);
+          return (
+            <li id={`ad-${id}`}>
+              <h3 class="title">{t.name}</h3>
+              <p>{t.see}</p>
+              <dl class="pair">
+                <div><dt>Before</dt><dd><p lang="ru" data-nbsp-exempt="example"><Marked text={ex.before} marks={MARKS[id]} said="tell" lang="en" /></p><p class="label">{t.before}</p></dd></div>
+                <div><dt>After</dt><dd><p lang="ru"><ins>{ex.after}</ins></p><p class="label">{t.after}</p></dd></div>
+                <div><dt>Not a tell</dt><dd><p>{t.keep}{p.example && <>{' '}<span lang="ru">{quoted(p.example)}</span></>}</p>{t.example && <p class="label">{t.example}</p>}</dd></div>
+              </dl>
+              <p class="label">{p.fact && <>You supply the fact for the edit: the rules say not to make one up.<br /></>}In the AI’s answer: <span lang="ru">{quoted(p.called)}</span>, <span class="nw">AD-{id}</span>.</p>
+            </li>
+          );
+        })}
+      </ul>
+    </Sec>
+  ))}
+
+  <Sec id="source" heading="Which models the list is for" layout="aside">
+    <div class="tight">
+      <p>For any: the list describes devices in the text itself and not the manner of ChatGPT or Claude.</p>
+      <Go to={repoFile('skills/ru-text/references/addenda.md')} text="The rules in full" />
+    </div>
+  </Sec>
+
+  <End />
+</Base>

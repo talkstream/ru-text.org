@@ -4,11 +4,13 @@ import Copy from './Copy.astro';
 interface Props {
   text: string;
   prose?: boolean;
-  label?: string;
+  label: string;
+  /** The language of the text, where it is not the one of the page. */
+  lang?: string;
 }
-const { text, prose = false, label = 'Скопировать' } = Astro.props;
+const { text, prose = false, label, lang } = Astro.props;
 ---
 <div class="codebox">
-  <Code text={text} prose={prose} />
+  <Code text={text} prose={prose} lang={lang} />
   <Copy label={label} />
 </div>

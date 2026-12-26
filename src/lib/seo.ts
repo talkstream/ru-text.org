@@ -47,9 +47,12 @@ const MONTHS: Record<string, string> = {
   июля: '07', августа: '08', сентября: '09', октября: '10', ноября: '11', декабря: '12',
 };
 
-/** «**Обновлено:** 8 декабря 2026 года» → 2026-12-08, or undefined when the file states no such date. */
+const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+MONTHS_EN.forEach((m, i) => { MONTHS[m] = String(i + 1).padStart(2, '0'); });
+
+/** «**Обновлено:** 8 декабря 2026 года», «**Last updated:** 8 December 2026» → 2026-12-08, or undefined when the file states no such date. */
 export function updatedDate(text: string): string | undefined {
-  const m = /Обновлено:\*{0,2}\s+(\d{1,2})\s+([а-я]+)\s+(\d{4})/i.exec(text);
+  const m = /(?:Обновлено|Last updated):\*{0,2}\s+(\d{1,2})\s+([а-яa-z]+)\s+(\d{4})/i.exec(text);
   const month = m && MONTHS[m[2].toLowerCase()];
   return m && month ? `${m[3]}-${month}-${m[1].padStart(2, '0')}` : undefined;
 }
@@ -91,6 +94,8 @@ export function llmsTxt(i: LlmsInput): string {
 
 ${i.notDetector}${i.version ? `\n\nVersion in the plugin manifest: ${i.version}.` : ''}
 
+Every page of the site below is also there in Russian, at the same address without \`/en\`.
+
 ## Install
 
 Give this sentence to your AI agent; in most cases it is enough.
@@ -109,8 +114,8 @@ ${i.phrase}
 
 ## Rules
 
-- [Rules](${u('/en/rules/')}): seven themes with an example each, a table of typography, the sources
-- [Signs of AI-written Russian text](${u('/en/ai-text/')}): 17 signs, each with an example, a fix and the case where it is no sign
+- [Rules for Russian text](${u('/en/rules/')}): seven topics with an example each, a table of typography, the sources
+- [Tells of AI-written Russian text](${u('/en/ai-text/')}): 17 tells, each with an example, an edit and the case where it is not a tell
 
 ## Roadmap
 
@@ -127,7 +132,7 @@ ${i.phrase}
 - [Changelog](${u('/en/changelog/')})
 - [Privacy policy](${u('/en/privacy/')})
 - [Terms of use](${u('/en/terms/')})
-- [Security](${u('/en/security/')}): where the text goes, what the skills may do on the machine, how to report a vulnerability
+- [Security and data](${u('/en/security/')}): where the text goes, what the skills may do on the machine, how to report a vulnerability
 - [Support](${u('/en/support/')})
 `;
 }
@@ -135,9 +140,9 @@ ${i.phrase}
 /**
  * The entries of sitemap.xml: the home page and every indexable page in both languages. The address is
  * the canonical link of the page (`getAbsoluteLocaleUrl` writes the same one). A date is written only
- * for a Russian page whose plugin file states one; the English pages are drafts that no file dates.
+ * for a page whose plugin file states one: the policy and the terms have a file in each language, so `lastmodEn` may differ.
  */
-export function pageEntries(origin: string, base: string, slugs: readonly string[], lastmod: Readonly<Record<string, string | undefined>>): SitemapEntry[] {
+export function pageEntries(origin: string, base: string, slugs: readonly string[], lastmod: Readonly<Record<string, string | undefined>>, lastmodEn = lastmod): SitemapEntry[] {
   const out: SitemapEntry[] = [];
   for (const slug of ['', ...slugs]) {
     const date = lastmod[slug];
@@ -146,7 +151,7 @@ export function pageEntries(origin: string, base: string, slugs: readonly string
     // The same set as the <link rel="alternate"> tags of Base.astro: both languages and x-default (the Russian page).
     const alternates = [{ hreflang: 'ru', href: ru }, { hreflang: 'en', href: en }, { hreflang: 'x-default', href: ru }];
     out.push({ loc: ru, ...(date ? { lastmod: date } : {}), alternates });
-    out.push({ loc: en, alternates });
+    out.push({ loc: en, ...(lastmodEn[slug] ? { lastmod: lastmodEn[slug] } : {}), alternates });
   }
   return out;
 }

@@ -64,8 +64,9 @@ const posix = (path: string): string => {
 /**
  * Makes a piece of a plugin file readable outside the repository: a relative link becomes a link to the
  * file on GitHub at `ref`, a link to a heading of the same file loses its link, images are dropped.
+ * A file that the site shows as a page of its own (`own`: the file and the address of its page) is linked there.
  */
-export function rewriteLinks(md: string, file: string, ref: string): string {
+export function rewriteLinks(md: string, file: string, ref: string, own: Readonly<Record<string, string>> = {}): string {
   const dir = file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '';
   return md
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
@@ -73,7 +74,8 @@ export function rewriteLinks(md: string, file: string, ref: string): string {
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, text: string, url: string) => {
       if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) return whole;
       const [path, fragment] = url.split('#');
-      return `[${text}](${GITHUB}/blob/${ref}/${posix(dir ? `${dir}/${path}` : path)}${fragment ? `#${fragment}` : ''})`;
+      const to = posix(dir ? `${dir}/${path}` : path);
+      return `[${text}](${own[to] ?? `${GITHUB}/blob/${ref}/${to}`}${fragment ? `#${fragment}` : ''})`;
     });
 }
 

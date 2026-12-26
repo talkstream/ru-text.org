@@ -389,13 +389,3 @@ test.describe('without JavaScript', () => {
     }
   });
 });
-
-// ---------- English ----------
-test('an English page that is not translated says so and names the guide in English; the word «scaffold» is nowhere', async ({ page }) => {
-  for (const path of ['en/', 'en/install/', 'en/how/', 'en/russia/', 'en/b2b/']) {
-    await page.goto(`/${path}`);
-    expect(await page.content(), `/${path}`).not.toMatch(/scaffold/i);
-    await expect(page.locator('main'), `/${path}`).toContainText('Not translated yet. The installation guide in English is INSTALL.en.md on GitHub.');
-    await expect(page.locator('main').getByRole('link', { name: 'INSTALL.en.md' }), `/${path}`).toHaveAttribute('href', 'https://github.com/talkstream/ru-text/blob/main/INSTALL.en.md');
-  }
-});

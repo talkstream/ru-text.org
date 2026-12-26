@@ -4,7 +4,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
@@ -304,6 +304,19 @@ test('check-private: the plugin\'s public names pass, any other ru-text-<word> i
   }
 });
 
+test('check-private: the id of a heading repeats its words and is no name; the same shape anywhere else is a hit', () => {
+  for (const [html, status] of [
+    ['<h2 id="what-ru-text-is">What <span class="nw">ru-text</span> is</h2>\n<h3 class="k" id="what-ru-text-does-not-do">x</h3>', 0],
+    ['<h2 id="a">ru-text-zzz</h2>', 1],
+    ['<p id="ru-text-zzz">x</p>', 1],
+    ['<h2 id="a">x</h2><a href="/x/#what-ru-text-zzz">y</a>', 1],
+  ]) {
+    const root = tmp();
+    writeFileSync(join(root, 'page.html'), html);
+    assert.equal(run('check-private.mjs', ['--root', root]).status, status, html);
+  }
+});
+
 const nbPage = (inner) => `<!doctype html><html lang="ru"><body><h1>Т</h1>${inner}</body></html>`;
 function nbRoot(inner) {
   const root = tmp();
@@ -467,20 +480,27 @@ test('check-seo: with a base the Sitemap line and the links carry it', () => {
 });
 
 // ---------- check-copy ----------
-/** A plugin and a site that agree: every quote, phrase, name and line on the page that carries it, the thought of the site on all. */
+/** A plugin and a site that agree, in both languages: every quote, phrase, name and line on the page that carries it, the thought of the site on all. */
 async function copyFixture() {
   const { QUOTES } = await import('../src/lib/quotes.ts');
   const { PHRASE, LINE, PLATFORM_LABELS, AREAS } = await import('../src/lib/copy.ts');
   const { PAGES, THOUGHT } = await import('../src/lib/pages.ts');
+  const { AREAS_EN, LABELS_EN } = await import('../src/data/en/copy.ts');
   const plugin = tmp();
   const readme = [PHRASE, LINE, ...QUOTES.filter((q) => q.file === 'README.md').map((q) => q.text), ...AREAS.map((a) => a[2].replace(/\.$/, ''))].join('\n\n');
   writeFileSync(join(plugin, 'README.md'), readme);
-  const pages = Object.fromEntries(['', ...PAGES.map((p) => p.slug)].map((p) => [p, [THOUGHT]]));
+  writeFileSync(join(plugin, 'README.en.md'), QUOTES.filter((q) => q.file === 'README.en.md').map((q) => q.text).join('\n\n'));
+  const slugs = ['', ...PAGES.map((p) => p.slug)];
+  const pages = Object.fromEntries([...slugs.map((p) => [p, [THOUGHT.ru]]), ...slugs.map((p) => [p ? `en/${p}` : 'en', [THOUGHT.en]])]);
   for (const q of QUOTES) pages[q.page].push(q.text);
   pages[''].push(PHRASE);
   pages.install.push(PHRASE, ...Object.values(PLATFORM_LABELS));
   pages.how.push(LINE);
   pages.rules.push(...AREAS.flatMap((a) => [a[1], a[2]]));
+  pages.en.push(PHRASE);
+  pages['en/install'].push(PHRASE, ...Object.values(LABELS_EN));
+  pages['en/how'].push(LINE);
+  pages['en/rules'].push(...Object.values(AREAS_EN).flat());
   const build = (change = (html) => html) => {
     const root = tmp();
     for (const [p, texts] of Object.entries(pages)) {
@@ -516,6 +536,11 @@ test('check-copy: each text is looked for on its own page: the phrase, the line,
     ['install', 'OpenClaw', /\/install does not carry the platform «OpenClaw»/],
     ['rules', 'UX-тексты', /\/rules does not carry the area «UX-тексты»/],
     ['support', 'правилами', /\/support does not carry the thought of the site/],
+    ['en', 'Установи', /\/en does not carry the install phrase/],
+    ['en/how', 'Русский', /\/en\/how does not carry the one-line instruction/],
+    ['en/install', 'Notion', /\/en\/install does not carry the platform “Notion”/],
+    ['en/rules', 'Punctuation', /\/en\/rules does not carry the topic “Punctuation”/],
+    ['en/support', 'rules', /\/en\/support does not carry the thought of the site/],
   ]) {
     const r = check(build((html, p) => (p === page ? html.replaceAll(text, 'x') : html)));
     assert.equal(r.status, 1, `${page}: ${text}`);
@@ -524,23 +549,132 @@ test('check-copy: each text is looked for on its own page: the phrase, the line,
 });
 
 test('check-copy: a page that speaks of its own work is red, a red case a phrase; what answers the reader is not', async () => {
-  const { SELF, selfTalk } = await import('../scripts/check-copy.mjs');
+  const { SELF, SELF_EN, selfTalk } = await import('../scripts/check-copy.mjs');
   const { build, check } = await copyFixture();
-  for (const { label, red } of SELF) {
+  for (const [rules, at] of [[SELF, 'support'], [SELF_EN, 'en/support']]) for (const { label, red } of rules) {
     for (const said of [red, red.toUpperCase(), red.replaceAll(' ', '&nbsp;'), red.replace(' ', ' <b>').concat('</b>')]) {
-      assert.ok(selfTalk(`<body><p>${said}.</p></body>`).some((hit) => hit.startsWith(`«${label}»`)), `${label}: ${said}`);
+      assert.ok(selfTalk(`<body><p>${said}.</p></body>`, rules).some((hit) => hit.startsWith(`«${label}»`)), `${label}: ${said}`);
     }
     // On a built page, in its description and in a label for a screen reader the gate turns red too.
-    for (const at of [(h) => `${h}<p>${red}</p>`, (h) => `${h}<ol aria-label="${red}"></ol>`]) {
-      const r = check(build((html, page) => (page === 'support' ? at(html) : html)));
+    for (const put of [(h) => `${h}<p>${red}</p>`, (h) => `${h}<ol aria-label="${red}"></ol>`]) {
+      const r = check(build((html, page) => (page === at ? put(html) : html)));
       assert.equal(r.status, 1, label);
-      assert.match(r.stderr, /\/support\/ speaks of its own work, «/);
+      assert.match(r.stderr, new RegExp(`/${at}/ speaks of its own work, «`));
     }
   }
   assert.equal(selfTalk('<head><title>x</title><meta name="description" content="Здесь собрано всё"></head><body><p>a</p></body>').length, 1);
   for (const ok of ['Явного запрета нет, но это ещё не разрешение.', 'Такие места идут в список «Не&nbsp;проверено».', 'Чего ru-text не проверяет?', 'Нашли неверное правило? Напишите.', 'Не нашли свою программу? Возьмите короткие правила.', 'Данные на 25 декабря 2026 года.', 'Работает в Gemini CLI 0.74.1. Источник: geminicli.com', 'Из 156 ошибок нашёл 141.', '<span class="pending">черновик, на моделях не проверен</span>', '<div class="prose"><p>Команда не проверена</p></div>', 'Отчёт, собранный за ночь', 'Не нужно проверять дважды', 'Как считают балл']) {
     assert.deepEqual(selfTalk(`<body><p>${ok}</p></body>`), [], ok);
   }
+});
+
+test('check-copy: English that answers the reader is no talk of the author', async () => {
+  const { SELF_EN, selfTalk } = await import('../scripts/check-copy.mjs');
+  for (const ok of ['No explicit ban, but this is not yet permission.', 'Such places go to a list called “Not&nbsp;verified”.', 'What does ru-text not check?', 'Found a wrong rule? Write to me.', 'As of 25 December 2026.', 'Installs in Gemini CLI 0.74.1. Source: geminicli.com', 'Of 156 mistakes ru-text found 141.', 'For YandexGPT there are no measurements yet.', 'To have it update by itself, press “Check for updates”.', 'The page “Install” opens in a new tab', '<span class="pending">a draft, not tried on the models</span>', '<div class="prose"><p>We found it</p></div>', 'How the score is calculated']) {
+    assert.deepEqual(selfTalk(`<body><p>${ok}</p></body>`, SELF_EN), [], ok);
+  }
+});
+
+// ---------- check-en ----------
+/** A site of two languages, a page of each slug; `ru` and `en` give what stands in <main> of a page. */
+async function pairFixture() {
+  const { SLUGS } = await import('../scripts/check-en.mjs');
+  const root = tmp();
+  mkdirSync(join(root, 'src/data/en'), { recursive: true });
+  const write = (lang, slug, main, title = 'x') => {
+    const dir = join(root, 'dist', lang === 'en' ? 'en' : '', slug === 'home' ? '' : slug);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="${lang}"><head><title>${title}</title><meta name="description" content="d"></head><body><nav><a href="/" lang="ru">Русский</a></nav><main>${main}</main></body></html>`);
+  };
+  const ru = '<section aria-labelledby="a"><h2 id="a">Раз</h2><p>Первый&nbsp;абзац.</p></section><section aria-labelledby="b"><h2 id="b">Два</h2><p>Второй <b>абзац</b>.</p></section>';
+  const en = '<section aria-labelledby="a"><h2 id="a">One</h2><p>The first paragraph: <span lang="ru">«абзац»</span>.</p></section><section aria-labelledby="b"><h2 id="b">Two</h2><p>The second.</p></section>';
+  for (const s of SLUGS) { write('ru', s, ru, 'Раз'); write('en', s, en); }
+  const check = (...args) => run('check-en.mjs', ['--root', root, ...args]);
+  return { SLUGS, root, write, ru, en, check };
+}
+
+test('check-en: a pair that has not been read is red; read, it is green; the Russian page changes and the English one does not: red, by name', async () => {
+  const { SLUGS, write, ru, en, check } = await pairFixture();
+  assert.equal(check().status, 1);
+  assert.match(check().stderr, /\/how\/: its English page has not been read against it/);
+  assert.equal(check('--read', ...SLUGS).status, 0);
+  assert.equal(check().status, 0, check().stderr);
+  // What no reader sees moves nothing: the kind of a space, a tag inside a line, the mark of a draft.
+  write('ru', 'how', ru.replace('&nbsp;', ' ').replace('<b>абзац</b>', 'абзац').replace('</section>', '<p><span class="pending">черновик</span></p></section>'), 'Раз');
+  assert.equal(check().status, 0, check().stderr);
+  for (const [changed, title, says] of [
+    [ru.replace('Второй', 'Другой'), 'Раз', /«Другой абзац\.»/],
+    [ru.replace('<p>Первый&nbsp;абзац.</p>', ''), 'Раз', /1 gone/],
+    [ru.replace('Раз</h2><p>Первый&nbsp;абзац.', 'Первый&nbsp;абзац.</h2><p>Раз'), 'Раз', /the order/],
+    [ru, 'Другое название', /«Другое название»/],
+    [`${ru}<p>Третий.</p><p>Четвёртый.</p>`, 'Раз', /«Третий\.» and 1 more/],
+    [`${ru}<ol aria-label="Правки"></ol>`, 'Раз', /«Правки»/],
+  ]) {
+    write('ru', 'how', changed, title);
+    const r = check();
+    assert.equal(r.status, 1, changed);
+    assert.match(r.stderr, /FAIL \/how\/ has changed and \/en\/how\/ has not been read against it since/);
+    assert.match(r.stderr, says);
+    assert.equal(r.stderr.trim().split('\n').length, 1, 'only the page that has changed is named');
+  }
+  // It cannot be written down as read while the English text is the same, unless somebody says that nothing had to change.
+  const refused = check('--read', 'how');
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /how: the Russian page has changed and the English one is word for word the same/);
+  assert.equal(check().status, 1);
+  assert.equal(check('--read', 'how', '--same').status, 0);
+  assert.equal(check().status, 0);
+  write('ru', 'how', ru, 'Раз');
+  write('en', 'how', en.replace('The second.', 'The other.'));
+  assert.equal(check('--read', 'how').status, 0);
+  assert.equal(check().status, 0);
+  // The English text alone may be improved at any time.
+  write('en', 'how', en.replace('The second.', 'The better one.'));
+  assert.equal(check().status, 0);
+});
+
+test('check-en: a page without its English one, a section left out or moved, Russian that is not said to be Russian', async () => {
+  const { SLUGS, root, write, ru, en, check } = await pairFixture();
+  assert.equal(check('--read', ...SLUGS).status, 0);
+  for (const [main, says] of [
+    [en.replace(/<section aria-labelledby="b">[\s\S]*/, ''), /\/en\/how\/ has no section «b»/],
+    [en.replace(/(<section aria-labelledby="a">[\s\S]*?<\/section>)([\s\S]*)/, '$2$1'), /\/en\/how\/ has no section «b» in its place/],
+    [en.replace(' lang="ru"', ''), /\/en\/how\/: Russian outside lang="ru": ««абзац»»/],
+    [en.replace(' lang="ru"', ' lang="en"'), /Russian outside lang="ru"/],
+    [`${en}<p>Забыли перевести.</p>`, /«Забыли перевести\.»/],
+    [`${en}<ol aria-label="Правки"></ol>`, /«Правки»/],
+    [`${en}<div lang="ru"><p>да</p></div><p>и нет</p>`, /«и нет»/],
+  ]) {
+    write('en', 'how', main);
+    const r = check();
+    assert.equal(r.status, 1, main);
+    assert.match(r.stderr, says);
+  }
+  // A number is a fact: it may be written the way of the language, it may not be another one or stand once where the Russian page has it twice.
+  for (const [ruText, enText, says] of [
+    ['Цена 10&#8239;000&#xA0;₽, 7,5&nbsp;балла, 10–15&nbsp;минут.', 'RUB 10,000, 7.5 points, 10 to 15 minutes, as of 2026.', null],
+    ['Срок 10&nbsp;дней.', 'It takes ten days.', /\/en\/how\/ lacks numbers of \/how\/: 10$/m],
+    ['Цена 60&nbsp;000&nbsp;₽ за 10&nbsp;дней.', 'RUB 50,000, 10 days.', /lacks numbers of \/how\/: 60000$/m],
+    ['До 15&nbsp;человек, 15&nbsp;минут.', 'Up to 15 people.', /lacks numbers of \/how\/: 15$/m],
+  ]) {
+    write('ru', 'how', `${ru}<p>${ruText}</p>`, 'Раз');
+    write('en', 'how', `${en}<p>${enText}</p>`);
+    assert.equal(check('--read', 'how').status, 0);
+    const r = check();
+    assert.equal(r.status, says ? 1 : 0, r.stderr);
+    if (says) assert.match(r.stderr, says);
+  }
+  write('ru', 'how', ru, 'Раз');
+  write('en', 'how', `${en}<section aria-labelledby="thai"><h2 id="thai">x</h2></section>`);
+  assert.equal(check('--read', 'how').status, 0);
+  assert.equal(check().status, 0, 'an English page may have a section more');
+  write('en', 'how', en, 'Как это работает');
+  assert.match(check().stderr, /Russian outside lang="ru": «Как это работает»/);
+  renameSync(join(root, 'dist/en/how'), join(root, 'dist/en/gone'));
+  assert.match(check().stderr, /\/en\/how\/ is not built: every Russian page has an English one/);
+  assert.equal(check('--read', 'how').status, 1);
+  assert.equal(check('--read').status, 2);
+  assert.match(check('--read', 'nowhere').stderr, /there is no nowhere/);
 });
 
 test('check-copy: an inline span (the unbroken «ru-text») is no space, so a lost space next to it is caught', async () => {

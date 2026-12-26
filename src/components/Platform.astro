@@ -1,20 +1,28 @@
 ---
 // One platform of /install/: a line that opens (Fold.astro), the terms first, then the steps, then where it works and the source.
 import Fold from './Fold.astro';
+import { LABELS_EN } from '../data/en/copy';
+import { CHECKS_EN } from '../data/en/install-checks';
 import { CHECKS, CHECKED_ON } from '../data/install-checks';
 import type { INSTALL_ANCHORS } from '../lib/anchors';
 import { PLATFORM_LABELS } from '../lib/copy';
 import { hostOf, ruDate } from '../lib/format';
 import { OUTSIDE } from '../lib/links';
+import { localeOf } from '../lib/locale';
+import { longDate } from '../lib/roadmap';
 
 interface Props { id: (typeof INSTALL_ANCHORS)[number]; way: string; name?: string }
-const { id, way, name = PLATFORM_LABELS[id] } = Astro.props;
-const c = CHECKS[id];
+const en = localeOf(Astro.currentLocale) === 'en';
+const { id, way, name = en ? LABELS_EN[id] : PLATFORM_LABELS[id] } = Astro.props;
+// What ran and where it is written is one for both languages; the words are not.
+const c = en ? { ...CHECKS[id], ...CHECKS_EN[id] } : CHECKS[id];
 // The second page of one host is named by its own last word, so two links never read alike.
 const source = (u: string, i: number) => c.named ?? (c.sources.slice(0, i).some((v) => hostOf(v) === hostOf(u)) ? u.split('/').pop() : hostOf(u));
 ---
 <Fold id={id} name={name} way={way}>
-  <p><strong>Условия.</strong> {c.terms}</p>
+  <p><strong>{en ? 'Cost and access.' : 'Условия.'}</strong> {c.terms}</p>
   <slot />
-  <p class="label">{c.ran && `${c.answered ? 'Работает' : 'Ставится'} в\u00A0${c.ran}. `}{c.note && `${c.note} `}{c.sources.length > 1 ? 'Источники' : 'Источник'}: {c.sources.map((u, i) => <>{i ? ', ' : ''}<a href={u} {...OUTSIDE}>{source(u, i)}</a></>)}. <span class="nw">Данные на&nbsp;{ruDate(CHECKED_ON)}&nbsp;года.</span></p>
+  {en
+    ? <p class="label">{c.ran && `${c.answered ? 'Works' : 'Installs'} in ${c.ran}. `}{c.note && `${c.note} `}{c.sources.length > 1 ? 'Sources' : 'Source'}: {c.sources.map((u, i) => <>{i ? ', ' : ''}<a href={u} {...OUTSIDE}>{source(u, i)}</a></>)}. <span class="nw">As of {longDate(CHECKED_ON, 'en')}.</span></p>
+    : <p class="label">{c.ran && `${c.answered ? 'Работает' : 'Ставится'} в\u00A0${c.ran}. `}{c.note && `${c.note} `}{c.sources.length > 1 ? 'Источники' : 'Источник'}: {c.sources.map((u, i) => <>{i ? ', ' : ''}<a href={u} {...OUTSIDE}>{source(u, i)}</a></>)}. <span class="nw">Данные на&nbsp;{ruDate(CHECKED_ON)}&nbsp;года.</span></p>}
 </Fold>

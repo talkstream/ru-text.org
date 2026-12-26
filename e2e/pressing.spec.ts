@@ -5,10 +5,12 @@
 //   →  after the words   another page of the site        a thin line in its place inside a sentence
 //   ↗  after the words   another site, in a new tab      the same
 //   ↓                    only in the contents of /rules/ and /ai-text/
-// Every place of every Russian page that can be pressed is read here: its look, the side of its mark and what it does.
+// Every place of every page that can be pressed, in both languages, is read here: its look, the side of its mark and what it does.
 import { test, expect, type Page } from '@playwright/test';
 
 const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/', 'dashboard/', '404.html'];
+/** Both versions of the site: the law does not know the language of a page. */
+const BOTH = [...RU, ...RU.filter((p) => p !== '404.html').map((p) => `en/${p}`)];
 const go = async (page: Page, path: string) => { await page.goto(`/${path}`); await page.evaluate(() => document.fonts.ready); };
 /** Everything a page has is laid open: the ways that are not chosen, the lines that are shut. */
 const unfold = (page: Page) => page.evaluate(() => {
@@ -37,15 +39,15 @@ const places = (page: Page): Promise<Place[]> => page.evaluate(() => [...documen
   const red = e.matches('.btn--primary');
   const contents = Boolean(e.closest('.contents'));
   const text = (e.innerText ?? '').replace(/\s+/g, ' ').trim();
-  const tab = a.target === '_blank' && /\bnoopener\b/.test(a.rel) && document.getElementById(a.getAttribute('aria-describedby') ?? '')?.textContent?.replace(/\s/g, ' ') === 'откроется в новой вкладке';
+  const tab = a.target === '_blank' && /\bnoopener\b/.test(a.rel) && document.getElementById(a.getAttribute('aria-describedby') ?? '')?.textContent?.replace(/\s/g, ' ') === (document.documentElement.lang === 'en' ? 'opens in a new tab' : 'откроется в новой вкладке');
   const same = !a.target && !a.getAttribute('aria-describedby');
   // In a sentence, or in a row of links parted by commas, a link has the line; alone on its line it has the mark.
   const alone = line ? !(e.closest('p, li, td, dd, .lead')?.textContent ?? '').replace(e.textContent ?? '', '').trim() : false;
   const law: Record<string, () => string> = {
     open: () => (sign === 'fold' && side === 'before' ? '' : 'a line that opens has › before its name'),
     choose: () => (sign === 'ring' ? '' : 'a choice has the ring before its words'),
-    copy: () => (sign === 'copy' && side === 'before' && button && /^Скопировать /.test(text) ? '' : 'a button that copies has the sheets and says «Скопировать…»'),
-    mail: () => (sign !== 'none' ? 'an address of mail has no mark' : !same ? 'mail opens no tab' : button ? (/^Написать на \S+@\S+$/.test(text) ? '' : 'the button of mail has a verb') : line ? '' : 'an address of mail has the line'),
+    copy: () => (sign === 'copy' && side === 'before' && button && /^(Скопировать|Copy) /.test(text) ? '' : 'a button that copies has the sheets and says «Скопировать…»'),
+    mail: () => (sign !== 'none' ? 'an address of mail has no mark' : !same ? 'mail opens no tab' : button ? (/^(Написать на|Write to) \S+@\S+$/.test(text) ? '' : 'the button of mail has a verb') : line ? '' : 'an address of mail has the line'),
     site: () => (!tab ? 'another site: a new tab, noopener, and the words about the tab' : button ? (red && sign === 'out' && side === 'after' ? '' : 'a red button that leaves has ↗ after its words') : line ? (sign === 'none' ? (alone ? 'alone on its line a link has ↗, not a line' : '') : 'a line and an arrow together') : sign === 'out' && side === 'after' ? '' : 'another site has ↗ after the words'),
     page: () => (!same ? 'a page of the site opens in this tab' : button ? (red && sign === 'none' ? '' : 'a button to a page is red and has no mark') : e.matches('.choice') ? '' : line ? (sign === 'none' ? (alone ? 'alone on its line a link has →, not a line' : '') : 'a line and an arrow together') : sign === 'on' && side === 'after' ? '' : 'another page has → after the words'),
     here: () => (e.matches('.choice, .spot') ? '' : contents && sign === 'down' && side === 'after' ? '' : 'only the contents of a long page lead down the same page'),
@@ -59,7 +61,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await page.setViewportSize({ width, height });
     const wrong: string[] = [];
     const count = new Map<string, number>();
-    for (const path of RU) {
+    for (const path of BOTH) {
       await go(page, path);
       await unfold(page);
       const all = await places(page);
@@ -79,7 +81,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
 }
 
 test('an arrow is a link: no arrow is written or drawn anywhere else in a text', async ({ page }) => {
-  for (const path of RU) {
+  for (const path of BOTH) {
     await go(page, path);
     await unfold(page);
     const found = await page.evaluate(() => {
@@ -150,7 +152,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
 
 test('a link carries the name of the place it leads to: the reader lands on the words he pressed', async ({ page }) => {
   const links = new Map<string, Set<string>>();
-  for (const path of RU) {
+  for (const path of BOTH) {
     await go(page, path);
     await unfold(page);
     for (const [text, to] of await page.locator('main a.go').evaluateAll((as) => as.map((a) => [a.textContent!.replace(/\s+/g, ' ').trim(), (a as HTMLAnchorElement).pathname + (a as HTMLAnchorElement).hash, (a as HTMLAnchorElement).origin === location.origin] as const).filter(([, , here]) => here).map(([t, h]) => [t, h]))) links.set(to, (links.get(to) ?? new Set()).add(text));
@@ -167,7 +169,7 @@ test('a link carries the name of the place it leads to: the reader lands on the 
       return (at.matches('li') ? at.querySelector('h3') : at.matches('tr') ? at.querySelector('th') : at)?.textContent ?? '';
     });
     const stems = (s: string) => (s.toLowerCase().replace(/\u00ad/g, '').replace(/ё/g, 'е').match(/[\p{L}\d]{3,}/gu) ?? []).map((w) => w.slice(0, 5));
-    const has = new Set(stems(to === '/' ? 'Главная' : place));
+    const has = new Set(stems(to === '/' ? 'Главная' : to === '/en/' ? 'Home' : place));
     for (const t of texts) if (!stems(t).some((w) => has.has(w))) wrong.push(`«${t}» → ${to}: «${place.replace(/\s+/g, ' ').trim().slice(0, 60)}»`);
   }
   expect(wrong).toEqual([]);

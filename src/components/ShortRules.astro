@@ -4,6 +4,8 @@
 import Code from './Code.astro';
 import Copy from './Copy.astro';
 import { CHAT_RULES } from '../data/chat-rules';
+import { localeOf } from '../lib/locale';
+const en = localeOf(Astro.currentLocale) === 'en';
 ---
-<Copy from="chat-rules" label="Скопировать правила" />
-<div class="nojs"><Code text={CHAT_RULES.text} prose boxed /></div>
+<Copy from="chat-rules" label={en ? 'Copy the rules' : 'Скопировать правила'} />
+<div class="nojs" lang={en ? 'ru' : undefined}><Code text={CHAT_RULES.text} prose boxed /></div>

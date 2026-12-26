@@ -16,6 +16,11 @@ const CHOICES = ['ChatGPT', 'Claude', '«Алиса», ГигаЧат, DeepSeek'
 const WAYS = ['chatgpt', 'claude', 'chat', 'agent'] as const;
 /** The fifth answer: a ring on /install/, on the home page a link that leads to it. */
 const OTHER = 'Другая программа';
+/** The same block in both languages. */
+const WORDS = {
+  ru: { choices: CHOICES, other: OTHER, ask: 'Где вы пишете?', steps: ['1. Где вы пишете?', '2. Добавьте правила', '3. Проверьте'], add: 'Добавить в ChatGPT', failed: 'Карточка не открылась или нет «+»', different: 'Ответ не сошёлся' },
+  en: { choices: ['ChatGPT', 'Claude', 'Alice, GigaChat, DeepSeek', 'Claude Code, Codex, Cursor'], other: 'Another program', ask: 'Where do you write?', steps: ['1. Where do you write?', '2. Add the rules', '3. Check that it works'], add: 'Add to ChatGPT', failed: 'The card did not open, or there is no “+”', different: 'The answer does not match' },
+} as const;
 const go = async (page: Page, path: string) => { await page.goto(`/${path}`); await page.evaluate(() => document.fonts.ready); };
 
 // ---------- 1. The button ----------
@@ -27,11 +32,11 @@ for (const width of [320, 344, 360, 375, 390, 601, 768, 1120, 1440]) {
       const en = path.startsWith('en/');
       const cta = page.locator(CTA);
       await expect(cta, path).toHaveCount(1);
-      await expect(cta, path).toHaveText(en ? 'Install' : 'Подключить ru-text');
+      await expect(cta, path).toHaveText(en ? 'Install ru-text' : 'Подключить ru-text');
       // Where the row is narrow the first word is enough: the mark beside it says the rest.
-      expect(await cta.evaluate((a) => (a as HTMLElement).innerText.replace(/\s/g, ' ')), path).toBe(en ? 'Install' : width < 1024 ? 'Подключить' : 'Подключить ru-text');
+      expect(await cta.evaluate((a) => (a as HTMLElement).innerText.replace(/\s/g, ' ')), path).toBe(width < 1024 ? (en ? 'Install' : 'Подключить') : en ? 'Install ru-text' : 'Подключить ru-text');
       // On /install/ itself the link carries the choice: a plain one would only load the same page again.
-      expect(await cta.evaluate((a) => (a as HTMLAnchorElement).pathname + (a as HTMLAnchorElement).hash), path).toBe(en ? '/en/install/' : path === 'install/' ? '/install/#way-chatgpt' : '/install/');
+      expect(await cta.evaluate((a) => (a as HTMLAnchorElement).pathname + (a as HTMLAnchorElement).hash), path).toBe(`${en ? '/en' : ''}/install/${/^(en\/)?install\/$/.test(path) ? '#way-chatgpt' : ''}`);
       const seen = await page.evaluate(async (sel) => {
         const out: Record<string, number | boolean>[] = [];
         const end = document.documentElement.scrollHeight - innerHeight;
@@ -132,17 +137,19 @@ for (const [width, height, most] of [[1440, 900, 11], [390, 844, 8]] as const) {
 test('4. «Где вы пишете?» stands on the home page and on /install/ only, with the same four answers in one order; /install/ has the fifth, «Другая программа»', async ({ page }) => {
   for (const path of ALL) {
     await go(page, path);
-    const here = ['', 'install/'].includes(path);
+    const w = WORDS[path.startsWith('en/') ? 'en' : 'ru'];
+    const steps = path.endsWith('install/');
+    const here = steps || ['', 'en/'].includes(path);
     await expect(page.locator('main [role="group"]'), `/${path}`).toHaveCount(here ? 1 : 0);
     await expect(page.locator('main select, main .picker'), `/${path}`).toHaveCount(0);
     if (!here) continue;
-    await expect(page.locator('#choices button'), `/${path}`).toHaveText(path ? [...CHOICES, OTHER] : CHOICES);
+    await expect(page.locator('#choices button'), `/${path}`).toHaveText(steps ? [...w.choices, w.other] : [...w.choices]);
     // The home page asks and gives a button; the three numbered steps are on /install/.
-    expect(await page.locator('.start .title:visible').allInnerTexts(), `/${path}`).toEqual(path ? ['1. Где вы пишете?', '2. Добавьте правила', '3. Проверьте'] : ['Где вы пишете?']);
+    expect(await page.locator('.start .title:visible').allInnerTexts(), `/${path}`).toEqual(steps ? w.steps : [w.ask]);
     // What leads away is the red button, on the home page the way to the fifth answer too; the help is a line that opens at its step.
     const texts = (sel: string) => page.locator(sel).evaluateAll((es) => es.map((e) => (e as HTMLElement).innerText.replace(/\s/g, ' ').trim()));
-    expect(await texts('.start a:visible'), `/${path}`).toEqual(path ? ['Добавить в ChatGPT'] : ['Добавить в ChatGPT', OTHER]);
-    expect(await texts('.start summary:visible'), `/${path}`).toEqual(path ? ['Карточка не открылась или нет «+»', 'Ответ не сошёлся'] : ['Карточка не открылась или нет «+»']);
+    expect(await texts('.start a:visible'), `/${path}`).toEqual(steps ? [w.add] : [w.add, w.other]);
+    expect(await texts('.start summary:visible'), `/${path}`).toEqual(steps ? [w.failed, w.different] : [w.failed]);
   }
 });
 
@@ -319,7 +326,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
   test(`7. every address inside the site lands clear of the header, at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const to = new Set<string>();
-    for (const path of RU) {
+    for (const path of ALL) {
       await page.goto(`/${path}`);
       for (const h of await page.locator('a[href*="#"]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).pathname + (a as HTMLAnchorElement).hash).filter((h, i) => (as[i] as HTMLAnchorElement).origin === location.origin))) if (!/#(main|way-)/.test(h) && h.includes('#')) to.add(h);
     }

@@ -1,0 +1,9 @@
+---
+// Words of a Russian request on an English page, and what they mean: “Верни как было” (“Put it back as it was”).
+import { nwParts } from '../lib/format';
+interface Props { t: string; en: string }
+const { t, en } = Astro.props;
+/** The name of a skill stays on one line in both languages. */
+const whole = (s: string) => nwParts(s).map((q, i) => ({ q, nw: i % 2 === 1 }));
+---
+“<span lang="ru">{whole(t).map((p) => (p.nw ? <span class="nw">{p.q}</span> : p.q))}</span>” (“{whole(en).map((p) => (p.nw ? <span class="nw">{p.q}</span> : p.q))}”)

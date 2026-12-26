@@ -19,7 +19,7 @@ const link = (slug: Slug) => ({ href: getRelativeLocaleUrl(locale, `${slug}/`), 
         <img class="when-light" src={light} width="132" height="26" alt="ru-text" />
         <img class="when-dark" src={night} width="132" height="26" alt="" />
       </a>
-      {ru && <p class="site-footer__thought"><Name text={THOUGHT} /></p>}
+      <p class="site-footer__thought"><Name text={THOUGHT[locale]} /></p>
     </div>
     <nav class="site-footer__nav" aria-label={ru ? 'Подвал' : 'Footer'}>
       {FOOTER.map((g) => (

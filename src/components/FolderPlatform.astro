@@ -5,7 +5,9 @@
 import CodeBox from './CodeBox.astro';
 import Paths from './Paths.astro';
 import Platform from './Platform.astro';
+import { PHRASE_EN } from '../data/en/copy';
 import { PHRASE, PLATFORM_LABELS } from '../lib/copy';
+import { localeOf } from '../lib/locale';
 import { COMMANDS, SHARED, TSV_PLATFORM, copyTo, onWindows, pathsFor } from '../lib/install-facts';
 import { loadInstallPaths } from '../lib/install-paths';
 import { REPO } from '../lib/site';
@@ -14,6 +16,7 @@ import { OUTSIDE } from '../lib/links';
 export type Folder = 'cursor' | 'copilot' | 'antigravity' | 'windsurf' | 'continue' | 'cline' | 'junie';
 interface Props { id: Folder; way: string; name?: string }
 const { id, way, name } = Astro.props;
+const en = localeOf(Astro.currentLocale) === 'en';
 const rows = loadInstallPaths();
 const user = pathsFor(rows, TSV_PLATFORM[id] as string, 'user');
 const project = pathsFor(rows, TSV_PLATFORM[id] as string, 'project');
@@ -26,6 +29,36 @@ if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/sk
   if (!xs.includes(x)) throw new Error(`install-paths.tsv no longer names ${x} for Cursor: read the documentation again and mend the words`);
 }
 ---
+{en ? (
+  <Platform id={id} way={way} name={name}>
+    {id === 'antigravity' && (
+      <>
+        <p>The command installs all three skills. Run it again to update.</p>
+        <CodeBox text={COMMANDS.antigravity.join('\n')} label="Copy the command" />
+      </>
+    )}
+    {id === 'cursor' && <p>Since 30&nbsp;November 2026 Cursor has been called Grok Build.</p>}
+    {id === 'windsurf' && <p>Windsurf is now called Devin Desktop.</p>}
+    {inside && <p>{PLATFORM_LABELS[id]} reads skills only from the folders of a project: <Paths xs={project} />.</p>}
+    <p>{inside
+      ? `Open the project you need, send the agent this sentence (“${PHRASE_EN}”) and ask it to put the skill there:`
+      : id === 'antigravity' ? `Or send the agent this sentence (“${PHRASE_EN}”):` : `Send the agent this sentence (“${PHRASE_EN}”):`}</p>
+    <CodeBox text={PHRASE} prose label="Copy the sentence" lang="ru" />
+    {id === 'cursor'
+      ? <>
+          <p>Ask it to put the skill into <code>{SHARED}</code>: both the app and the terminal program read that folder. For one project, use <code>.agents/skills</code>, which the app reads.</p>
+          <p>Only the app reads the former folders <code>~/.cursor/skills</code> and <code>.cursor/skills</code>; the terminal program does not see them.</p>
+          <p><span class="nw">ru-text</span> is not in the <a href="https://cursor.com/marketplace" {...OUTSIDE}>Cursor marketplace</a>.</p>
+        </>
+      : !inside && <p>{user.length > 1 ? 'Skill folders' : 'The skill folder'} for all projects: <Paths xs={user} />. For one project: <Paths xs={project} />.</p>}
+    {id === 'windsurf' && <p>The former folder, <code>.windsurf/skills</code>, is also read.</p>}
+    {id === 'junie' && <p>Junie CLI reads the <code>.agents/skills</code> folder inside a project only if the project is trusted. In the editor, put the skill into <code>.junie/skills</code>.</p>}
+    <h4 class="h3">The agent got it wrong, or there is no agent</h4>
+    <p>Copy the skill folder yourself. On macOS and Linux{inside && ', in the project folder'}:</p>
+    <CodeBox text={copyTo(folder).join('\n')} label="Copy the commands" />
+    <p>On Windows, download <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> from GitHub</a> and put the folder <code>skills\<span class="nw">ru-text</span></code> into <code>{onWindows(folder)}</code>{inside && ' of the project'}. If there is no such folder, create it.</p>
+  </Platform>
+) : (
 <Platform id={id} way={way} name={name}>
   {id === 'antigravity' && (
     <>
@@ -54,3 +87,4 @@ if (id === 'cursor') for (const [xs, x] of [[user, SHARED], [user, '~/.cursor/sk
   <CodeBox text={copyTo(folder).join('\n')} label="Скопировать команды" />
   <p>В&nbsp;Windows скачайте <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> с&nbsp;GitHub</a> и&nbsp;положите папку <code>skills\<span class="nw">ru-text</span></code> в&nbsp;<code>{onWindows(folder)}</code>{inside && ' проекта'}. Нет такой папки&nbsp;— создайте.</p>
 </Platform>
+)}

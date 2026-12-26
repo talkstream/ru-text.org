@@ -1,0 +1,218 @@
+---
+// Installation in English (src/pages/install.astro): the same steps, platforms and commands. What the plugin's INSTALL.en.md says of a platform and
+// this page says of it are the same facts; the commands come from one list (src/lib/install-facts.ts).
+import Base from '../../layouts/Base.astro';
+import Page from '../../components/Page.astro';
+import Sec from '../../components/Sec.astro';
+import ShortRules from '../../components/ShortRules.astro';
+import CodeBox from '../../components/CodeBox.astro';
+import Cmd from '../../components/Cmd.astro';
+import Fold from '../../components/Fold.astro';
+import FolderPlatform from '../../components/FolderPlatform.astro';
+import Platform from '../../components/Platform.astro';
+import Ru from '../../components/Ru.astro';
+import Start from '../../components/Start.astro';
+import { LABELS_EN as L, PHRASE_EN } from '../../data/en/copy';
+import { INSTALL_ANCHORS } from '../../lib/anchors';
+import { PHRASE } from '../../lib/copy';
+import { enNumber } from '../../lib/format';
+import { pluginDir } from '../../lib/install-paths';
+import { contextKb } from '../../lib/plugin-facts';
+import { COMMANDS, ADDRESSES, RELEASE_FEED, SHARED, onWindows } from '../../lib/install-facts';
+import { RELEASE, TOKENS } from '../../data/install-checks';
+import { OUTSIDE } from '../../lib/links';
+import { SEO, title } from '../../lib/pages';
+import { CHATGPT_CARD, CLAUDE_PLUGINS, REPO, repoFile } from '../../lib/site';
+
+const seo = SEO.install.en;
+const nl = (xs: readonly string[]) => xs.join('\n');
+const context = contextKb(pluginDir());
+/** «1,3» of the shared facts, with the point of English. */
+const kb = (n: string | number) => String(n).replace(',', '.');
+const CURSOR = `${L.cursor} (now Grok Build)`;
+// How each platform takes the skill: the second half of its line.
+const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
+  'claude-code': 'a sentence or two commands',
+  'claude-ai': 'three steps in the settings',
+  chatgpt: 'a card in the directory; in Codex CLI, two commands',
+  cursor: 'a sentence or a folder',
+  copilot: 'a sentence or a folder',
+  gemini: 'one command',
+  antigravity: 'one command',
+  windsurf: 'a sentence or a folder',
+  continue: 'a sentence inside a project',
+  cline: 'a sentence or a folder',
+  junie: 'a sentence or a folder',
+  openclaw: 'one command',
+  notion: 'a skill page, or Claude Code',
+};
+---
+<Base title={seo.title} locale="en" path="install/" description={seo.description}>
+  <Sec id="h-install" heading={title('install', 'en').replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>
+    <Fragment slot="lead"><span class="nw">ru-text</span> is a skill for your AI: rules for Russian text. It is free, and there is no separate sign-up.</Fragment>
+    <Start check>
+      <Fragment slot="other">
+        <FolderPlatform id="copilot" way={WAY.copilot} />
+        <Platform id="gemini" way={WAY.gemini}>
+          <CodeBox text={nl(COMMANDS.gemini)} label="Copy the command" />
+          <p>The command asks whether you trust the folder and agree to the installation. Answer “y”. To update: <Cmd c={COMMANDS.geminiUpdate[0]} />.</p>
+        </Platform>
+        <FolderPlatform id="antigravity" way={WAY.antigravity} />
+        <FolderPlatform id="windsurf" way={WAY.windsurf} />
+        <FolderPlatform id="continue" way={WAY.continue} />
+        <FolderPlatform id="cline" way={WAY.cline} />
+        <FolderPlatform id="junie" way={WAY.junie} />
+        <Platform id="openclaw" way={WAY.openclaw}>
+          <CodeBox text={nl(COMMANDS.openclaw)} label="Copy the command" />
+          <p>Write the name of the skill together with the name of its owner: the <a href={ADDRESSES.clawhub} {...OUTSIDE}>ClawHub</a> catalogue has several skills called <span class="nw">ru-text</span>. To update: <Cmd c={COMMANDS.openclawUpdate[0]} />.</p>
+        </Platform>
+        <Platform id="notion" way={WAY.notion}>
+          <h4 class="h3">A skill for Notion Agent</h4>
+          <ol class="list">
+            <li>Copy <a href={ADDRESSES.notionTemplate} {...OUTSIDE}>the text of the skill</a> to a new page in Notion.</li>
+            <li>In the page menu (three dots) choose “Use with AI”, then “Use as AI skill”.</li>
+            <li>Select some text and choose <span class="nw">ru-text</span>, or type “/” in a chat with Notion Agent.</li>
+          </ol>
+          <h4 class="h3">Through Claude Code</h4>
+          <p>Install <span class="nw">ru-text</span> in Claude Code:</p>
+          <CodeBox text={nl(COMMANDS.claudeTerminal)} label="Copy the commands" />
+          <p>Then connect <a href="https://developers.notion.com/guides/mcp/get-started-with-mcp" {...OUTSIDE}>Notion</a> to Claude Code and ask it to read and edit pages.</p>
+        </Platform>
+        <Fold id="another-chat" name="Another chat" way="the short rules, no installation">
+          <p>Use the short rules: paste them into the chat and put your text under them. They need no installation; in a new chat paste them again. Skip step 3: the answer will have no rule numbers.</p>
+          <ShortRules />
+        </Fold>
+      </Fragment>
+    </Start>
+  </Sec>
+
+  <div class="container plats" id="chosen">
+    <h2 class="headline" id="h-chosen">In detail: Claude Code, Claude, ChatGPT, Cursor</h2>
+    <div>
+      <Platform id="claude-code" way={WAY['claude-code']}>
+        <p>Send the agent this sentence (“{PHRASE_EN}”), and it will do that itself:</p>
+        <CodeBox text={PHRASE} prose label="Copy the sentence" lang="ru" />
+        <p>The commands install a plugin, a set of three skills: <span class="nw">ru-text</span>, <span class="nw">ru-check</span> and <span class="nw">ru-score</span>. It is updated as a whole. One installation works in the terminal, in VS Code, in JetBrains and in the Claude Desktop app.</p>
+        <h4 class="h3">In the terminal</h4>
+        <CodeBox text={nl(COMMANDS.claudeTerminal)} label="Copy the commands" />
+        <h4 class="h3">Inside a session</h4>
+        <p>Enter them one at a time.</p>
+        <CodeBox text={nl(COMMANDS.claudeSession)} label="Copy the commands" />
+        <h4 class="h3">In the Claude Desktop app</h4>
+        <p>Press “+” by the input field and choose “Add plugins”. If there is no such item, open “Plugins”, then “Browse plugins”. Add the marketplace <code>talkstream/<span class="nw">ru-text</span></code> with the terminal command first: the app reads the same settings.</p>
+        <h4 class="h3">Pin a version</h4>
+        <p>Add a hash sign, the letter v and the number of the release to the address. New releases will not arrive.</p>
+        <CodeBox text={nl(COMMANDS.claudePin)} label="Copy the commands" />
+        <h4 class="h3">Share it with a team</h4>
+        <p>Run these commands in the project folder and commit the file <code>.claude/settings.json</code> to git. The plugin will be switched on for everyone, but each person has to download it: your colleagues run the second command once on their own computers.</p>
+        <CodeBox text={nl(COMMANDS.claudeTeam)} label="Copy the commands" />
+        <p>In Team and Enterprise organisations an administrator can install the plugin for everyone at once through <a href="https://code.claude.com/docs/en/plugins/org" {...OUTSIDE}>managed settings</a>.</p>
+        <h4 class="h3">Cloud sessions</h4>
+        <p>The plugin on your computer does not carry over to them. Add <span class="nw">ru-text</span> to your claude.ai account: on the <a href={CLAUDE_PLUGINS} {...OUTSIDE}>plugins page</a> press “Add”, then “Add marketplace”, and enter <code>talkstream/<span class="nw">ru-text</span></code>. Then start a new cloud session.</p>
+        <h4 class="h3">WSL</h4>
+        <p>In the Claude Desktop app <a href="https://code.claude.com/docs/en/desktop-wsl" {...OUTSIDE}>plugins are not available</a> in WSL sessions. In a terminal inside WSL try the commands for Linux.</p>
+        <h4 class="h3">How much context it takes</h4>
+        <p>Context is what a model keeps in memory during one session; it is counted in tokens. Before a call the three skills take about {TOKENS.before} tokens. The request <Ru t="вычитай" en="proofread" /> adds about {TOKENS.call} tokens plus the reference files it needs; <Ru t="Прогони ru-text" en="Run ru-text" />, about {enNumber(TOKENS.full)} plus all the reference files. These are the numbers of version {RELEASE}; yours may be one and a half times higher. The command <code>claude plugin details <span class="nw">ru-text</span></code> shows your own numbers; it does not count the reference files. In kilobytes: before a call, {kb(context.before)}; a proofread, {kb(context.call + context.index)} plus the reference files for the task; the full check, {kb(context.full)} to {kb(context.fullMost)} with the reference files.</p>
+        <h4 class="h3">Which model runs the full check</h4>
+        <p>The latest Sonnet, at the level <code>effort: medium</code>, as <a href={repoFile('skills/ru-check/SKILL.md')} {...OUTSIDE}>SKILL.md</a> of the <span class="nw">ru-check</span> skill says. If you have no access to Sonnet, switch to the latest Opus: <code>/model opus</code>.</p>
+        <h4 class="h3">Updating</h4>
+        <p>To turn on automatic updates, type <code>/plugin</code>, open “Marketplaces” and choose <span class="nw">ru-text</span>. To update manually, run two commands and restart Claude Code.</p>
+        <CodeBox text={nl(COMMANDS.claudeUpdate)} label="Copy the commands" />
+        <h4 class="h3">If you installed it earlier</h4>
+        <p>The <code>claude-community</code> catalogue still has version 2.0.1, and the catalogue itself is closing. If your skill came from there, remove it with <code>claude plugin uninstall <span class="nw">ru-text</span>@claude-community</code> and install it again with the commands under “In the terminal”. <code>claude plugin list</code> shows what you have.</p>
+      </Platform>
+      <Platform id="claude-ai" way={WAY['claude-ai']}>
+        <ol class="list">
+          <li>Open the <a href={CLAUDE_PLUGINS} {...OUTSIDE}>plugins page in Claude</a>. A plugin here is a set of skills that is added as a whole.</li>
+          <li>Press “Add”, then “Add marketplace”, and enter <code>talkstream/<span class="nw">ru-text</span></code>.</li>
+          <li>Find <span class="nw">ru-text</span> in the list and press “Add”.</li>
+        </ol>
+        <p>Then write <Ru t="Вычитай этот текст" en="Proofread this text" /> in a new chat and paste a text. The skill works in the browser, in the desktop app and on the phone. You can choose it by hand with “/”.</p>
+        <h4 class="h3">Updating</h4>
+        <p>On the plugins page the <span class="nw">ru-text</span> marketplace has a “Check for updates” button. To have it update by itself, turn on “Sync automatically”.</p>
+        <h4 class="h3">As a single file</h4>
+        <p>Download <code><span class="nw">ru-text</span>-skill.zip</code> from the page of the <a href={ADDRESSES.releaseLatest} {...OUTSIDE}>latest release</a>. On the plugins page press “Add”, then “Upload plugin”, and choose the file. If your sidebar has “Customize”, there is another way: “Customize”, “Skills”, “+”, “Create skill”, “Upload a&nbsp;skill”. The file holds only <span class="nw">ru-text</span>, without <span class="nw">ru-check</span> and <span class="nw">ru-score</span>, and every update means a new file. How to upload the skill through the Claude API is written in <a href={repoFile('INSTALL.en.md')} {...OUTSIDE}>INSTALL.en.md on GitHub</a>.</p>
+        <h4 class="h3">Share it with a department</h4>
+        <p>On the Team and Enterprise plans the owner of the organisation adds <span class="nw">ru-text</span> in “Organization settings”, under “Plugins & skills”, and chooses the mode: optional, installed for everyone or required.</p>
+      </Platform>
+      <Platform id="chatgpt" way={WAY.chatgpt}>
+        <ol class="list">
+          <li>Open the <a href={CHATGPT_CARD} {...OUTSIDE}><span class="nw">ru-text</span> card</a>, or find <span class="nw">ru-text</span> on the Plugins tab, the directory of ChatGPT plugins. A plugin is a set of skills that is installed as a whole.</li>
+          <li>Press “+”.</li>
+          <li>Start a new chat, write <Ru t="Вычитай этот текст" en="Proofread this text" /> and paste a text. You will get the corrected version and a list of edits.</li>
+        </ol>
+        <p>It works in the browser, in the desktop app and on the phone. If it does not start by itself, type “@” and choose <span class="nw">ru-text</span>.</p>
+        <p>On the Business and Enterprise plans <a href="https://help.openai.com/en-us/articles/20001256-plugins-in-chatgpt" {...OUTSIDE}>an administrator manages plugins</a> for the whole workspace.</p>
+        <h4 class="h3">Codex CLI</h4>
+        <CodeBox text={nl(COMMANDS.codex)} label="Copy the commands" />
+        <p>Start a new session and call the skill by name: <code>$<span class="nw">ru-text</span>:<span class="nw">ru-text</span> <span lang="ru">вычитай этот текст</span></code>. The full check is <code>$<span class="nw">ru-text</span>:<span class="nw">ru-check</span></code>.</p>
+        <p>To pin a version:</p>
+        <CodeBox text={nl(COMMANDS.codexPin)} label="Copy the commands" />
+        <p>To update the marketplace: <Cmd c={COMMANDS.codexUpdate[0]} />.</p>
+        <h4 class="h3">Codex in a code editor</h4>
+        <p>The Codex extension has no plugins, but it reads the folder <code>~/.agents/skills</code>. Send the agent this sentence (“{PHRASE_EN}”):</p>
+        <CodeBox text={PHRASE} prose label="Copy the sentence" lang="ru" />
+      </Platform>
+      <FolderPlatform id="cursor" way={WAY.cursor} name={CURSOR} />
+    </div>
+  </div>
+
+  <div class="container plats" id="reference">
+    <h2 class="headline" id="h-reference">Other ways, and updating</h2>
+    <div>
+      <Fold id="one-command" name="With one command" way="the programs skills and skillsbd">
+        <p>Two programs install <span class="nw">ru-text</span> straight from GitHub. They need Node.js.</p>
+        <h4 class="h3">skills</h4>
+        <p>It installs all three skills and asks which programs to put them into. By default they go to the current project, into <code>.agents/skills</code>.</p>
+        <CodeBox text={nl(COMMANDS.skills)} label="Copy the command" />
+        <p>Without the flag <code class="nw">-y</code> the skills program waits for your answers; with it there are no questions. The same command updates the skills:</p>
+        <CodeBox text={COMMANDS.skillsUpdate[0]} label="Copy the command" />
+        <p>For all projects at once, with the flag <code class="nw">-g</code>:</p>
+        <CodeBox text={COMMANDS.skillsUpdate[1]} label="Copy the command" />
+        <p>With a pinned version:</p>
+        <CodeBox text={COMMANDS.skillsPin[0]} label="Copy the command" />
+        <h4 class="h3">skillsbd</h4>
+        <p>The program of NeuralDeep, a Russian catalogue of skills. It installs one skill, <span class="nw">ru-text</span>, into <code>.agents/skills</code> of the current project.</p>
+        <CodeBox text={nl(COMMANDS.skillsbd)} label="Copy the command" />
+      </Fold>
+
+      <Fold id="copy" name="By copying" way="one folder for several programs">
+        <p>Codex CLI, Cursor, GitHub Copilot, Windsurf, Antigravity and Junie CLI read the folder <code>~/.agents/skills</code>. Put the skill there once, and it will appear in all of them.</p>
+        <h4 class="h3">macOS and Linux</h4>
+        <CodeBox text={nl(COMMANDS.copy)} label="Copy the commands" />
+        <h4 class="h3">Windows</h4>
+        <p>Download <a href={REPO} {...OUTSIDE}><span class="nw">ru-text</span> from GitHub</a> and put the folder <code>skills\<span class="nw">ru-text</span></code> into <code>{onWindows(SHARED)}</code>. If there is no such folder, create it.</p>
+      </Fold>
+
+      <Fold id="update" name="Updating" way="the same way you installed it">
+        <p>The <a href={RELEASE_FEED} {...OUTSIDE}>feed of releases</a> tells you about a new version. Update the same way you installed.</p>
+        <h4 class="h3">Installed with the sentence</h4>
+        <p>Ask the agent to replace the whole <span class="nw">ru-text</span> folder with the new version.</p>
+        <h4 class="h3">Installed with a command</h4>
+        <ul class="list">
+          <li>Claude Code: <Cmd c={COMMANDS.claudeUpdate[0]} />, then <Cmd c={COMMANDS.claudeUpdate[1]} />. Restart the program after that.</li>
+          <li>Codex CLI: <Cmd c={COMMANDS.codexUpdate[0]} />.</li>
+          <li>Antigravity: <Cmd c={COMMANDS.antigravity[0]} />.</li>
+          <li>Gemini CLI: <Cmd c={COMMANDS.geminiUpdate[0]} />.</li>
+          <li>OpenClaw: <Cmd c={COMMANDS.openclawUpdate[0]} />.</li>
+          <li>The skills program: <Cmd c={COMMANDS.skillsUpdate[0]} />. If you installed with the flag <code class="nw">-g</code>, update with it too.</li>
+        </ul>
+        <h4 class="h3">Copied as a folder</h4>
+        <p>Do not repeat the same command: <code>cp -r</code> will put the new version inside the old one. Replace the contents:</p>
+        <CodeBox text={nl(COMMANDS.copyUpdate)} label="Copy the command" />
+        <p>The slashes at the end of both paths are required. The command wipes any edits you have made in the folder. If you have no rsync (on Windows, for example), delete the <span class="nw">ru-text</span> folder and copy it again.</p>
+        <p>The list of changes is on the <Page slug="changelog" /> page.</p>
+      </Fold>
+
+      <Fold id="off" name="How to switch it off" way="where you added it">
+        <ul class="list">
+          <li>Claude Code: the <code>/plugin</code> list, where a plugin is disabled or removed.</li>
+          <li>ChatGPT and Notion: switch the skill off where you added it.</li>
+          <li>claude.ai: remove it on the plugins page.</li>
+          <li>Codex CLI, Gemini CLI, Antigravity, OpenClaw: remove it with the program that installed it.</li>
+          <li>Installed with the sentence or by copying: delete the <code><span class="nw">ru-text</span></code> folder.</li>
+        </ul>
+      </Fold>
+    </div>
+  </div>
+</Base>

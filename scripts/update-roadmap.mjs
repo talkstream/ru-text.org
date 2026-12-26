@@ -2,7 +2,8 @@
 // the stars, the newest release (which turns the marks of the page), the texts of the test set on main, and the floor
 // of the corpus that README.md states. The date of the numbers becomes today's. Written by hand and left alone here: `places`,
 // the platforms with an instruction in INSTALL.md.
-// Usage: npm run roadmap:facts          prints what changed; read the page after a new release line comes out.
+// Usage: npm run roadmap:facts          prints what changed; read the page after a new release line comes out. Both languages take the
+// numbers from the same file: after the build `npm run en:read -- roadmap` writes down that the two pages are still in line (scripts/check-en.mjs).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { REPO } from '../src/lib/jsonld.ts';
 
@@ -42,4 +43,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   if (JSON.stringify(JSON.parse(out)) !== JSON.stringify(next)) throw new Error('the file was not rewritten as expected; nothing is saved');
   writeFileSync(FILE, out);
+  if (out !== text) console.log('Then build the site, and: npm run en:read -- roadmap');
 }

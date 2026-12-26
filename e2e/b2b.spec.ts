@@ -88,13 +88,22 @@ test('the footer: «Заказать интеграцию» leads to /b2b/ in re
   expect(s).toEqual({ color: ACCENT.light, line: 'none' });
 });
 
-test('the English page is a stub with its own title, description, canonical and hreflang', async ({ page }) => {
+test('the English page: its own title, description, canonical and hreflang, the prices and requisites of company.ts, both contacts', async ({ page }) => {
   await page.goto('/en/b2b/');
-  await expect(page).toHaveTitle('ru-text for companies: setup, your style, a licence');
+  await expect(page).toHaveTitle('ru-text for companies: setup for your style, licence, prices');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /ru-text/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://ru-text.org/en/b2b/');
   await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute('href', 'https://ru-text.org/b2b/');
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://ru-text.org/en/b2b/');
+  const text = (await page.locator('main').innerText()).replace(/\u00a0/g, ' ');
+  for (const price of ['RUB 10,000', 'RUB 60,000', 'RUB 30,000', 'from RUB 120,000', 'from RUB 30,000']) expect(text, price).toContain(price);
+  expect(text).not.toMatch(/₽|[$€£]/);
+  await page.locator('h3#setup').click();
+  await expect(page.locator('main')).toContainText('It takes 10 working days');
+  await expect(page.locator('main')).toContainText(COMPANY.inn.value);
+  await expect(page.locator('main')).toContainText(COMPANY.ogrnip.value);
+  await expect(page.locator('main a[href="https://t.me/nafigator"]').first()).toHaveText('Write on Telegram');
+  await expect(page.locator('main a[href="mailto:contact@ru-text.org"]').first()).toHaveText('Write to contact@ru-text.org');
 });
 
 test('the footer order link on /b2b/ is a plain link, since it points at the page it stands on', async ({ page }) => {
@@ -106,10 +115,8 @@ test('the footer order link on /b2b/ is a plain link, since it points at the pag
   await expect(link).not.toHaveClass(/order/);
 });
 
-test('the English stub carries both contacts and its footer link is not red either', async ({ page }) => {
+test('the footer order link on the English page is a plain link too', async ({ page }) => {
   await page.goto('/en/b2b/');
-  await expect(page.locator('main a[href="https://t.me/nafigator"]')).toBeVisible();
-  await expect(page.locator('main a[href="mailto:contact@ru-text.org"]')).toBeVisible();
   await expect(page.locator('.site-footer a[href="/en/b2b/"]')).not.toHaveClass(/order/);
 });
 

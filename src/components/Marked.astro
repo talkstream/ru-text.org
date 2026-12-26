@@ -1,7 +1,8 @@
 ---
 // Words with a wave under what the rules ask to mend. The wave is one on every page and means this alone; a screen reader hears `said` before it.
 import { markedPieces } from '../lib/marks';
-interface Props { text: string; marks: readonly string[]; said: string }
-const { text, marks, said } = Astro.props;
+/** `lang` is the language of `said`, where it is not the one of the text. */
+interface Props { text: string; marks: readonly string[]; said: string; lang?: string }
+const { text, marks, said, lang } = Astro.props;
 ---
-{markedPieces(text, marks).map((x) => (x.mark ? <mark><span class="vh">{said}: </span>{x.text}</mark> : x.text))}
+{markedPieces(text, marks).map((x) => (x.mark ? <mark><span class="vh" lang={lang}>{said}: </span>{x.text}</mark> : x.text))}

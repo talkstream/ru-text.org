@@ -26,6 +26,7 @@
   --gap: 16px;
   /* The measure of running text: no line over 68 characters. 1ch is the width of «0», wider than a Cyrillic letter: 68ch let lines of 87 through. */
   --measure: 53ch;
+  --measure-lead: 56ch;
   --ff: var(--font-golos), system-ui, sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --f-display: clamp(36px, 2.74vw + 25.3px, var(--type-display-size));
@@ -33,6 +34,8 @@
   --f-spec: clamp(21px, 0.96vw + 17.3px, var(--type-specimen-size));
   --t: var(--motion-dur-1) var(--motion-ease-out);
 }
+/* A Latin letter is narrower than a Cyrillic one: the same 68 characters take less room. */
+:root:lang(en) { --measure: 46ch; --measure-lead: 48ch; }
 @media (min-width: 375px) { :root { --gap: 24px; } }
 @media (min-width: 601px) { :root { --margin: 32px; --gutter: var(--space-gutter); --cols: 8; --bar: 80px; } }
 @media (min-width: 768px) { :root { --gap: 32px; } }
@@ -74,7 +77,7 @@ h1, .headline, .prose h2 { font: var(--type-headline-weight) var(--f-head) / var
 .title, .h3, .prose h3 { font: var(--type-title-weight) var(--type-title-size) / var(--type-title-line) var(--ff); }
 /* The words under a heading are the text of the page: what is large on a screen is one thing, and the heading is it. Their lines are balanced,
    none is full, so a wider field keeps them under 68 characters too. */
-main .lead { max-width: 56ch; text-wrap: balance; }
+main .lead { max-width: var(--measure-lead); text-wrap: balance; }
 /* The opening quote hangs outside the edge of the text, as in a printed page: the letters and the lines under them share one edge. */
 .hero .display { text-indent: -0.535em; }
 /* A phone 360 wide sets the words in one line more: half of the air under them keeps the red button on the first screen. */
@@ -83,7 +86,6 @@ main .lead { max-width: 56ch; text-wrap: balance; }
 .label { font: var(--type-label-md-weight) var(--type-label-md-size) / var(--type-label-md-line) var(--ff); color: var(--fg-soft); }
 .label code { font-size: inherit; }
 main p.label { max-width: 56ch; }
-.note, .draft { color: var(--fg-soft); }
 .nw { white-space: nowrap; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -266,6 +268,11 @@ main > :last-child { padding-bottom: 0; }
 .pair, .pair > div { display: grid; gap: var(--space-step-1) var(--space-step-2); }
 .pair dt { font: var(--type-label-md-weight) var(--type-label-md-size) / var(--type-label-md-line) var(--ff); color: var(--fg-soft); }
 .pair dd { max-width: var(--measure); }
+/* On an English page the Russian of a pair has its meaning under it: 8 to its own words, 24 to the next line of the pair and to what stands under the pair. */
+.pair:has(dd > .label) { row-gap: var(--space-step-2); }
+.rows > li > .pair:has(dd > .label) { margin-block: var(--space-step-1); padding-block: var(--space-step-1); }
+.pair dd:has(> .label) { display: grid; gap: var(--space-step-1); }
+.pair dd > .label { max-width: var(--measure); }
 @media (min-width: 601px) { .pair > div { grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; } }
 /* On a phone the caption stands over its words, and must be read with them: 24 to what is over it, 8 to its own. */
 @media (max-width: 600px) { .pair { row-gap: var(--space-step-2); } .rows > li > .pair { margin-block: var(--space-step-1); padding-block: var(--space-step-1); } }
@@ -396,6 +403,7 @@ html:not(.js) .way__row:not(:has(> a.btn)) > .way__text { grid-column: 1 / span 
 .ex h3 { margin-bottom: var(--space-step-1); }
 /* What to do with a mark, on the line of «Было»: quieter than the name it follows. */
 .hint { font: var(--type-body-md-weight) var(--type-body-md-size) / var(--type-title-line) var(--ff); }
+.ex__gloss { margin-top: var(--space-step-1); }
 .ex__par { max-width: none; font: var(--type-specimen-weight) var(--f-spec) / var(--type-specimen-line) var(--ff); }
 .ex__notes { display: grid; gap: var(--space-step-2); }
 .ex__notes li { display: grid; gap: var(--space-step-1); align-content: start; }

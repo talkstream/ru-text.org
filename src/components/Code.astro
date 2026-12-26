@@ -9,13 +9,15 @@ interface Props {
   id?: string;
   /** The text is a box of its own, with no button inside. */
   boxed?: boolean;
+  /** The language of the text, where it is not the one of the page. */
+  lang?: string;
 }
-const { text, prose = false, id, boxed = false } = Astro.props;
+const { text, prose = false, id, boxed = false, lang } = Astro.props;
 // A long address may break only after a slash, never inside a word («talkstream/r | u-text» at 390).
 const split = (s: string) => s.split(/(?<=[/\\])/);
 const lines = prose ? [text] : text.split('\n');
 ---
-<pre class:list={['codebox__text', { 'codebox__text--cmd': !prose, codebox: boxed }]}><code id={id}>{lines.map((l, n) => {
+<pre class:list={['codebox__text', { 'codebox__text--cmd': !prose, codebox: boxed }]} lang={lang}><code id={id}>{lines.map((l, n) => {
   const parts = split(l).map((p, i) => <>{i ? <wbr /> : null}{nwParts(p).map((q, j) => (j % 2 ? <span class="nw">{q}</span> : q))}</>);
   return prose ? parts : <span class="cmd">{parts}{n < lines.length - 1 ? '\n' : ''}</span>;
 })}</code></pre>

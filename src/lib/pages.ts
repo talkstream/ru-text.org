@@ -1,21 +1,21 @@
-// Page map of the site plus /dashboard/, the pause page, and the one place of every name. A page has one name: its h1, the link to it in a
+// Page map of the site plus /dashboard/, the pause page, and the one place of every name, in both languages. A page has one name: its h1, the link to it in a
 // text, the line of the menu and of the footer all take it from title(); nobody types it by hand (tests/pages.test.mjs). Two exceptions, both
 // deliberate: the h1 of the home page and of /b2b/. Russian titles write U+00A0 as the escape \u00A0, so the source stays readable and
 // the NBSP detector (scripts/check-nbsp.mjs) can see that nobody typed a plain space there.
 export type Locale = 'ru' | 'en';
 
 export const PAGES = [
-  { slug: 'install', ru: 'Подключить ru-text', en: 'Install' },
+  { slug: 'install', ru: 'Подключить ru-text', en: 'Install ru-text' },
   { slug: 'how', ru: 'Как это работает', en: 'How it works' },
-  { slug: 'rules', ru: 'Правила русского текста', en: 'Rules' },
+  { slug: 'rules', ru: 'Правила русского текста', en: 'Rules for Russian text' },
   { slug: 'ai-text', ru: 'Признаки ИИ-текста', en: 'Tells of AI-written text' },
-  { slug: 'russia', ru: 'Какие ИИ работают в\u00A0России', en: 'Access from Russia' },
+  { slug: 'russia', ru: 'Какие ИИ работают в\u00A0России', en: 'Which AI works in Russia' },
   { slug: 'about', ru: 'О\u00A0проекте', en: 'About' },
   { slug: 'roadmap', ru: 'Дорожная карта', en: 'Roadmap' },
   { slug: 'changelog', ru: 'Что изменилось', en: 'Changelog' },
   { slug: 'privacy', ru: 'Политика конфиденциальности', en: 'Privacy policy' },
   { slug: 'terms', ru: 'Условия использования', en: 'Terms of use' },
-  { slug: 'security', ru: 'Безопасность и\u00A0данные', en: 'Security' },
+  { slug: 'security', ru: 'Безопасность и\u00A0данные', en: 'Security and data' },
   { slug: 'support', ru: 'Поддержка', en: 'Support' },
   { slug: 'b2b', ru: 'Для компаний', en: 'For companies' },
   { slug: 'dashboard', ru: 'Платный сервис ru-text приостановлен', en: 'The paid ru-text service is paused' },
@@ -39,8 +39,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Бесплатный навык вычитки русского текста для ИИ-агентов (MIT). По\u00A0вашей просьбе правит типографику и\u00A0канцелярит и\u00A0находит 17 признаков ИИ-текста; к\u00A0каждой правке\u00A0— правило.',
     },
     en: {
-      title: 'ru-text — Russian proofreading skill for AI agents',
-      description: 'Free, open-source (MIT) Russian proofreading skill for AI agents. When you ask, it fixes typography and bureaucratic register, finds 17 tells of AI-written text, and names the rule behind each edit.',
+      title: 'ru-text: proofread Russian text in ChatGPT, Claude and others',
+      description: 'A free skill (MIT) that proofreads Russian text in AI agents. When you ask, it fixes typography and officialese and finds 17 tells of AI-written text; every edit has a rule.',
     },
   },
   install: {
@@ -49,8 +49,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Как подключить ru-text: кнопка для ChatGPT и\u00A0Claude, короткие правила для «Алисы» и\u00A0ГигаЧата, одна фраза для Claude Code, Codex и\u00A0Cursor. Бесплатно.',
     },
     en: {
-      title: 'Install ru-text: Claude Code, ChatGPT and Codex, Cursor and other platforms',
-      description: 'How to install ru-text: one sentence to your agent, or one command for your platform. Folder paths, commands and the page of each platform that says so.',
+      title: 'Install ru-text in ChatGPT, Claude, Alice and other AI tools',
+      description: 'How to install ru-text: a button for ChatGPT and Claude, one sentence for Claude Code, Codex and Cursor, short rules for Alice, GigaChat and other chats. Free.',
     },
   },
   how: {
@@ -59,8 +59,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Что попросить у\u00A0ИИ с\u00A0правилами ru-text и\u00A0что он вернёт: вычитка, полная проверка, оценка от\u00A00 до\u00A010. Ответы об\u00A0опечатках, стиле и\u00A0файлах Word.',
     },
     en: {
-      title: 'How ru-text works: three skills, modes and the cost of context',
-      description: 'The three ru-text skills and the words that call each one, the on-request mode, what the plugin runs and sends, and how much context a call takes.',
+      title: 'How ru-text works: what to ask for and what comes back',
+      description: 'What to ask an AI that has the ru-text rules, and what it returns: a proofread, a full check, a score from 0 to 10. Answers on typos, style and Word files.',
     },
   },
   rules: {
@@ -69,8 +69,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Правила русского текста с\u00A0примерами: кавычки и\u00A0тире, канцелярит, грамматика, тексты кнопок, деловые письма, пунктуация. Таблица «не\u00A0так\u00A0— так» и\u00A0источники.',
     },
     en: {
-      title: 'ru-text rules: areas of the corpus and sources',
-      description: 'What is in the ru-text corpus: its areas, ten reference files, 17 tells of AI-written text and the sources. Open any file and count the rules yourself.',
+      title: 'Rules for Russian text: before and after — ru-text',
+      description: 'Rules for Russian text with examples: quotation marks and dashes, officialese, grammar, button labels, business letters, punctuation. A table of right and wrong, and the sources.',
     },
   },
   'ai-text': {
@@ -79,8 +79,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Как заметить руку нейросети в\u00A0русском тексте: 17\u00A0признаков, у\u00A0каждого пример, правка и\u00A0случай, когда это не\u00A0признак. Авторства они не\u00A0доказывают.',
     },
     en: {
-      title: 'Tells of AI-written Russian text: 17 signs with examples — ru-text',
-      description: 'Seventeen tells of AI-written Russian text in plain words, each with an example and the case where it is no tell. None of them proves who wrote the text.',
+      title: 'Tells of AI-written Russian text, with examples — ru-text',
+      description: 'How to see the hand of an AI in a Russian text: 17 tells, each with an example, an edit and the case where it is not a tell. They do not prove who wrote it.',
     },
   },
   russia: {
@@ -89,8 +89,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Доступны ли в\u00A0России ChatGPT, Claude, «Алиса», ГигаЧат, DeepSeek, Cursor и\u00A0другие ИИ: по\u00A0каждому\u00A0— правило сервиса и\u00A0ссылка на\u00A0официальную страницу.',
     },
     en: {
-      title: 'ru-text and Russia: what each platform says about access',
-      description: 'What Claude, ChatGPT, Gemini CLI, Cursor and the other platforms say about access from Russia, with a link to the official page.',
+      title: 'Which AI works in Russia: answers with links — ru-text',
+      description: 'Are ChatGPT, Claude, Alice, GigaChat, DeepSeek, Cursor and other AI services open to people in Russia? The rule of each service and a link to its official page.',
     },
   },
   about: {
@@ -99,8 +99,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Кто собирает и\u00A0ведёт ru-text, правила русского текста для ИИ, кто ими пользуется и\u00A0что останется у\u00A0вас, если проект остановится.',
     },
     en: {
-      title: 'About ru-text: who makes it and on what terms',
-      description: 'ru-text is a free Russian proofreading skill for AI agents under the MIT licence, made by one person. Who the author is and what the skill leaves alone.',
+      title: 'About ru-text: who makes it and who uses it',
+      description: 'Who makes ru-text, the rules for Russian text that you give to an AI, who uses them, and what stays with you if the project stops.',
     },
   },
   roadmap: {
@@ -120,7 +120,7 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
     },
     en: {
       title: 'ru-text changelog: what changed in each release',
-      description: 'The releases of ru-text with their dates; the full notes are in CHANGELOG.md on GitHub.',
+      description: 'What is new in the ru-text rules: the releases with their dates, and a mark where the edits stayed the same. The full notes are in CHANGELOG.md on GitHub.',
     },
   },
   privacy: {
@@ -149,8 +149,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Куда уходит ваш текст и\u00A0что правилам ru-text разрешено на\u00A0вашем компьютере. Как приватно сообщить об\u00A0уязвимости: форма GitHub или почта security@ru-text.org.',
     },
     en: {
-      title: 'Security — ru-text',
-      description: 'How to report a vulnerability in ru-text privately, which versions are supported, and what ru-text is: Markdown files with no code that runs on your machine.',
+      title: 'Security and data: where your text goes — ru-text',
+      description: 'Where your text goes and what the ru-text rules may do on your computer. How to report a vulnerability in private: a GitHub form or security@ru-text.org.',
     },
   },
   support: {
@@ -159,7 +159,7 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Куда писать про\u00A0ru-text: вопросы, неверное правило, новое правило, уязвимость и\u00A0всё остальное. Проект ведёт один человек.',
     },
     en: {
-      title: 'Support — ru-text',
+      title: 'ru-text support: where to write',
       description: 'Where to write about ru-text: questions, a wrong rule, a new rule, a vulnerability and anything else. One person maintains the project.',
     },
   },
@@ -169,8 +169,8 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Автор ru-text настроит правила под стиль вашей команды: консультация, настройка, обучение. Цены, сроки, состав работ и\u00A0лицензия для своего продукта.',
     },
     en: {
-      title: 'ru-text for companies: setup, your style, a licence',
-      description: 'The author of ru-text advises on, or sets up, the ru-text skill in your team’s workflow: your style in a separate file, a review before publication.',
+      title: 'ru-text for companies: setup for your style, licence, prices',
+      description: 'The author of ru-text will set the rules up for the style of your team: consultation, setup, training. Prices, terms, what is included, and a licence for your own product.',
     },
   },
 };
@@ -182,7 +182,10 @@ export const OG = {
 } as const;
 
 /** The thought of the site. It ends every page: beside the button «Подключить ru-text», or in the footer where a page ends with something else. */
-export const THOUGHT = 'С\u00A0правилами ru-text ваш ИИ поправит русский текст и\u00A0объяснит каждую правку.';
+export const THOUGHT: Record<Locale, string> = {
+  ru: 'С\u00A0правилами ru-text ваш ИИ поправит русский текст и\u00A0объяснит каждую правку.',
+  en: 'With the ru-text rules your AI will correct Russian text and explain every edit.',
+};
 
 /** The two links of the header: what I get, and why my text was changed.
  * The installation is not among them: it is the button that closes the header. */
@@ -204,11 +207,6 @@ export const PUBLISHER = {
   ru: 'ИП Камышев Арсений Сергеевич',
   en: 'Individual Entrepreneur Arseniy Sergeevich Kamyshev',
 } as const;
-
-/** The English pages that have a text; every other one is a stub. A page leaves the list of stubs when its own file is written, and while
- * the list holds anything, a release build stops (src/data/pending.ts). */
-const EN_READY: readonly Slug[] = ['roadmap'];
-export const STUBS_EN: readonly string[] = ['index', ...PAGES.map((p) => p.slug).filter((s) => s !== 'dashboard' && !EN_READY.includes(s))];
 
 export function title(slug: Slug, locale: Locale): string {
   const page = PAGES.find((p) => p.slug === slug);

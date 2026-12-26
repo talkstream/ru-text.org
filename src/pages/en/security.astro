@@ -1,0 +1,77 @@
+---
+// Security in English (src/pages/security.astro). How to report a vulnerability is told by the plugin's own SECURITY.md, two sections of it as they are.
+import Base from '../../layouts/Base.astro';
+import End from '../../components/End.astro';
+import Fold from '../../components/Fold.astro';
+import Go from '../../components/Go.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Sec from '../../components/Sec.astro';
+import { getCollection } from 'astro:content';
+import { requireDoc } from '../../lib/plugin-docs';
+import { pieceId } from '../../lib/plugin-md';
+import { SEO, title } from '../../lib/pages';
+import { repoFile } from '../../lib/site';
+
+const seo = SEO.security.en;
+// The file draws the way through the menu of GitHub with an arrow, and on this site an arrow is a link. The build stops when the file says it otherwise.
+const parts = await getCollection('parts');
+const html = (section: string) => requireDoc(parts, pieceId('SECURITY.md', section)).rendered?.html ?? '';
+const WAY = '(Security → Report a vulnerability)';
+const report = html('Reporting a vulnerability');
+if (!report.includes(WAY)) throw new Error(`SECURITY.md no longer says «${WAY}»: read the block on /en/security/ again`);
+const block = report.replace(WAY, '(the Security tab, the “Report a vulnerability” button)') + html('What to expect');
+---
+<Base title={seo.title} locale="en" path="security/" description={seo.description}>
+  <Sec id="h-security" heading={title('security', 'en')} level={1}>
+    <Fragment slot="lead">Your AI reads your text; it does not reach the author of <span class="nw">ru-text</span>. Below: what the rules may do on your computer and how to report a vulnerability.</Fragment>
+  </Sec>
+
+  <Sec id="data" heading="Where your text goes" layout="aside">
+    <div class="stack">
+      <p>To the same place as without <span class="nw">ru-text</span>: to ChatGPT, Claude, Alice (Yandex’s assistant) or another AI you use. What happens to it after that is decided by the settings of that AI and the terms of its provider.</p>
+      <div class="tight">
+        <p>The rules themselves are text files. They contain no program, do not go online and send nothing to the author. <span class="nw">ru-text</span> has no server and no accounts of its own.</p>
+        <Go page="privacy" />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="machine" heading="What is allowed on your computer" layout="aside">
+    <div class="stack">
+      <Rows>
+        <Row name="Reading"><p>Your AI reads files and asks for permission under its usual rules.</p></Row>
+        <Row name="Changing your file"><p>Only if you have asked for that directly. In Claude Code the tools for writing files and running commands are switched off for the full check and the score. In other programs, and in the build for the Claude directory, this ban is only a written instruction.</p></Row>
+        <Row name="Texts from other people"><p>A text somebody has sent you may hide instructions for an AI. Paste unfamiliar texts into a chat where the AI has no access to your files and mail.</p></Row>
+      </Rows>
+      <div>
+        <Fold id="runs" name="For developers: which tools are allowed and which are blocked">
+          <p>This is how the full build works, the one that is installed in Claude Code from GitHub, with one sentence to the agent or with commands.</p>
+          <table class="tbl tbl--stack">
+            <caption class="vh">What each skill does</caption>
+            <thead><tr><th scope="col">Skill</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="nw">ru-text</span></th><td>Reads its reference files as it needs them. It declares no pre-approved tools, so reading follows the usual permissions of your AI tool.</td></tr>
+              <tr><th scope="row"><span class="nw">ru-check</span>, <span class="nw">ru-score</span></th><td>Read the reference files and search them. <code><span class="nw">allowed-tools</span>: Read, Grep, Glob</code> allows exactly these three tools in advance. Writing files and running commands is blocked by <code><span class="nw">disallowed-tools</span></code>: Write, Edit, NotebookEdit, Bash, PowerShell, Monitor. The ban covers only the tools listed: it does not block another way of writing a file, such as a tool of a third-party MCP server. Both skills work in a separate subagent (<code>context: fork</code>) and wait for its result (<code>background: false</code>).</td></tr>
+            </tbody>
+          </table>
+          <div class="tight">
+            <p>These fields in the header of SKILL.md work only in Claude Code. In the build for the Claude directory each skill keeps only <code>name</code>, <code>description</code> and <code><span class="nw">allowed-tools</span></code>, and the ban on writing and running commands is a written instruction. On GitHub, next to the skills, there are programs with which the author checks releases (<code>tools/</code>); the skills do not run them.</p>
+            <Go to={repoFile('docs/read-only-enforcement.md')} text="The limits of the ban" />
+          </div>
+        </Fold>
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="report" heading="How to report a vulnerability" layout="aside">
+    <div class="tight">
+      <div class="prose" data-nbsp-exempt="plugin">
+        <Fragment set:html={block} />
+      </div>
+      <Go to={repoFile('SECURITY.md')} text="The whole file" />
+    </div>
+  </Sec>
+
+  <End />
+</Base>

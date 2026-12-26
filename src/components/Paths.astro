@@ -1,6 +1,8 @@
 ---
 // Folders in a sentence: «a, b или c».
 import Cmd from './Cmd.astro';
+import { localeOf } from '../lib/locale';
 const { xs } = Astro.props as { xs: readonly string[] };
+const or = localeOf(Astro.currentLocale) === 'en' ? ' or ' : ' или ';
 ---
-{xs.map((x, i) => <>{i === 0 ? '' : i === xs.length - 1 ? ' или ' : ', '}<Cmd c={x} /></>)}
+{xs.map((x, i) => <>{i === 0 ? '' : i === xs.length - 1 ? or : ', '}<Cmd c={x} /></>)}

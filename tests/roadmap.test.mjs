@@ -106,7 +106,7 @@ test('the private list: a broken line throws, a good one is a rule', () => {
 
 test('dates, numbers, slots and the pieces of a line', () => {
   assert.equal(longDate('2026-12-24', 'ru'), '24\u00A0декабря\u00A02026\u00A0года');
-  assert.equal(longDate('2026-12-04', 'en'), '4 December 2026');
+  assert.equal(longDate('2026-12-04', 'en'), '4\u00A0December 2026');
   assert.throws(() => longDate('24.12.2026', 'en'), /not a date/);
   assert.equal(grouped(2000, 'ru'), '2\u00A0000');
   assert.equal(grouped(1234567, 'en'), '1,234,567');

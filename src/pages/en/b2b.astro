@@ -1,15 +1,176 @@
 ---
+// For companies, in English (src/pages/b2b.astro). Prices, terms and requisites come from src/data/company.ts: roubles stay roubles.
 import Base from '../../layouts/Base.astro';
-import Stub from '../../components/Stub.astro';
-import { SEO, title } from '../../lib/pages';
+import ButtonOut from '../../components/ButtonOut.astro';
+import Fold from '../../components/Fold.astro';
+import Go from '../../components/Go.astro';
+import Name from '../../components/Name.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import { COMPANY, TRIED } from '../../data/company';
+import { COMPANY_EN } from '../../data/en/company';
+import { FULL_RUN } from '../../data/measure';
+import { rub } from '../../lib/format';
+import { OUTSIDE } from '../../lib/links';
+import { PUBLISHER, SEO, title } from '../../lib/pages';
+import { longDate } from '../../lib/roadmap';
+import { repoFile } from '../../lib/site';
 
-// The English page waits for the English translation of the whole site; until then it is a stub
-// with its own title and description. The Russian page is src/pages/b2b.astro.
 const seo = SEO.b2b.en;
-const heading = title('b2b', 'en');
+const TG = 'https://t.me/nafigator';
+const MAIL = 'contact@ru-text.org';
+const licence = rub(COMPANY.licence.value);
+const pilot = rub(COMPANY.pilot.value);
+const exact = (price: string) => price.replace('from ', '');
 ---
-<Base title={seo.title} locale="en" path="b2b/" description={seo.description}><Stub heading={heading} />
-  <div class="container">
-    <p class="note">Write to <a href="https://t.me/nafigator">t.me/nafigator</a> or <a href="mailto:contact@ru-text.org">contact@ru-text.org</a>.</p>
-  </div>
+<Base title={seo.title} locale="en" path="b2b/" description={seo.description}>
+  <section class="sec" aria-labelledby="h-b2b">
+    <div class="container grid">
+      <div class="sec__head">
+        <div class="tight">
+          <p>{title('b2b', 'en')}</p>
+          <h1 id="h-b2b" class="display">I will build <span class="nw">ru-text</span> into the work of your team</h1>
+        </div>
+        <p class="lead">I will advise you or carry out the integration quickly, professionally and thoughtfully. I am Arseniy Kamyshev, the author of <span class="nw">ru-text</span>, a skill with which AI agents proofread Russian text. I will also tell you where you do not need it.</p>
+      </div>
+      <div class="actions">
+        <ButtonOut to={TG} text="Write on Telegram" />
+        <a class="btn" href={`mailto:${MAIL}`}><span>Write to <span class="nw">{MAIL}</span></span></a>
+      </div>
+      <Rows layout="three">
+        <Row name="Consultation" facts={`${rub(COMPANY.consult.value)} · plan in 3 working days`}><p>An hour’s call, a check of two of your texts and a written plan.</p></Row>
+        <Row name="Setup" facts={`${rub(COMPANY.setup.value)} · 10 working days`}><p>The skill in one AI tool, a file with your style and two rounds of edits.</p></Row>
+        <Row name="Training" facts={`${rub(COMPANY.training.value)} for a group of up to 15`}><p>Two hours online on your own texts: how to ask for a review and how to read the edits.</p></Row>
+      </Rows>
+      <div class="rows rows--side">
+        <div>
+          <p>All prices are in Russian roubles, no VAT. The contract and the invoice come from an Individual Entrepreneur, a sole trader under Russian law. {COMPANY_EN.nda}</p>
+          <div class="tight">
+            <p>Your own model reads the texts; I see only the examples you send me.</p>
+            <p>If I stop the project, the skill and the file with your style stay with you.</p>
+            <p>A product of your own? The skill can be built in free of charge, under the MIT licence. A licence for the engine is {licence} a year, from version 3.1.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-how">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-how" class="headline">How the work goes</h2>
+      </div>
+      <div>
+        <Fold id="consult" name="Consultation" way="a call and a written plan">
+          <div class="tight">
+            <p>You tell me about your process, and I propose a plan: what to connect and where to check a text before it goes out. We talk for an hour and run two of your published texts with the skill and without it; you judge the difference yourselves. The written plan comes within 3 working days. After that your team can set everything up on its own.</p>
+            <Go page="how" hash="edit" text="What an edit looks like" />
+          </div>
+        </Fold>
+        <Fold id="setup" name="Setup" way="what is included and what I do not do yet">
+          <p>I do the setup: I install the skill in one of your team’s AI tools and add a review before a text goes out. Your style goes into a file of its own: tone, forms of address, terms, what to avoid. Where it conflicts with the rules of <span class="nw">ru-text</span>, your file decides. It takes 10 working days from the day you send me your rules and sample texts. The price includes two rounds of edits, an hour of demonstration for the team and answers to questions for 30 more days. I do not work with {COMPANY_EN.notTried} yet. You pay for the subscription to the AI tool.</p>
+        </Fold>
+        <Fold id="training" name="Training" way="two hours on your texts">
+          <p>I show the team how to ask for a review and how to read the rule behind an edit: it is named, and you can argue with it. The training is two hours online, on your texts. If I do the setup, an hour of demonstration is already included in its price.</p>
+        </Fold>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-who">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-who" class="headline">Who it is for</h2>
+        <p class="lead">The skill is free and open under the MIT licence, and you can install it yourselves. An integration is for a team where several people and AI agents write in Russian and the rules have to be the same for all.</p>
+      </div>
+      <Rows layout="two">
+        <Row name="Services for writers and journalists"><p>If a model writes text in your service, the <span class="nw">ru-text</span> rules can be added to its instructions. I will suggest what to take in full and what to shorten.</p></Row>
+        <Row name="Managing editors"><p>Before publication an AI agent reviews the text: officialese (the heavy style of Russian paperwork), typography mistakes, “experts note” without the name of an expert. Every finding names its rule, and the source file does not change. I will build such a review into the way you work.</p></Row>
+        <Row name="Communication agencies"><p>An AI agent proofreads a draft before it goes to the client and fixes phrases like “not just a service but a whole ecosystem”. I will write down the style of each client as rules in a file of its own.</p></Row>
+        <Row name="Translation and localisation agencies"><p>Machine translation leaves straight quotation marks, a decimal point (Russian uses a comma) and a hyphen in place of a dash. The skill sets Russian typography, and I will write down the client’s glossary as rules.</p></Row>
+        <Row name="Documentation and interfaces"><p>The skill is installed in the repository of the project, and the AI agents of the team write with it. The glossary of the product becomes a rule: one concept, one word.</p></Row>
+        <Row name="Correspondence and a knowledge base"><p>An AI agent proofreads letters and instant messages by the rules of business correspondence, and help articles by the rules of information style, short and factual prose. I will write down the tone and the standard of your company separately.</p></Row>
+        <Row name="Publishers"><p>Before layout an AI agent sets Russian typography in a translated manuscript and marks calques from English. Quotations stay as they are, the literary style is set by you, and I will write down your house rules separately.</p></Row>
+        <Row name="Another task"><p>If your process is like none of these, describe it <a href={TG} {...OUTSIDE}>in a message</a>, and I will suggest where the skill fits in.</p></Row>
+      </Rows>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="product">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="product" class="headline">Build it into your product</h2>
+        <p class="lead">There are two ways. You can take the skill today, free of charge. The engine will come in version 3.1, and I will supply it under a contract. We begin with a pilot project on your texts; you can arrange it now.</p>
+      </div>
+      <ul class="rows rows--two ways2">
+        <li>
+          <h3 class="title">The <span class="nw">ru-text</span> skill</h3>
+          <p class="label">works now</p>
+          <p>Open rules for your model. It follows them when it edits and names the rule behind every edit.</p>
+          <p class="ways2__price">Free, MIT licence</p>
+        </li>
+        <li>
+          <h3 class="title">The <span class="nw">ru-text</span> engine</h3>
+          <p class="label">will come in version 3.1</p>
+          <p>A program without a neural network. It will see every character, check words against dictionaries and give the same answer to the same text every time.</p>
+          <p class="ways2__price">A licence for a year: {licence}</p>
+          <p class="ways2__price">A pilot project: {pilot}</p>
+          <p>I will quote an exact price on request.</p>
+        </li>
+      </ul>
+      <Rows layout="side">
+        <Row name="What a pilot project includes"><p>For {exact(pilot)} I will run the engine over up to 50 pages of your texts (90,000 characters with spaces) and look at every finding myself. Within 10 working days you will get a table: the place in the text, the rule, the replacement and whether it is right. Under the table there will be the share of wrong findings and my conclusion on whether the engine suits you. If you buy a licence within the next 90 days, I will deduct the cost of the pilot from its price. I will start when version 3.1 is out.</p></Row>
+        <Row name="What a licence includes"><p>For {exact(licence)} a year one company will get access to the <span class="nw">ru-text</span> server: up to 30,000 checks a month, up to 20,000 characters in each. Updates that come out during that year and answers to questions within 2 working days are included in the price. For a larger volume I will quote separately. The engine will check words against normative dictionaries, the reference books that set the standard for Russian, but it does not check spelling, grammar or punctuation. The licence will begin after version 3.1 is out. The engine will work on your own servers later; I cannot name a date yet.</p></Row>
+      </Rows>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-deal">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-deal" class="headline">Before you sign</h2>
+      </div>
+      <Rows layout="side">
+        <Row id="stop" name="If I stop the project"><p>The skill and the file with your style stay with you: the MIT licence lets you use the skill, edit it and pass it on. For the engine I will write a separate term into the contract: I will give 90 days’ notice, the server will work all that time, and I will return the money for the paid months after it is switched off. I do not promise to hand over the engine itself for now.</p></Row>
+        <Row name="Updates"><p>I keep your file apart from the skill, and a new release of <span class="nw">ru-text</span> is installed without changing it. During the setup I will show how to update the skill in your AI tools.</p></Row>
+        <Row name="For your lawyer">
+            <p>The skill is under the MIT licence and can be built into a paid product too, free of charge. There is one condition: keep <a href={repoFile('LICENSE')} {...OUTSIDE}>the text of the licence</a>.</p>
+            <p>A contract is needed for the engine: its code is closed. The rules stay open to everyone, and the contract gives no exclusive rights to them.</p>
+            <p>The contract and the invoice come from {PUBLISHER.en} (<span lang="ru">{PUBLISHER.ru}</span>). INN (taxpayer number): <span class="nw">{COMPANY.inn.value}</span>. OGRNIP (registration number of the entrepreneur): <span class="nw">{COMPANY.ogrnip.value}</span>.</p>
+        </Row>
+        <Row name="For your technical director">
+            <p>The skill is a set of written instructions and is not tied to one model. On {TRIED.model}, version {TRIED.version} found {FULL_RUN.found} of {FULL_RUN.places} mistakes in {FULL_RUN.keyed} open texts (as of {longDate(TRIED.on, 'en')}). For {COMPANY_EN.notTried} there are no measurements yet.</p>
+            <p>Version 3.1 will bring a server: you will be able to connect to it by address (MCP) or to send requests from your own program.</p>
+            <Go page="how" hash="check" text="How accurate ru-text is" />
+        </Row>
+        <Row id="data" name="For your security team">
+            <p>With the skill your own model reads the text, and the text does not go to the author: the skill has no server of its own. What happens to the text and to personal data after that is set by the terms of the model’s provider.</p>
+            <p>With the engine it is different: in version 3.1 the text will go to the <span class="nw">ru-text</span> server. Where that server is and what it stores, I will say by the time of the release.</p>
+            <p>Please send texts for the setup and for the pilot without personal data.</p>
+        </Row>
+      </Rows>
+    </div>
+  </section>
+
+  <section class="sec sec--aside" aria-labelledby="h-me">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-me" class="headline">About me</h2>
+      </div>
+      <p><Name text={COMPANY_EN.author} /></p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-start">
+    <div class="container grid">
+      <div class="sec__head">
+        <h2 id="h-start" class="headline">How to start</h2>
+        <p class="lead">Write what your team does, where an AI takes part in the work and who reads the texts before they go out. For a product, add which model works in it and how much text goes through it. I will answer within 2 working days; the answer is free.</p>
+      </div>
+      <div class="actions">
+        <ButtonOut to={TG} text="Write on Telegram" />
+        <a class="btn" href={`mailto:${MAIL}`}><span>Write to <span class="nw">{MAIL}</span></span></a>
+      </div>
+    </div>
+  </section>
 </Base>

@@ -1,0 +1,144 @@
+---
+// How it works, in English (src/pages/how.astro). A request to the AI stays Russian and carries its meaning: the skills are called by Russian words.
+import Base from '../../layouts/Base.astro';
+import CodeBox from '../../components/CodeBox.astro';
+import End from '../../components/End.astro';
+import Fold from '../../components/Fold.astro';
+import Go from '../../components/Go.astro';
+import Name from '../../components/Name.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Ru from '../../components/Ru.astro';
+import Sec from '../../components/Sec.astro';
+import { FINDING, TRIED } from '../../data/company';
+import { TELLS_EN } from '../../data/en/ai-text';
+import { TOKENS } from '../../data/install-checks';
+import { COMPARED, FULL_RUN, MODEL } from '../../data/measure';
+import { LINE } from '../../lib/copy';
+import { enNumber } from '../../lib/format';
+import { OUTSIDE } from '../../lib/links';
+import { SEO, title } from '../../lib/pages';
+import { longDate } from '../../lib/roadmap';
+import { REPO, repoFile } from '../../lib/site';
+import { href } from '../../lib/url';
+
+const seo = SEO.how.en;
+const sign = TELLS_EN[Number(FINDING.rule.slice(3))];
+const said = (ru: string) => `“<span lang="ru">${ru.replace(/ru-text/g, '<span class="nw">$&</span>')}</span>”`;
+const SKILLS = [
+  { name: 'ru-text', words: 'вычитай, проверь текст, поправь, отредактируй, причеши, ru-text', mean: 'proofread, check the text, correct, edit, tidy up', back: 'the corrected text and a list of edits' },
+  { name: 'ru-check', words: 'прогони ru-text, полная вычитка, вычитай через ru-text, проверь по ru-text, ru-check', mean: 'run ru-text, full proofread, proofread with ru-text, check by ru-text', back: 'findings under every rule; the file does not change' },
+  { name: 'ru-score', words: 'оцени текст, ru-score, балл за текст', mean: 'score the text, a score for the text', back: 'a score from 0 to 10' },
+];
+---
+<Base title={seo.title} locale="en" path="how/" description={seo.description}>
+  <Sec id="h-how" heading={title('how', 'en')} level={1}>
+    <Fragment slot="lead">You ask for a proofread. The AI opens the <span class="nw">ru-text</span> rules, applies them and names the rule behind every edit. You decide what to accept.</Fragment>
+  </Sec>
+
+  <Sec id="ask" heading="What to ask for">
+    <div class="stack">
+      <Rows layout="three">
+        <Row name={said('Вычитай этот текст')}><p>“Proofread this text.” You get the corrected text and a list of edits: before, after and why.</p></Row>
+        <Row name={said('Прогони ru-text по\u00A0этому письму')}><p>“Run <span class="nw">ru-text</span> on this letter.” The full check, against every rule: each finding names the rule it comes from. The text itself does not change.</p></Row>
+        <Row name={said('Оцени текст от\u00A00 до\u00A010')}><p>“Score the text from 0 to 10.” A score on each of five scales, and remarks, each with a quotation from the text.</p></Row>
+      </Rows>
+      <p>If the AI does not recognise the second or the third request, ask it to install these two skills as well: <span class="nw">ru-check</span> and <span class="nw">ru-score</span>.</p>
+    </div>
+  </Sec>
+
+  <Sec id="modes" heading="To keep the rules always on" layout="aside">
+    <div class="stack">
+      <p>The rules switch on when you ask. To make the AI follow them in everything it writes in Russian, add one line to its standing instructions:</p>
+      <CodeBox text={LINE} prose label="Copy the line" lang="ru" />
+      <p>It means “Write Russian text with the <span class="nw">ru-text</span> skill”. In ChatGPT it goes into the “Custom instructions” field in the settings, under “Personalization”; in Claude Code, into the CLAUDE.md file; in the Claude app, into the project instructions or your personal settings; in other agents, into the rules file or the settings.</p>
+      <p>If you want it less often, write this there instead: <Ru t={'Вызывай ru-text, только когда я\u00A0прошу вычитку'} en="Call ru-text only when I ask for a proofread" />.</p>
+    </div>
+  </Sec>
+
+  <Sec id="decide" heading="You have the last word" layout="aside">
+    <Rows>
+      <Row name="Your request outranks the rules"><p>Say <Ru t="пиши разговорно" en="write conversationally" />, and it will be conversational. The same goes for academic, legal, literary and SEO styles.</p></Row>
+      <Row name="Do not accept an edit you do not need" id="extra"><p>Write <Ru t="Верни как было" en="Put it back as it was" /> and name the edit or the number of the rule. If the rule itself looks wrong, <a href={href('/en/support/')}>write to the author</a> and include the sentence that shows it.</p></Row>
+      <Row name="Your file does not change unless you ask"><p>A proofread gives you the corrected version and a list of changes. The rules tell the AI to change the file itself only if you have asked for that directly.</p></Row>
+      <Row name="Quotations and code stay as they are"><p>The rules tell the AI to leave them alone, along with other people’s passages inside your document: it may comment on them but must not rewrite them.</p></Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="edit" heading="What an edit looks like" layout="aside">
+    <div class="stack">
+      <dl class="pair">
+        <div><dt>Before</dt><dd><p lang="ru" data-nbsp-exempt="example">«<mark>{FINDING.before}</mark>»</p><p class="label">“Speed is not the main thing. The main thing is stability.”</p></dd></div>
+        <div><dt>After</dt><dd><p lang="ru">«<ins>{FINDING.after}</ins>»</p><p class="label">“The main thing is stability.”</p></dd></div>
+        <div><dt>Rule</dt><dd>{FINDING.rule}, a false contrast: nobody had mentioned speed before.</dd></div>
+      </dl>
+      <div class="tight">
+        <p class="label"><span class="nw">ru-text</span> {TRIED.version} on {TRIED.model}</p>
+        <Go page="ai-text" hash={FINDING.rule.toLowerCase()} text={`${sign.name}, ${FINDING.rule}`} />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="questions" heading="Questions" layout="aside">
+    <Rows>
+      <Row id="chatgpt" name="How is this better than asking ChatGPT to “correct the text”?">
+        <p>ChatGPT edits towards the average. <span class="nw">ru-text</span> gives it the taste and the techniques of strong editors of the Russian-language web, masters of lively, coherent and literate writing. Their texts are easy to read and work for the reputation of an author or a brand.</p>
+        <p>It also works differently: every edit names its rule, and you can argue with a rule.</p>
+      </Row>
+      <Row id="typos" name="Will it notice typos?">
+        <p>Yes, but with no guarantee. There is no spelling dictionary inside: the model itself decides whether a word is spelt right, and it may miss a mistake. Ask for the full check, and put an important text through an ordinary spellchecker as well.</p>
+      </Row>
+      <Row id="limits" name="What do the rules not check?">
+        <p>Whether the facts and figures are right, whether the text suits its reader, whether it does the job you need it for, and whether it was copied from somewhere.</p>
+      </Row>
+      <Row id="voice" name="Will it touch my style?">
+        <p>The rules tell the AI to leave natural speech alone. In a personal blog, on social media and in messages to colleagues <span lang="ru">«ну»</span>, <span lang="ru">«кстати»</span> and <span class="nw" lang="ru">«как-то»</span> (“well”, “by the way”, “somehow”) do not count as filler; in an article and in a business letter they do.</p>
+        <p>The rules will not make a text livelier: details and stories do that, and only you know them. If a sentence has become drier, put yours back.</p>
+      </Row>
+      <Row id="dashes" name="Can I keep my own dashes and quotation marks?">
+        <p>Yes. Say: <Ru t={'Вычитай, а\u00A0тире и\u00A0кавычки оставь как есть'} en="Proofread, but leave the dashes and quotation marks as they are" />. The em dash and guillemets, the « » quotation marks, are the norm of Russian typography and not a sign of an AI. You will get a remark when a paragraph has more than two dashes.</p>
+      </Row>
+      <Row id="nbsp" name="Will it put in non-breaking spaces?">
+        <p>Not in a chat: there the full check only lists where they are needed, under <Ru t={'Не\u00A0проверено'} en="Not verified" />. In a file they may appear if you have asked for the file itself to be edited. If you do not want them, say <Ru t="без неразрывных пробелов" en="without non-breaking spaces" />.</p>
+      </Row>
+      <Row id="word" name="What if I have a Word file or a long text?">
+        <p>Your AI will open the file if it can. If it cannot, paste the text into the chat and carry the edits over yourself. Hand over a long text in parts, chapter by chapter for example: every AI has a length limit of its own.</p>
+      </Row>
+      <Row id="score" name="What does a score from 0 to 10 mean?">
+        <p>The five scales are typography, clarity, grammar, structure and precision for the reader. A model gives the score, and two checks may disagree, so compare the same text before and after editing. The author’s voice is not part of the score.</p>
+        <Go to={repoFile('skills/ru-text/references/scoring.md')} text="How the score is calculated" />
+      </Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="check" heading="How accurate <span class='nw'>ru-text</span> is" layout="aside">
+    <div class="stack">
+      <p>Of {FULL_RUN.places} mistakes in {FULL_RUN.keyed} texts <span class="nw">ru-text</span> found {FULL_RUN.found}, and in {FULL_RUN.clean} clean texts it flagged nothing it should not have. This is version {FULL_RUN.version} on {MODEL}, as of {longDate(FULL_RUN.on, 'en')}; <a href={`${REPO}/tree/main/tools/golden`} {...OUTSIDE}>the texts are open on GitHub</a>.</p>
+      <p>The model corrects the mistakes themselves almost as well without the rules: on {COMPARED.texts} long texts there is no visible difference. What the rules add is something else: behind an edit there is a written rule, which you can open, check and dispute.</p>
+      <div>
+        <Fold id="not-passed" name="Where it goes wrong">
+          <ul class="list">
+            <li>Numbers written as words: in <a href={`${REPO}/tree/main/${FULL_RUN.worst.file}`} {...OUTSIDE}>one of the texts</a> it missed all {FULL_RUN.worst.places}.</li>
+            <li>In {FULL_RUN.keyed - FULL_RUN.keyedWhole - 1} more texts it missed some of the mistakes; in {FULL_RUN.keyedWhole} it found them all. Another {FULL_RUN.unlisted} texts are not in the count: their mistakes are described in prose, not in a list.</li>
+            <li>Unneeded remarks: {COMPARED.extra.with} on {COMPARED.texts} long texts, against {COMPARED.extra.without} from the same model without the rules.</li>
+          </ul>
+          <p>These {COMPARED.texts} texts contain {COMPARED.places} mistakes. The version and the model are the same: {COMPARED.version} on {MODEL}, as of {longDate(COMPARED.on, 'en')}. The texts are not public, so that the rules are not tuned to them.</p>
+        </Fold>
+        <Fold id="skills" name="For developers: the words, the commands, the quick check">
+          <table class="tbl tbl--stack">
+            <caption class="vh">The words, the skill and what comes back</caption>
+            <thead><tr><th scope="col">What you say</th><th scope="col">Skill</th><th scope="col">What comes back</th></tr></thead>
+            <tbody>
+              {SKILLS.map((s) => <tr><td data-label="What you say"><span lang="ru"><Name text={s.words} /></span>{' '}<span class="tbl__note"><Name text={s.mean} /></span></td><th scope="row"><span class="nw">{s.name}</span></th><td data-label="What comes back">{s.back}</td></tr>)}
+            </tbody>
+          </table>
+          <p>In Claude Code the last two have commands, <span class="nw">/ru-text:ru-check</span> and <span class="nw">/ru-text:ru-score</span>; in other programs the words are enough. If an agent installed the skill, it also calls it by itself when the work is about the quality of Russian text.</p>
+          <p>An agent starts checking its own text with a quick pass: typography and stop words, the filler a text can do without. The full check runs after five remarks, after a single tell of AI-written text, or if the text is meant for publication: only the full rules say when a debatable phrase is allowed.</p>
+          <p>Before a call the three skills take up about {TOKENS.before} tokens. <Ru t="Вычитай" en="proofread" /> adds about {TOKENS.call} and the reference files it needs; <Ru t="прогони ru-text" en="run ru-text" />, about {enNumber(TOKENS.full)} and all the reference files. These are the numbers for Claude Code; yours may be one and a half times higher.</p>
+        </Fold>
+      </div>
+    </div>
+  </Sec>
+
+  <End />
+</Base>

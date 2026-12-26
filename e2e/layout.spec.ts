@@ -5,6 +5,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { INSTALL_ANCHORS } from '../src/lib/anchors';
 
 const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
+/** Both versions of the site: the laws of a page do not know its language. */
+const BOTH = [...RU, ...RU.map((p) => `en/${p}`)];
 const open = async (page: Page, path: string) => {
   await page.goto(`/${path}`);
   await page.evaluate(() => {
@@ -18,7 +20,7 @@ for (const width of [320, 344, 360, 390]) {
   test(`every command of every page is seen whole at ${width}: nothing scrolls, nothing sticks out`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     let seen = 0;
-    for (const path of RU) {
+    for (const path of BOTH) {
       await open(page, path);
       const boxes = await page.locator('.codebox__text').evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => {
         // The right edge of the last letter: a space at the end of a line hangs outside and shows nothing.
@@ -45,7 +47,7 @@ for (const width of [320, 344, 360, 390]) {
 for (const width of [768, 1120, 1440]) {
   test(`no line of text is longer than 68 characters at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of RU) {
+    for (const path of BOTH) {
       await open(page, path);
       const long = await page.evaluate(() => {
         const out: string[] = [];
@@ -65,7 +67,9 @@ for (const width of [768, 1120, 1440]) {
               lines.set(line, (lines.get(line) ?? '') + n.data[i]);
             }
           }
-          for (const l of lines.values()) if (l.trim().length > 68) out.push(`${l.trim().length}: ${l.trim()}`);
+          // A Thai vowel or tone sign stands over its letter and takes no room of its own.
+          const long = (l: string) => l.trim().replace(/\p{M}/gu, '').length;
+          for (const l of lines.values()) if (long(l) > 68) out.push(`${long(l)}: ${l.trim()}`);
         });
         return out;
       });
@@ -83,7 +87,7 @@ for (const width of [601, 768, 1024, 1120, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const seen = { tables: 0, lines: 0, lists: 0, quiet: 0 };
     const off: string[] = [];
-    for (const path of RU) {
+    for (const path of BOTH) {
       await open(page, path);
       const got = await page.evaluate(() => {
         const c = document.querySelector('main .container')!.getBoundingClientRect();
@@ -120,7 +124,7 @@ for (const width of [601, 768, 1024, 1120, 1440]) {
 for (const width of [390, 1440]) {
   test(`vertical spacing comes from 8, 24, 48 and 96, and 144 round the example, at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of RU) {
+    for (const path of BOTH) {
       await open(page, path);
       const off = await page.evaluate(() => {
         const ok = new Set([0, 8, 24, 48, 96]);
@@ -226,7 +230,7 @@ test('the two halves of a line that opens stand on one line of type; no button s
   await page.addInitScript(LETTERS);
   for (const width of [601, 1120, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of RU) {
+    for (const path of BOTH) {
       await open(page, path);
       const got = await page.evaluate(() => {
         const letters = (window as unknown as { letters: Letters }).letters;
@@ -247,7 +251,7 @@ test('a caption and a small heading stand nearer to their own words than to the 
   for (const [width, least] of [[390, 60], [1440, 20]] as const) {
     await page.setViewportSize({ width, height: 900 });
     let seen = 0;
-    for (const path of RU) {
+    for (const path of BOTH) {
       await open(page, path);
       const got = await page.evaluate((phone) => {
         const letters = (window as unknown as { letters: Letters }).letters;
@@ -276,7 +280,7 @@ test('a link under its paragraph stands 8 px from it, a list of folded lines 48 
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const seen = { links: 0, lists: 0 };
-    for (const path of RU) {
+    for (const path of BOTH) {
       await open(page, path);
       const got = await page.evaluate(() => {
         const gap = (a: Element, b: Element) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);

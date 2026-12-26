@@ -44,11 +44,11 @@ export const rowId = (number: string): string => number.split(',')[0].toLowerCas
 const place = (number: string): number => parseInt(number.slice(1), 10);
 
 /** The rows of the table under «## Typography». The file keeps an order of its own; a reader looks a rule up by its number, so the page goes by it. */
-export function typoRows(skill: string, names = NAMES): TypoRow[] {
+export function typoRows(skill: string, names = NAMES, seen = SEEN): TypoRow[] {
   const section = /^## Typography\n([\s\S]*?)(?=^## )/m.exec(skill)?.[1] ?? '';
   const rows = [...section.matchAll(/^\| ([^|\n]+) \| ([^|\n]+) \| ([^|\n]+) \|$/gm)].map((m) => m.slice(1).map((c) => c.trim())).filter(([rule]) => rule !== 'Rule');
   const found = rows.map(([rule]) => rule);
   const wanted = Object.keys(names);
   if (found.join('\n') !== wanted.join('\n')) throw new Error(`SKILL.md and src/data/typography.ts name different rules of typography: ${[...found.filter((r) => !wanted.includes(r)).map((r) => `+ ${r}`), ...wanted.filter((r) => !found.includes(r)).map((r) => `- ${r}`)].join(', ') || 'the order differs'}`);
-  return rows.map(([rule, wrong, right]) => ({ name: names[rule], number: NUMBERS[rule], ...(SEEN[rule] ?? { wrong, right }) })).sort((a, b) => place(a.number) - place(b.number));
+  return rows.map(([rule, wrong, right]) => ({ name: names[rule], number: NUMBERS[rule], ...(seen[rule] ?? { wrong, right }) })).sort((a, b) => place(a.number) - place(b.number));
 }

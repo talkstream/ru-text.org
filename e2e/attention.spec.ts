@@ -1,4 +1,4 @@
-// The attention budget: a page does not ask a reader for more focus than its text needs. Every Russian page, 1440 × 900 and 390 × 844, screen by screen as a reader scrolls it, without the header and the footer.
+// The attention budget: a page does not ask a reader for more focus than its text needs. Every page in both languages, 1440 × 900 and 390 × 844, screen by screen as a reader scrolls it, without the header and the footer.
 // On a screen:
 //   lines     links with a line under them, at most 3
 //   boxes     frames and grounds, at most 4
@@ -13,18 +13,27 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { THOUGHT } from '../src/lib/pages';
 
 const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
+/** The English pages keep the same budget. Only the words are counted another way: an article and a pronoun are words there and add no thought, so an
+ * English text of the same length to a reader has a third more of them, and a sentence of four Russian words is one of five English ones. */
+const BOTH = [...RU, ...RU.map((p) => `en/${p}`)];
 const SIZES = [[1440, 900], [390, 844]] as const;
 type Kind = 'lines' | 'boxes' | 'rules' | 'styles' | 'decisions' | 'spot' | 'words' | 'repeats';
 const LIMITS: Record<Kind, number> = { lines: 3, boxes: 4, rules: 1, styles: 5, decisions: 4, spot: 0, words: 1200, repeats: 10 };
-const limit = (path: string, kind: Kind) => (path === '' && kind === 'words' ? 450 : path === 'install/' && kind === 'decisions' ? 6 : LIMITS[kind]);
+const ENGLISH_WORDS = 1.3;
+const russian = (path: string) => path.replace(/^en\//, '');
+const limit = (path: string, kind: Kind) => (kind === 'words' ? (russian(path) === '' ? 450 : LIMITS.words) * (path.startsWith('en/') ? ENGLISH_WORDS : 1) : kind === 'decisions' && russian(path) === 'install/' ? 6 : LIMITS[kind]);
 
-/** What a page may exceed for good, each with its reason. */
+/** What a page may exceed for good, each with its reason. An English page has the reasons of its Russian one, and may have some of its own. */
 const EXCEPT: Record<string, Partial<Record<Kind, [number, string]>>> = {
   '': {
     decisions: [6, 'the first line of the example ends the first screen, so that the text the title speaks of is seen; and «Перед тем как подключить» has five questions, each with its own way out'],
     styles: [6, 'the same line: the example is set larger than the text, and nowhere else on the site'],
     repeats: [12, 'the button of ChatGPT stands on two pages and is explained in the same words on both: a visitor who has gone on reads what he knows'],
   },
+  'en/install/': { repeats: [11, 'the button of ChatGPT again: one sentence, and the page has nine'] },
+  'en/ai-text/': { words: [1950, 'seventeen Russian examples, each with its meaning in English under it: whoever reads Russian goes past the one, whoever does not, past the other'] },
+  'en/privacy/': { lines: [8, 'the document of the plugin, shown as its file has it: one link more than in the Russian file'], decisions: [8, 'the same'], repeats: [17, 'the two papers name one publisher in one form'] },
+  'en/about/': { repeats: [27, 'the author’s line again; in English it falls into one sentence more'] },
   'privacy/': { lines: [7, 'the document of the plugin, shown as its file has it'], decisions: [7, 'the same'], repeats: [16, 'the two papers name one publisher in one form'] },
   'terms/': { repeats: [19, 'the two papers name one publisher in one form'] },
   'about/': { repeats: [24, 'the author’s line about himself, in his own words, stands here and on the page for companies'] },
@@ -172,7 +181,7 @@ test.describe('the attention budget', () => {
     return { most, where };
   };
 
-  for (const path of RU) {
+  for (const path of BOTH) {
     test(`/${path} asks no more of a reader than the budget`, async ({ browser }) => {
       test.setTimeout(120_000);
       const { most, where } = await measure(browser, path);
@@ -180,11 +189,11 @@ test.describe('the attention budget', () => {
       for (const kind of Object.keys(most) as Kind[]) {
         const n = most[kind]!;
         const excepted = EXCEPT[path]?.[kind]?.[0];
-        const allowed = Math.max(limit(path, kind), excepted ?? 0);
+        const allowed = Math.max(limit(path, kind), excepted ?? EXCEPT[russian(path)]?.[kind]?.[0] ?? 0);
         if (n > allowed) over.push(`${kind}: ${n}, allowed ${allowed}`);
         // An exception is as wide as its reason: a page that has come under its number gives the rest back. One is the play of the cut between
-        // two screens, which a line more or less of text moves.
-        if (excepted !== undefined && n < excepted - 1) over.push(`${kind}: ${n}, the exception says ${excepted}: narrow it or take it out`);
+        // two screens, which a line more or less of text moves; a count of words has a twentieth, the play of an ordinary edit.
+        if (excepted !== undefined && n < excepted - (kind === 'words' ? excepted / 20 : 1)) over.push(`${kind}: ${n}, the exception says ${excepted}: narrow it or take it out`);
       }
       if (process.env.ATTENTION) console.log(`/${path} ${JSON.stringify(most)}`);
       expect(over, where.join('\n')).toEqual([]);
@@ -194,16 +203,18 @@ test.describe('the attention budget', () => {
   test('no page tells what another page has told: sentences of four words and more that stand word for word on two pages', async ({ page }) => {
     const plain = (s: string) => s.replace(/[\s\u00a0\u202f]+/g, ' ').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, '').trim();
     const said = new Map<string, Set<string>>();
-    for (const path of RU) {
+    for (const path of BOTH) {
       await page.goto(`/${path}`);
       const text = await page.evaluate(() => { document.querySelectorAll('.vh, main > .sec:has(.end), .go, .choice, .btn, summary').forEach((e) => e.remove()); return document.querySelector('main')!.innerText; });
-      said.set(path, new Set(text.split(/(?<=[.!?:])\s+|\n+/).filter((s) => s.split(/\s+/).length >= 4).map(plain).filter((s) => s && s !== plain(THOUGHT))));
+      said.set(path, new Set(text.split(/(?<=[.!?:])\s+|\n+/).filter((s) => s.split(/\s+/).length >= (path.startsWith('en/') ? 5 : 4)).map(plain).filter((s) => s && ![THOUGHT.ru, THOUGHT.en].map(plain).includes(s))));
     }
     const over: string[] = [];
+    const english = (p: string) => p.startsWith('en/');
     for (const [path, mine] of said) {
-      const twice = [...mine].filter((s) => [...said].some(([other, theirs]) => other !== path && theirs.has(s)));
+      // The other language is no other page: a Russian example stands in both.
+      const twice = [...mine].filter((s) => [...said].some(([other, theirs]) => other !== path && english(other) === english(path) && theirs.has(s)));
       const share = Math.round((100 * twice.length) / Math.max(1, mine.size));
-      const allowed = Math.max(LIMITS.repeats, EXCEPT[path]?.repeats?.[0] ?? 0);
+      const allowed = Math.max(LIMITS.repeats, (EXCEPT[path]?.repeats ?? EXCEPT[russian(path)]?.repeats)?.[0] ?? 0);
       if (process.env.ATTENTION) console.log(`/${path} repeats ${share} % (${twice.length} of ${mine.size})`);
       if (share > allowed) over.push(`/${path}: ${share} %, allowed ${allowed}: ${twice.slice(0, 5).join(' | ')}`);
       if (EXCEPT[path]?.repeats && share < EXCEPT[path].repeats[0] - 1) over.push(`/${path}: repeats ${share} %, the exception says ${EXCEPT[path].repeats[0]}: narrow it or take it out`);

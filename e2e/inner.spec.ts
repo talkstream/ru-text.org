@@ -214,6 +214,12 @@ test('/privacy/, /terms/, /security/, /support/ carry the text of the plugin fil
     await page.goto(`/${path}/`);
     await expect(page.locator(`main a[href="https://github.com/talkstream/ru-text/blob/main/${file}"]`), path).toBeVisible();
   }
+  // The two papers are pages of the site in both languages: they lead to one another here, not on GitHub.
+  for (const path of ['privacy', 'terms']) {
+    await page.goto(`/${path}/`);
+    await expect(page.locator('main a', { hasText: 'English version' })).toHaveAttribute('href', `/en/${path}/`);
+  }
+  await expect(page.locator('main a', { hasText: 'политике конфиденциальности' })).toHaveAttribute('href', '/privacy/');
 });
 
 test('no detector: /ai-text/ says so in plain words; what a call puts into the context stands on /install/, in the line of Claude Code', async ({ page }) => {
@@ -483,7 +489,10 @@ test('/security/: where the text goes stands first, then what is allowed, with t
 test('404 and the paused cabinet speak to a person and lead on; neither is a draft', async ({ page }) => {
   await page.goto('/404.html');
   await expect(page.locator('h1')).toHaveText('Такой страницы нет');
-  await expect(page.locator('main a')).toHaveText([/Главная/, /Подключить ru-text/, /Как это работает/, /Поддержка/]);
+  // One page answers for every wrong address of the site, so an English reader is met there too, under the Russian part, and led to English pages.
+  await expect(page.locator('main a')).toHaveText([/Главная/, /Подключить ru-text/, /Как это работает/, /Поддержка/, /Home/, /Install ru-text/, /How it works/, /Support/]);
+  await expect(page.locator('main [lang="en"] h2')).toHaveText('There is no such page');
+  expect(await page.locator('main [lang="en"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/en/', '/en/install/', '/en/how/', '/en/support/']);
   await page.goto('/dashboard/');
   await expect(page.locator('h1')).toHaveText('Платный сервис ru-text приостановлен');
   await expect(page.locator('main a[href="mailto:support@ru-text.org"]')).toBeVisible();

@@ -1,0 +1,7 @@
+---
+// An English line of the data files with Russian words in it: the names that never break at their hyphen, and lang="ru" on what is Russian.
+import Name from './Name.astro';
+import { ruParts } from '../lib/ru-in-en';
+const { text } = Astro.props as { text: string };
+---
+{ruParts(text).map((p, i) => (i % 2 ? p && <span lang="ru"><Name text={p} /></span> : <Name text={p} />))}

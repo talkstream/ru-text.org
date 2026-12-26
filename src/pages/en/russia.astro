@@ -1,0 +1,101 @@
+---
+// Which AI works in Russia, in English (src/pages/russia.astro). The marks, the days and the addresses are the ones of src/data/russia.ts.
+import Base from '../../layouts/Base.astro';
+import End from '../../components/End.astro';
+import Go from '../../components/Go.astro';
+import Mixed from '../../components/Mixed.astro';
+import Pending from '../../components/Pending.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Sec from '../../components/Sec.astro';
+import { CHAT_RULES } from '../../data/chat-rules';
+import { LEAD_EN, LEGENDS_EN, MARKS_EN, RUSSIA_EN } from '../../data/en/russia';
+import { LOCAL, PLATFORMS, RUSSIA_APPROVED, type Row as Service } from '../../data/russia';
+import { OUTSIDE } from '../../lib/links';
+import { SEO, title } from '../../lib/pages';
+import { longDate } from '../../lib/roadmap';
+import { REPO } from '../../lib/site';
+import { href } from '../../lib/url';
+
+const seo = SEO.russia.en;
+const APPEALS = 'https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals';
+const words = (r: Service) => {
+  const found = RUSSIA_EN[r.pages[0].url];
+  if (!found || found.pages.length !== r.pages.length) throw new Error(`src/data/en/russia.ts has no answer for ${r.pages[0].url}, or names another number of pages`);
+  return found;
+};
+const local = { id: 'local', heading: 'Without a foreign account', caption: 'Services that need no foreign account', mark: 'works', rows: LOCAL } as const;
+const abroad = { id: 'platforms', heading: 'Foreign services', caption: 'What foreign services write about access from Russia', mark: 'no-ban', rows: PLATFORMS } as const;
+/** «GigaChat, Alice and Bitrix24»: the services with a mark, by their short names. */
+const named = (rows: readonly Service[], mark: Service['mark']) => {
+  const names = rows.filter((r) => r.mark === mark).map((r) => words(r).name.replace(/ \(.*\)$/, ''));
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+};
+const countries = (id: Service['covers'][number]) => PLATFORMS.find((r) => r.covers.includes(id))!.pages[0].url;
+const opened = (rows: readonly Service[]) => [...new Set(rows.map((r) => r.on))].sort();
+---
+<Base title={seo.title} locale="en" path="russia/" description={seo.description}>
+  <Sec id="h-russia" heading={title('russia', 'en')} level={1}>
+    <Fragment slot="lead"><Mixed text={LEAD_EN} /></Fragment>
+    <ul class="rows rows--three answers">
+      <li>
+        <p class="title"><span class="mk mk--works">{MARKS_EN.works}</span></p>
+        <p>{named(LOCAL, 'works')}.</p>
+        <Go page="install" hash="way-chat" text="Rules for Alice and GigaChat" />
+      </li>
+      <li>
+        <p class="title">Have ChatGPT or&nbsp;Claude?</p>
+        <p>Add the rules: they are free and need no account of their own.</p>
+      </li>
+      <li>
+        <p class="title"><span class="mk mk--no-ban">{MARKS_EN['no-ban']}</span></p>
+        <p>{named(PLATFORMS, 'no-ban')}. This is not yet permission.</p>
+      </li>
+    </ul>
+    {!RUSSIA_APPROVED && <p><Pending text="the page waits for approval" /></p>}
+  </Sec>
+
+  <Sec id="have" heading="If you already have ChatGPT or Claude" layout="aside">
+    <Rows>
+      <Row name="Should I add the rules?">
+        <p>Yes. Skills are an ordinary feature of ChatGPT and Claude. Claude’s help centre lists <a href={APPEALS} {...OUTSIDE}>the reasons</a> for closing an account, and skills are not among them.</p>
+        <p>Russia is neither on <a href={countries('chatgpt')} {...OUTSIDE}>ChatGPT’s list of countries</a> nor on <a href={countries('claude-ai')} {...OUTSIDE}>Claude’s</a>.</p>
+        <p>The <span class="nw">ru-text</span> card in ChatGPT does not open for everyone: it depends on the plan and the region. If it does not open for you, paste the short rules into a chat.</p>
+        <Go page="install" hash="way-chat" text="Short rules" />
+      </Row>
+      <Row name="How to keep the rules" id="stays">
+        <p>Rules added in ChatGPT or on the Claude site are stored in the account, so download a copy <a href={REPO} {...OUTSIDE}>from GitHub</a> beforehand: you do not need to sign in there. A folder with the rules on your computer will stay where it is. The same copy will work in another AI.</p>
+        <p>Save your texts and chats separately; <span class="nw">ru-text</span> does not store them. Claude’s help centre also says that even after an account is closed you can sign in and export your data, though not always all of it.</p>
+        <Go page="install" hash="copy" text="Installing by copying" />
+      </Row>
+    </Rows>
+  </Sec>
+
+  {[local, abroad].map((t) => (
+    <Sec id={t.id} heading={t.heading}>
+      {t.id === 'local' && <div class="stack"><p>Start with Alice, the assistant from Yandex, or GigaChat, the one from Sber: paste the <a href={href('/en/install/#way-chat')}>short rules</a> into a chat and put your text under them. For work texts in Alice you need the “Alice&nbsp;Plus” subscription.</p><p>GigaCode, SourceCraft and Bitrix24 read skills of the same format as <span class="nw">ru-text</span>. Give any of them a short text first and see what comes back. The pages of these services are in Russian.</p>{!CHAT_RULES.checkedOn && <p><Pending text="a draft, not tried on the models" /></p>}</div>}
+      <div class="tight legends">
+        <p class="legend"><span class={`mk mk--${t.mark}`}>{MARKS_EN[t.mark]}</span>{LEGENDS_EN[t.mark]}</p>
+        <p class="legend">{opened(t.rows).length === 1
+          ? <>As of <time datetime={opened(t.rows)[0]}>{longDate(opened(t.rows)[0], 'en')}</time>.</>
+          : <>As of <time datetime={opened(t.rows)[0]}>{longDate(opened(t.rows)[0], 'en')}</time> to <time datetime={opened(t.rows).at(-1)}>{longDate(opened(t.rows).at(-1)!, 'en')}</time>.</>}</p>
+      </div>
+      <table class="tbl tbl--stack tbl--says">
+        <caption class="vh">{t.caption}</caption>
+        <thead><tr><th scope="col">Service</th><th scope="col">What it says</th><th scope="col">Page</th></tr></thead>
+        <tbody>
+          {t.rows.map((r) => (
+            <tr id={r.covers.includes('chatgpt') ? 'chatgpt' : undefined}>
+              <th scope="row">{words(r).name}{r.mark && <>{' '}<span class={`mk mk--${r.mark}`}>{MARKS_EN[r.mark]}</span></>}</th>
+              <td><Mixed text={words(r).says} /></td>
+              <td>{r.pages.map((p, i) => <Go to={p.url} text={words(r).pages[i]} />)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {t.id === 'platforms' && <p>Terms change, and in practice access may differ, so look at the page of the service before you pay. <span class="nw">ru-text</span> gives no access and does not suggest how to get it. This page is not legal advice.</p>}
+    </Sec>
+  ))}
+
+  <End />
+</Base>

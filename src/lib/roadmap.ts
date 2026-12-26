@@ -17,7 +17,7 @@ export function longDate(iso: string, locale: Locale): string {
   const ru = `${ruDate(iso)}\u00A0года`;
   if (locale === 'ru') return ru;
   const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${EN_MONTHS[m - 1]} ${y}`;
+  return `${d}\u00A0${EN_MONTHS[m - 1]} ${y}`;
 }
 
 /** 2000 → «2 000» (no-break space) or “2,000”. */

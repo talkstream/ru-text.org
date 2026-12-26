@@ -26,6 +26,10 @@ test('rewriteLinks: a relative link goes to GitHub at the ref, a heading link lo
   const out = rewriteLinks(md, 'sub/F.md', 'v1');
   assert.equal(out, '[a](https://github.com/talkstream/ru-text/blob/v1/sub/docs/x.md) b  [c](https://e.org/x) [d](https://github.com/talkstream/ru-text/blob/v1/up.md#f) [e](mailto:a@b.c)');
   assert.equal(rewriteLinks('[a](docs/x.md)', 'F.md', 'main'), '[a](https://github.com/talkstream/ru-text/blob/main/docs/x.md)');
+  // A file the site shows itself is a page of the site; its neighbour with a longer name is not.
+  const own = { 'P.md': '/en/privacy/', 'sub/P.md': '/x/' };
+  assert.equal(rewriteLinks('[a](P.md) [b](P.md#c) [d](P.ru.md)', 'F.md', 'main', own), '[a](/en/privacy/) [b](/en/privacy/#c) [d](https://github.com/talkstream/ru-text/blob/main/P.ru.md)');
+  assert.equal(rewriteLinks('[a](P.md) [b](../P.md)', 'sub/F.md', 'main', own), '[a](/x/) [b](/en/privacy/)');
 });
 
 test('prefixIds keeps the ids of two rendered pieces apart', () => {
@@ -34,7 +38,7 @@ test('prefixIds keeps the ids of two rendered pieces apart', () => {
 
 const plugin = new URL('../plugin-src/', import.meta.url);
 test('real files: the Russian block of SECURITY.md and of SUPPORT.md are pieces, and no piece of a plugin file is empty', { skip: !existsSync(new URL('SECURITY.md', plugin)) }, () => {
-  for (const f of ['SECURITY.md', 'SUPPORT.md', 'PRIVACY_POLICY.ru.md', 'TERMS.ru.md', 'CHANGELOG.md']) {
+  for (const f of ['SECURITY.md', 'SUPPORT.md', 'PRIVACY_POLICY.ru.md', 'TERMS.ru.md', 'PRIVACY_POLICY.md', 'TERMS.md', 'CHANGELOG.md']) {
     const p = pieces(f, readFileSync(new URL(f, plugin), 'utf8'));
     assert.ok(p.length > 1, f);
     for (const x of p) assert.ok(x.body.length > 0, `${x.id} is empty`);

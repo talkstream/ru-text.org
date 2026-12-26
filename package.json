@@ -18,11 +18,13 @@
     "check:html": "node scripts/check-html.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "check:copy": "node scripts/check-copy.mjs",
+    "check:en": "node scripts/check-en.mjs",
+    "en:read": "node scripts/check-en.mjs --read",
     "check:private": "node scripts/check-private.mjs",
     "check:nbsp": "node scripts/check-nbsp.mjs",
     "roadmap:facts": "node scripts/update-roadmap.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
-    "gates": "npm run check && npm run check:tokens && npm run check:tokens:optional && npm run check:private && npm test && npm run build:show && npm run check:html && npm run check:seo && npm run check:copy && npm run e2e && npm run check:budget && npm run check:nbsp && npm run check:private",
+    "gates": "npm run check && npm run check:tokens && npm run check:tokens:optional && npm run check:private && npm test && npm run build:show && npm run check:html && npm run check:seo && npm run check:copy && npm run check:en && npm run e2e && npm run check:budget && npm run check:nbsp && npm run check:private",
     "e2e": "playwright test"
   },
   "dependencies": {

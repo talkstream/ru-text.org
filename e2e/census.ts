@@ -33,7 +33,7 @@ export async function accentCensus(page: Page, accent: string): Promise<string[]
 export const ROADMAP_MARKS = [/^span\.rm-mark\.rm-will border\w+Color$/, /^i\.rm-will(\.rm-start)?::before border\w+Color$/, /^i\.rm-will(\.rm-start)?::after backgroundColor$/] as const;
 
 /** The places of the red, on every page of the site. */
-export const RED = [/^(a|button)(\.btn|\.copy)*\.btn--primary (backgroundColor|border\w+Color)$/, /^mark textDecorationColor$/, /^a\.order color$/] as const;
+export const RED = [/^(a|button)(\.btn|\.copy)*\.btn--primary (backgroundColor|border\w+Color)$/, /^mark(\.nw)? textDecorationColor$/, /^a\.order color$/] as const;
 /** What is red and should not be. `more`: the marks of /roadmap/. */
 export const strayRed = (hits: readonly string[], more: readonly RegExp[] = []): string[] => hits.filter((h) => ![...RED, ...more].some((re) => re.test(h)));
 /** The pages that end with «Подключить ru-text», the one red button of each. */

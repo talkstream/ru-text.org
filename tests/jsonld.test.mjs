@@ -13,8 +13,13 @@ test('the body escapes < > & and still parses back to the same data', () => {
 
 test('every address of the graph starts with the given root, base included', () => {
   const root = 'https://talkstream.github.io/ru-text.org-site/';
-  const g = homeGraph(root, 'd');
-  const ids = g['@graph'].flatMap((n) => [n['@id'], n.url]);
-  assert.equal(ids.length, 4);
-  for (const v of ids) assert.ok(v.startsWith(root), v);
+  for (const [locale, home] of [['ru', root], ['en', `${root}en/`]]) {
+    const g = homeGraph(root, 'd', locale);
+    const ids = g['@graph'].flatMap((n) => [n['@id'], n.url]);
+    assert.equal(ids.length, 4);
+    for (const v of ids) assert.ok(v.startsWith(root), v);
+    // The site has one address, the skill the one of the page that tells of it; both pages speak of the same things.
+    assert.deepEqual(g['@graph'].map((n) => n.url), [root, home]);
+    assert.deepEqual(g['@graph'].map((n) => n['@id']), [`${root}#website`, `${root}#code`]);
+  }
 });

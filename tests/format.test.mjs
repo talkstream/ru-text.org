@@ -16,6 +16,7 @@ test('the names of the skills are the odd parts of the split, everything else st
   // An ordinal and a particle never leave a letter or two on the next line; a range of numbers and a longer word may break.
   assert.deepEqual(nwParts('«1-й и 2-го», как-то'), ['«', '1-й', ' и ', '2-го', '», ', 'как-то', '']);
   assert.deepEqual(nwParts('17-этажный, интернет-магазин'), ['17-этажный, интернет-магазин']);
+  assert.deepEqual(nwParts('Tells of AI-written text, not an OpenAI-made one'), ['Tells of ', 'AI-written', ' text, not an OpenAI-made one']);
   assert.equal(nwParts('a ru-text b ru-score').join(''), 'a ru-text b ru-score');
 });
 

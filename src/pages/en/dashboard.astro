@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sec from '../../components/Sec.astro';
+import { title } from '../../lib/pages';
+import { href } from '../../lib/url';
+
+// The letters of the paid service lead here; the service is paused. The page stays out of the index and out of sitemap.xml.
+const heading = title('dashboard', 'en');
+---
+<Base title={heading} locale="en" path="dashboard/" indexable={false}>
+  <Sec id="h-dashboard" heading={heading.replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>
+    <Fragment slot="lead">The dashboard is currently unavailable. The <span class="nw">ru-text</span> rules are free and work without it, right in your&nbsp;AI. Send questions about payment to <a class="nw" href="mailto:support@ru-text.org">support@ru-text.org</a>.</Fragment>
+    <div class="actions"><a class="btn btn--primary" href={href('/en/install/')} data-connect><span class="nw">{title('install', 'en')}</span></a></div>
+  </Sec>
+</Base>

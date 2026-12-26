@@ -1,0 +1,54 @@
+---
+// About, in English (src/pages/about.astro).
+import Base from '../../layouts/Base.astro';
+import End from '../../components/End.astro';
+import Go from '../../components/Go.astro';
+import Name from '../../components/Name.astro';
+import Page from '../../components/Page.astro';
+import Sec from '../../components/Sec.astro';
+import { COMPANY_EN } from '../../data/en/company';
+import { USERS_EN } from '../../data/en/users';
+import { USERS } from '../../data/users';
+import { OUTSIDE } from '../../lib/links';
+import { PUBLISHER, SEO, title } from '../../lib/pages';
+import { REPO } from '../../lib/site';
+
+const seo = SEO.about.en;
+---
+<Base title={seo.title} locale="en" path="about/" description={seo.description}>
+  <Sec id="h-about" heading={title('about', 'en')} level={1}>
+    <Fragment slot="lead"><span class="nw">ru-text</span> is a free and open set of rules for Russian text that you give to your AI. Arseniy Kamyshev puts the rules together and maintains them.</Fragment>
+    <div class="stack">
+      <p><Name text={COMPANY_EN.author} /></p>
+      <p>I run the project alone and read every message myself: <a class="nw" href="mailto:support@ru-text.org">support@ru-text.org</a> or <a class="nw" href="https://t.me/nafigator" {...OUTSIDE}>t.me/nafigator</a>. Companies get a reply within 2 working days; the terms are on the <Page slug="b2b" /> page. For everyone else I do not promise a reply time.</p>
+      <div class="tight">
+        <p>Found a wrong rule? Write to me: messages like that make the rules more accurate.</p>
+        <Go page="roadmap" />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="users" heading="Who uses it" layout="aside">
+    <div class="stack">
+      <p>These projects mention <span class="nw">ru-text</span> in their public files.</p>
+      <ul class="rows">
+        {USERS.map((u) => (
+          <li>
+            <h3 class="title">{u.name}</h3>
+            <p>{USERS_EN[u.name].what}: <Name text={USERS_EN[u.name].how} /></p>
+            <Go to={u.url} text="See it in the project" about={u.name} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Sec>
+
+  <Sec id="stop" heading="If I stop the project" layout="aside">
+    <div class="stack">
+      <p>The rules you have added stay with you: the MIT licence lets you use them, edit them and pass them on. New releases and answers to messages will stop. The card in the directory may disappear, so keep a copy <a href={REPO} {...OUTSIDE}>from GitHub</a>.</p>
+      <p>The publisher is {PUBLISHER.en}, a sole trader registered in Russia (<span lang="ru">{PUBLISHER.ru}</span>).</p>
+    </div>
+  </Sec>
+
+  <End />
+</Base>

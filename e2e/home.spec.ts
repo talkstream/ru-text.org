@@ -96,13 +96,14 @@ test('no pointer turns anything red, and a link alone on its line has an arrow a
   await expect(page.locator('main a:visible').filter({ hasNot: page.locator('svg') }).and(page.locator('main a:not(.btn, .spot, .choice)'))).toHaveCount(0);
 });
 
-test('JSON-LD parses and names the same address as the canonical link', async ({ page }) => {
-  await page.goto('/');
+for (const home of ['/', '/en/']) test(`JSON-LD of ${home} parses: the skill has the address of the canonical link, the site the one of its Russian home page`, async ({ page }) => {
+  await page.goto(home);
   const body = await page.locator('script[type="application/ld+json"]').textContent();
   const data = JSON.parse(body ?? '');
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-  const site = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'WebSite');
-  expect(site.url).toBe(canonical);
+  const at = (type: string) => data['@graph'].find((n: { '@type': string }) => n['@type'] === type).url;
+  expect(at('SoftwareSourceCode')).toBe(canonical);
+  expect(at('WebSite')).toBe(canonical!.replace(/en\/$/, ''));
   expect(body).not.toMatch(/[<>&]/);
 });
 

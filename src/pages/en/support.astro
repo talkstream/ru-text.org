@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sec from '../../components/Sec.astro';
+import { getCollection, render } from 'astro:content';
+import { requireDoc } from '../../lib/plugin-docs';
+import { pieceId } from '../../lib/plugin-md';
+import { SEO, title } from '../../lib/pages';
+
+const seo = SEO.support.en;
+// SUPPORT.md holds a Russian and an English block; this page shows the English one as the file has it.
+const { Content } = await render(requireDoc(await getCollection('parts'), pieceId('SUPPORT.md', 'In English')));
+---
+<Base title={seo.title} locale="en" path="support/" description={seo.description}>
+  <Sec id="h-support" heading={title('support', 'en')} level={1}>
+    <Fragment slot="lead">The easiest way is to write to <a class="nw" href="mailto:support@ru-text.org">support@ru-text.org</a>: only the author reads your email. If a text must not be seen by everyone, send it there too.</Fragment>
+    <div class="prose" data-nbsp-exempt="plugin">
+      <Content />
+    </div>
+  </Sec>
+</Base>

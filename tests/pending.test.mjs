@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PENDING } from '../src/data/pending.ts';
-import { PAGES, STUBS_EN } from '../src/lib/pages.ts';
 import { assertReleasable } from '../src/lib/pending.ts';
 
 const site = new URL('https://ru-text.org');
@@ -37,23 +36,9 @@ test('the release build of this site stops while anything waits', { skip: PENDIN
   for (const p of PENDING) assert.match(r.stdout + r.stderr, new RegExp(`- ${p.id}: `));
 });
 
-// The English pages that are not translated are generated from one list, and the same list stops a release: a stub cannot be published by
-// forgetting it (the panel, 25.12.2026: thirteen empty pages, and nothing held them).
-test('every English stub waits in the list, by the page it stands for; a translated page leaves it by itself', () => {
-  const waits = PENDING.filter((p) => p.id === 'english');
-  assert.equal(waits.length, STUBS_EN.length ? 1 : 0);
-  if (STUBS_EN.length) assert.match(waits[0].what, new RegExp(`\\b${STUBS_EN.length}\\b`));
-  assert.throws(() => assertReleasable(waits, site, {}), /- english: /);
-  const files = readdirSync('src/pages/en').filter((f) => f.endsWith('.astro'));
-  for (const f of files) {
-    const stub = readFileSync(`src/pages/en/${f}`, 'utf8').includes('<Stub');
-    const slug = f.replace('.astro', '');
-    if (slug !== '[slug]') assert.equal(STUBS_EN.includes(slug), stub, f);
-  }
-  for (const p of PAGES) if (p.slug !== 'dashboard') assert.ok(STUBS_EN.includes(p.slug) || files.includes(`${p.slug}.astro`), p.slug);
-});
-
-test('no Russian page is a stub: 404 and the paused cabinet have their own words', () => {
-  for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.astro'))) assert.ok(!readFileSync(`src/pages/${f}`, 'utf8').includes('<Stub'), f);
-  assert.deepEqual(PENDING.filter((p) => p.id === 'drafts'), []);
+// A page without its words could once be published by forgetting it (thirteen English stubs, 25.12.2026): there is no such part any more, and
+// scripts/check-en.mjs asks for the English page of every Russian one.
+test('no page is a stub in either language, and nothing of that kind waits', () => {
+  for (const dir of ['src/pages', 'src/pages/en']) for (const f of readdirSync(dir).filter((n) => n.endsWith('.astro'))) assert.doesNotMatch(readFileSync(`${dir}/${f}`, 'utf8'), /<Stub|Not translated/, `${dir}/${f}`);
+  assert.deepEqual(PENDING.filter((p) => ['drafts', 'english'].includes(p.id)), []);
 });

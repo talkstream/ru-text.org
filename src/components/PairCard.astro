@@ -1,12 +1,23 @@
 ---
-// One pair «Было — стало» with its rule (src/lib/pairs.ts). The page that shows it runs the check of its pairs first.
+// One pair «Было — стало» with its rule (src/lib/pairs.ts). The page that shows it runs the check of its pairs first. An English page keeps the
+// Russian of the pair and says under it what the words mean (`en`, src/data/en/rule-pairs.ts).
 import Marked from './Marked.astro';
+import Mixed from './Mixed.astro';
+import type { PairEn } from '../data/en/rule-pairs.ts';
 import type { Pair } from '../lib/pairs.ts';
-interface Props { pair: Pair }
-const { pair: p } = Astro.props;
+interface Props { pair: Pair; en?: PairEn }
+const { pair: p, en } = Astro.props;
 ---
+{en ? (
+  <dl class="pair">
+    <div><dt>Before</dt><dd><p lang="ru" data-nbsp-exempt="example"><Marked text={p.before} marks={p.marks} said="error" lang="en" /></p><p class="label">{en.before}</p></dd></div>
+    <div><dt>After</dt><dd><p lang="ru"><ins>{p.after}</ins></p>{en.after && <p class="label">{en.after}</p>}</dd></div>
+    <div><dt>Rule</dt><dd><Mixed text={en.rule} /></dd></div>
+  </dl>
+) : (
 <dl class="pair">
   <div><dt>Было</dt><dd data-nbsp-exempt="example"><Marked text={p.before} marks={p.marks} said="ошибка" /></dd></div>
   <div><dt>Стало</dt><dd><ins>{p.after}</ins></dd></div>
   <div><dt>Правило</dt><dd>{p.rule}</dd></div>
 </dl>
+)}

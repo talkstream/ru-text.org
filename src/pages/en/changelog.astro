@@ -1,0 +1,60 @@
+---
+// What changed, in English (src/pages/changelog.astro): the same releases, dates and marks, the lines of src/data/en/changes.ts.
+import Base from '../../layouts/Base.astro';
+import Fold from '../../components/Fold.astro';
+import Go from '../../components/Go.astro';
+import Mixed from '../../components/Mixed.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Sec from '../../components/Sec.astro';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { CHANGES } from '../../data/changes-ru';
+import { CHANGES_EN } from '../../data/en/changes';
+import { RELEASE_FEED } from '../../lib/install-facts';
+import { pluginDir } from '../../lib/install-paths';
+import { SEO, title } from '../../lib/pages';
+import { versionsOf, type Version } from '../../lib/plugin-facts';
+import { longDate } from '../../lib/roadmap';
+import { REPO, repoFile } from '../../lib/site';
+
+const seo = SEO.changelog.en;
+const versions = versionsOf(readFileSync(join(pluginDir(), 'CHANGELOG.md'), 'utf8'));
+const gist = (version: string) => {
+  const [change, text] = [CHANGES[version], CHANGES_EN[version]];
+  if (!change || !text) throw new Error(`src/data/${change ? 'en/changes.ts' : 'changes-ru.ts'} has no line for the release ${version}`);
+  return { ...change, text };
+};
+const label = (note: string) => (/directory/.test(note) ? 'only for the Claude directory; not part of a normal installation' : '');
+const main = versions.filter((v) => !gist(v.version).service);
+const service = versions.filter((v) => gist(v.version).service);
+const first = versions[versions.length - 1].version;
+const lists: readonly (readonly Version[])[] = [main, service];
+---
+<Base title={seo.title} locale="en" path="changelog/" description={seo.description}>
+  <Sec id="h-changelog" heading={title('changelog', 'en')} level={1}>
+    <Fragment slot="lead">A new release may edit the same text differently. Where the edits are the same as before, that is marked.</Fragment>
+    <div class="tight">
+      <Go to={RELEASE_FEED} text="Feed of new releases, RSS" />
+      <Go to={`${REPO}/releases`} text="All releases on GitHub" />
+      <Go to={repoFile('CHANGELOG.md')} text="The full notes" />
+    </div>
+  </Sec>
+
+  <Sec id="releases" heading="Releases">
+    {lists.map((list) => {
+      const rows = (
+        <Rows layout="side">
+          {list.map((v) => (
+            <Row name={v.version} facts={longDate(v.date, 'en')}>
+              <p><Mixed text={gist(v.version).text} /></p>
+              {label(v.note) && <p class="label">{label(v.note)}</p>}
+              {list === main && !gist(v.version).edits && v.version !== first && <p class="label">Same edits as before</p>}
+            </Row>
+          ))}
+        </Rows>
+      );
+      return list === service ? <Fold id="service" name={`Service releases: ${service.length}`} way="same edits as before">{rows}</Fold> : rows;
+    })}
+  </Sec>
+</Base>

@@ -1,0 +1,101 @@
+---
+// The rules in English (src/pages/rules.astro). The samples are Russian and stay so; the rule and the meaning of a pair are told in English.
+import Base from '../../layouts/Base.astro';
+import End from '../../components/End.astro';
+import Fold from '../../components/Fold.astro';
+import Go from '../../components/Go.astro';
+import Mixed from '../../components/Mixed.astro';
+import PairCard from '../../components/PairCard.astro';
+import Sec from '../../components/Sec.astro';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AREAS_EN } from '../../data/en/copy';
+import { RULE_PAIRS_EN } from '../../data/en/rule-pairs';
+import { SOURCES_EN } from '../../data/en/sources';
+import { NAMES_EN, SEEN_EN } from '../../data/en/typography';
+import { RULE_PAIRS } from '../../data/rule-pairs';
+import { SOURCES } from '../../data/sources';
+import { rowId, typoRows } from '../../data/typography';
+import { AREAS } from '../../lib/copy';
+import { pluginDir } from '../../lib/install-paths';
+import { OUTSIDE } from '../../lib/links';
+import { SEO, title } from '../../lib/pages';
+import { checkPairs } from '../../lib/pairs';
+import { REPO, repoFile } from '../../lib/site';
+
+const seo = SEO.rules.en;
+const REFERENCES = 'skills/ru-text/references';
+/** The files that hold the rules of each topic whole; a file written in Russian says so in its link. */
+const FILES: Record<string, readonly (readonly [string, string])[]> = {
+  typography: [['typography.md', 'All the rules of typography, in Russian']],
+  'info-style': [['info-style.md', 'All the rules of information style, in Russian'], ['anti-patterns.md', 'Common mistakes in one list']],
+  machine: [['addenda.md', 'The rules in full']],
+  grammar: [['editorial-grammar.md', 'All the rules of grammar']],
+  ux: [['ux-writing.md', 'All the rules for interfaces, in Russian']],
+  business: [['business-writing.md', 'All the rules of correspondence']],
+  punctuation: [['editorial-punctuation.md', 'All the rules of punctuation']],
+};
+const typography = typoRows(readFileSync(join(pluginDir(), 'skills/ru-text/SKILL.md'), 'utf8'), NAMES_EN, SEEN_EN);
+const problems = checkPairs(Object.values(RULE_PAIRS), pluginDir());
+if (problems.length) throw new Error(`rule pairs check failed:\n${problems.join('\n')}`);
+---
+<Base title={seo.title} locale="en" path="rules/" description={seo.description}>
+  <Sec id="h-rules" heading={title('rules', 'en')} level={1}>
+    <Fragment slot="lead">Your AI edits Russian text by these rules. If it gives a number, look it up in the table or in the full list of the topic.</Fragment>
+    <ul class="contents" aria-label="Topics of the rules">
+      {AREAS.map(([id]) => <li><Go to={`#${id}`} text={AREAS_EN[id as keyof typeof AREAS_EN][0]} /></li>)}
+    </ul>
+    <p>Here is one example for each topic, in Russian, with its meaning in English. In all, <span class="nw">ru-text</span> holds over 2,000 rules, examples, dictionary entries and exceptions; <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>the full texts</a> are open on GitHub.</p>
+  </Sec>
+
+  {AREAS.map(([id]) => {
+    const [name, line] = AREAS_EN[id as keyof typeof AREAS_EN];
+    return (
+      <Sec id={id} heading={name} layout="aside">
+        <div class="stack">
+          <p>{line}</p>
+          {id === 'typography'
+            ? (
+              <table class="tbl tbl--pairs">
+                <caption class="vh">Rules of typography: wrong and right</caption>
+                <thead><tr><th scope="col">Rule</th><th scope="col">Wrong</th><th scope="col">Right</th></tr></thead>
+                <tbody>
+                  {typography.map((r) => <tr id={rowId(r.number)}><th scope="row"><span class="tbl__rule"><span>{r.number}</span> <span><Mixed text={r.name} /></span></span></th><td data-nbsp-exempt="example"><Mixed text={r.wrong} /></td><td data-nbsp-exempt="example"><ins><Mixed text={r.right} /></ins></td></tr>)}
+                </tbody>
+              </table>
+            )
+            : <PairCard pair={RULE_PAIRS[id as keyof typeof RULE_PAIRS]} en={RULE_PAIRS_EN[id as keyof typeof RULE_PAIRS]} />}
+          <div class="tight">
+            {id === 'machine' && <Go page="ai-text" />}
+            {FILES[id].map(([f, text]) => <Go to={repoFile(`${REFERENCES}/${f}`)} text={text} />)}
+          </div>
+        </div>
+      </Sec>
+    );
+  })}
+
+  <Sec id="sources" heading="Sources and reading" layout="aside">
+    <div class="stack">
+      <p>The author learned to work with Russian text from the books, guides and tools below. If <span class="nw">ru-text</span> saves you time, buy these books and use these tools.</p>
+      <p>The rules draw on these sources and on editorial practice.</p>
+      <p>The authors and publishers of the sources listed have not endorsed or reviewed this skill. The links are for the reader’s convenience. Product names belong to their respective owners.</p>
+      <div>
+        <Fold id="books" name="Books, guides and tools">
+          {SOURCES.map((g, i) => (
+            <div class="tight">
+              <h4 class="title">{SOURCES_EN[i].theme}</h4>
+              {g.items.map(([, url], j) => (url ? <Go to={url} text={SOURCES_EN[i].items[j]} /> : <p><Mixed text={SOURCES_EN[i].items[j]} /></p>))}
+            </div>
+          ))}
+          <Go to={repoFile(`${REFERENCES}/sources.md`)} text="The whole list and what each source gave" />
+        </Fold>
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="rights" heading="Legal note" layout="aside">
+    <div class="stack"><p><span class="nw">ru-text</span> is an independent work of authorship by Arseniy Kamyshev. The rules in it are how the author understands Russian typography and editorial standards; that understanding formed over years of practice and of reading the sources listed above. All formulations are original; nothing is quoted verbatim. The underlying principles (typographic rules, grammatical norms, editorial technique) are not subject to copyright: Article 1259(5) of the Russian Civil Code, 17&nbsp;USC §102(b), the Berne Convention.</p></div>
+  </Sec>
+
+  <End />
+</Base>

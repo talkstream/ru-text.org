@@ -49,6 +49,9 @@ export function scanText(text, patterns = PATTERNS) {
   return hits;
 }
 
+/** The id of a heading is made of its words («What ru-text is» → what-ru-text-is), and they are read in the heading itself. */
+export const withoutHeadingIds = (html) => html.replace(/(<h[1-6]\b[^>]*?)\sid="[^"]*"/g, '$1');
+
 // package-lock.json: only the lines that name where a package comes from.
 function lockLines(text) {
   return text.split('\n').map((l) => (/"(resolved|integrity)"/.test(l) ? l : '')).join('\n');
@@ -77,6 +80,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     scanned++;
     let text = readFileSync(abs, 'utf8');
     if (f === 'package-lock.json') text = lockLines(text);
+    if (f.endsWith('.html')) text = withoutHeadingIds(text);
     for (const h of scanText(text, patterns)) { console.error(`FAIL ${f}:${h.line}: ${h.label}`); bad++; }
   }
   console.log(`check-private: ${scanned} files scanned, ${patterns.length} patterns (${patterns.length - PATTERNS.length} local), ${bad} hits`);

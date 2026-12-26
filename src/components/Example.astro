@@ -2,13 +2,16 @@
 // The paragraph with marked places, the one loud thing of the site. Each mark is a link to its note: without JavaScript the notes are a list
 // under the paragraph, with it one note at a time stands beside the paragraph, in a box whose height does not change. The note names the
 // reason in words and leads to its rule; what the edits brought is marked in the second paragraph by weight, never in red. What to do with a mark is
-// said on the line of «Было», right over the marks, at every width.
+// said on the line of «Было», right over the marks, at every width. The paragraph is Russian on both versions of the page: the English one names the
+// edits, gives the reasons and the meaning of the text in English (src/data/en/example.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Go from './Go.astro';
+import { EXAMPLE_EN } from '../data/en/example';
 import { EXAMPLE } from '../data/example';
 import { changesOf, exampleProblems, partsOf } from '../lib/example';
 import { pluginDir } from '../lib/install-paths';
+import { localeOf } from '../lib/locale';
 
 const read = (file: string) => { try { return readFileSync(join(pluginDir(), file), 'utf8'); } catch { return undefined; } };
 const problems = exampleProblems(EXAMPLE, read);
@@ -16,24 +19,34 @@ if (problems.length) throw new Error(problems.join('\n'));
 const capital = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}`;
 // Words are quoted in a note; words that are quoted already stand as they are.
 const quoted = (s: string) => (/["«]/.test(s) ? s : `«${s}»`);
+/** A mark without a space, «10–15», is not broken across lines. */
+const oneWord = (s: string) => (/\s/.test(s) ? undefined : 'nw');
+const en = localeOf(Astro.currentLocale) === 'en';
+const ru = en ? 'ru' : undefined; // the language of the Russian parts, said where the page is English
+const notes = EXAMPLE.spots.map((s, i) => (en ? { ...s, ...EXAMPLE_EN.spots[i] } : s));
 ---
 <div class="ex">
   <div class="ex__text">
-    <h3 class="title">Было&nbsp;<span class="hint">— нажмите на&nbsp;подчёркнутое, чтобы узнать почему</span></h3>
-    <p class="ex__par" data-nbsp-exempt="example">{partsOf(EXAMPLE).map((p) => p.spot === undefined ? p.text : <a class="spot" href={`#pravka-${p.spot + 1}`} aria-current={p.spot === 0 ? 'true' : undefined}><mark>{p.text}</mark></a>)}</p>
+    {en
+      ? <h3 class="title">Before&nbsp;<span class="hint">— press the underlined words to see why</span></h3>
+      : <h3 class="title">Было&nbsp;<span class="hint">— нажмите на&nbsp;подчёркнутое, чтобы узнать почему</span></h3>}
+    <p class="ex__par" lang={ru} data-nbsp-exempt="example">{partsOf(EXAMPLE).map((p) => p.spot === undefined ? p.text : <a class="spot" href={`#pravka-${p.spot + 1}`} aria-current={p.spot === 0 ? 'true' : undefined}><mark class={oneWord(p.text)}>{p.text}</mark></a>)}</p>
   </div>
-  <ol class="ex__notes" aria-live="polite" aria-label="Правки">
-    {EXAMPLE.spots.map((s, i) => (
+  <ol class="ex__notes" aria-live="polite" aria-label={en ? 'Edits' : 'Правки'}>
+    {notes.map((s, i) => (
       <li id={`pravka-${i + 1}`} class={i === 0 ? 'is-on' : undefined}>
         <h4 class="title"><Go page={s.at.startsWith('ad-') ? 'ai-text' : 'rules'} hash={s.at} text={capital(s.name)} /></h4>
-        <p><span data-nbsp-exempt="example">{quoted(s.mark)}</span> стало {quoted(s.to)}</p>
+        {en
+          ? <p><span lang="ru" data-nbsp-exempt="example">{quoted(s.mark)}</span> became <span lang="ru">{quoted(s.to)}</span></p>
+          : <p><span data-nbsp-exempt="example">{quoted(s.mark)}</span> стало {quoted(s.to)}</p>}
         <p>{s.why}</p>
       </li>
     ))}
   </ol>
   <div class="ex__after">
-    <h3 class="title">Стало</h3>
-    <p class="ex__par">{changesOf(EXAMPLE).map((p) => (p.changed ? <ins>{p.text}</ins> : p.text))}</p>
+    <h3 class="title">{en ? 'After' : 'Стало'}</h3>
+    <p class="ex__par" lang={ru}>{changesOf(EXAMPLE).map((p) => (p.changed ? <ins class={oneWord(p.text)}>{p.text}</ins> : p.text))}</p>
+    {en && <p class="ex__gloss">In English: {EXAMPLE_EN.after}</p>}
   </div>
 </div>
 <script>

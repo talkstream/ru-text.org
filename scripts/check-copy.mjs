@@ -2,8 +2,10 @@
 //   1. every sentence of src/lib/quotes.ts is in its plugin file and on its built page;
 //   2. the install phrase of src/lib/copy.ts is in the plugin's README, on the home page and on /install/, the one-line instruction in the README
 //      and on /how/, the names of the platforms on /install/, the areas with their lines on /rules/, and each line in the README;
-//   3. the thought of the site (src/lib/pages.ts) stands on every Russian page, word for word;
-//   4. no Russian page tells how its author looked, tried and doubted. A page answers: an unknown becomes an advice, a date says «данные на», a source is a link (SELF below).
+//   3. the thought of the site (src/lib/pages.ts) stands on every page of its language, word for word;
+//   4. no page tells how its author looked, tried and doubted. A page answers: an unknown becomes an advice, a date says «данные на» and “as of”, a source is a link
+//      (SELF and SELF_EN below);
+//   5. the English pages carry the same install phrase and instruction, in Russian, and their own names of the platforms and topics (src/data/en/copy.ts).
 // A <wbr> break opportunity is not a space, nor is an inline <span> (the unbroken «ru-text» is one). Texts are compared without markup, no-break spaces, case and the dash; run it after the build.
 // Usage: node scripts/check-copy.mjs [--root DIR]   (the plugin repository: PLUGIN_DIR, default ./plugin-src)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -12,13 +14,14 @@ import { rootOf } from './lib-safe.mjs';
 import { QUOTES } from '../src/lib/quotes.ts';
 import { PHRASE, LINE, PLATFORM_LABELS, AREAS } from '../src/lib/copy.ts';
 import { PAGES, THOUGHT } from '../src/lib/pages.ts';
+import { AREAS_EN, LABELS_EN } from '../src/data/en/copy.ts';
 
 const ENTITIES = { '&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 /** Plain text of an HTML or Markdown source, comparable across the two. */
 export function flat(text, html = false) {
   let t = html ? text.replace(/<wbr\s*\/?>/gi, '').replace(/<\/?span\b[^>]*>/gi, '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&(nbsp|amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m]) : text;
   t = t.replace(/[`*_]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
-  return t.replace(/[  ]/g, ' ').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+  return t.replace(/[  ]/g, ' ').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 /** Words of an author about his own work. `but` is what may stand: the name of the list the skill itself gives. The marks of what waits for a release
@@ -36,6 +39,19 @@ export const SELF = [
   { label: 'взяты из документации', re: /взят[аоы]? из (?:документации|задачи)/, red: 'Пути к папкам взяты из документации' },
   { label: 'как мы проверяли', re: /как (?:мы )?(?:это )?(?:мы )?(?:проверено|проверяли|проверяем|меряем|измеряем)|как проверен /, red: 'Как это проверено' },
 ];
+/** The same talk in English. */
+export const SELF_EN = [
+  { label: 'we found', re: /\b(?:we|i) (?:have )?(?:not )?found\b|\b(?:we|i) (?:did not|didn't|could not|couldn't) find\b/, red: 'We found no explicit ban' },
+  { label: 'not tested', re: /\b(?:not|never) (?:yet )?(?:been )?(?:tested|verified|checked|tried)\b|\bun(?:tested|verified|checked)\b/, but: /“not verified”/g, red: 'The installation has not been tested' },
+  { label: 'verified by a run', re: /\b(?:checked|verified|tested) (?:by (?:a |an )?(?:run|hand)|on \d)/, red: 'Verified by a run on 25 December 2026' },
+  { label: 'according to the documentation', re: /according to the (?:documentation|docs)|the documentation does not say|so says the documentation/, red: 'According to the documentation, 25 December 2026' },
+  { label: 'live', re: /\b(?:tested|checked|tried|verified|ran|run) (?:it )?live\b|\blive (?:test|check|run)\b/, red: 'The installation was tested live' },
+  { label: 'pages opened', re: /\bpages? (?:was |were )?opened (?:on|\d)/, red: 'The pages were opened on 25 December 2026' },
+  { label: 'collected here', re: /\b(?:we|i) (?:have )?(?:collected|gathered|compiled)\b|\b(?:is|are) (?:collected|gathered|compiled) here\b/, red: 'Here we have gathered what the services say of Russia' },
+  { label: 'made up for the example', re: /\b(?:made up|invented) for (?:the|this) (?:example|page)\b/, red: 'The post is made up for the example' },
+  { label: 'taken from the documentation', re: /\btaken from the (?:documentation|docs|issue)\b/, red: 'The paths are taken from the documentation' },
+  { label: 'how we checked', re: /\bhow (?:we|i|it was|this was) (?:have )?(?:check|test|measur|verif)/, red: 'How this was checked' },
+];
 /** What a reader of a page sees and hears: its title and description, the text, the labels for a screen reader. */
 export function seen(html) {
   const head = [...html.matchAll(/<title>([^<]*)|<meta (?:name|property)="[^"]*(?:description|title)" content="([^"]*)/g)].map((m) => m[1] ?? m[2]);
@@ -51,9 +67,9 @@ export function selfTalk(html, rules = SELF) {
     return at < 0 ? [] : [`«${label}»: …${t.slice(Math.max(0, at - 30), at + 50)}…`];
   });
 }
-const russianPages = (dist, dir = '') => readdirSync(join(dist, dir), { withFileTypes: true }).flatMap((e) => {
+const pagesOf = (dist, en, dir = en ? 'en' : '') => readdirSync(join(dist, dir), { withFileTypes: true }).flatMap((e) => {
   const at = join(dir, e.name);
-  if (e.isDirectory()) return dir === '' && e.name === 'en' ? [] : russianPages(dist, at);
+  if (e.isDirectory()) return dir === '' && e.name === 'en' ? [] : pagesOf(dist, en, at);
   return e.name.endsWith('.html') ? [at] : [];
 });
 
@@ -87,8 +103,16 @@ export function checkCopy(dist, pluginDir) {
     carries('rules', `the line of the area «${name}» (${id})`, line);
     if (id !== 'machine' && !readme.includes(flat(line).replace(/\.$/, ''))) out.push(`README.md does not carry the area line of «${name}»`);
   }
-  for (const page of ['', ...PAGES.map((p) => p.slug)]) carries(page, 'the thought of the site', THOUGHT);
-  for (const f of russianPages(dist)) for (const hit of selfTalk(readFileSync(join(dist, f), 'utf8'))) out.push(`/${f.replace(/index\.html$/, '')} speaks of its own work, ${hit}`);
+  for (const page of ['', ...PAGES.map((p) => p.slug)]) carries(page, 'the thought of the site', THOUGHT.ru);
+  const talk = (en, rules) => { for (const f of pagesOf(dist, en)) for (const hit of selfTalk(readFileSync(join(dist, f), 'utf8'), rules)) out.push(`/${f.replace(/index\.html$/, '')} speaks of its own work, ${hit}`); };
+  talk(false, SELF);
+  // The English pages. What is said there in Russian is what a reader copies or types.
+  for (const page of ['en', 'en/install']) carries(page, 'the install phrase', PHRASE);
+  carries('en/how', 'the one-line instruction', LINE);
+  for (const [id, label] of Object.entries(LABELS_EN)) carries('en/install', `the platform “${label}” (${id})`, label);
+  for (const [id, [name, line]] of Object.entries(AREAS_EN)) { carries('en/rules', `the topic “${name}” (${id})`, name); carries('en/rules', `the line of the topic “${name}” (${id})`, line); }
+  for (const page of ['', ...PAGES.map((p) => p.slug)]) carries(`en/${page}`, 'the thought of the site', THOUGHT.en);
+  talk(true, SELF_EN);
   return out;
 }
 

@@ -14,9 +14,10 @@ const lastmod = {
   privacy: updatedDate(read('PRIVACY_POLICY.ru.md')),
   terms: updatedDate(read('TERMS.ru.md')),
 };
+const lastmodEn = { ...lastmod, privacy: updatedDate(read('PRIVACY_POLICY.md')), terms: updatedDate(read('TERMS.md')) };
 
 export const GET: APIRoute = ({ site }) => {
   const slugs = PAGES.map((p) => p.slug).filter((s) => !NOINDEX.includes(s));
-  const xml = sitemapXml(pageEntries(site?.origin ?? '', import.meta.env.BASE_URL, slugs, lastmod));
+  const xml = sitemapXml(pageEntries(site?.origin ?? '', import.meta.env.BASE_URL, slugs, lastmod, lastmodEn));
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
 };

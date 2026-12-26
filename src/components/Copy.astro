@@ -42,6 +42,7 @@ const { label, from, main = false } = Astro.props;
         if (status) status.textContent = '';
       }, 2000));
     };
-    navigator.clipboard.writeText(code.textContent ?? '').then(() => say('Скопировано'), () => say('Не скопировалось'));
+    const [done, failed] = document.documentElement.lang === 'en' ? ['Copied', 'Not copied'] : ['Скопировано', 'Не скопировалось'];
+    navigator.clipboard.writeText(code.textContent ?? '').then(() => say(done), () => say(failed));
   });
 </script>
