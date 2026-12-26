@@ -245,7 +245,7 @@ test('/rules/: the table of typography shows every rule of the skill, the wrong 
   expect(numbers).toEqual(['R1', 'R4', 'R13, R16', 'R21', 'R30', 'R37', 'R45', 'R53', 'R54', 'R55', 'R68', 'R73', 'R85']);
   await expect(rows.nth(3)).toHaveAttribute('id', 'r21');
   await expect(rows.nth(3).locator('th')).toHaveText(/^R21 Диапазон/);
-  await expect(page.locator('main .lead').first()).toContainText(/Номер правила он назовёт по\sпросьбе или в\sполной проверке: на\sR\s— в\sтаблице типографики, на\sAD\s— на\sстранице «Признаки ИИ-текста»/);
+  await expect(page.locator('main .lead').first()).toContainText(/Номер правила он назовёт по\sпросьбе или в\sполной проверке\. Правила с\sномерами на\sR\s— в\sтаблице типографики, на\sAD\s— на\sстранице «Признаки ИИ-текста»/);
   await expect(page.locator('main section').first()).toContainText(`Пересчитать: ${COUNT}`);
   await expect(page.locator('main .lead').first().locator('a')).toHaveAttribute('href', '/ai-text/');
   // On a phone a rule stands over its two forms and has the whole width: two lines at the most.

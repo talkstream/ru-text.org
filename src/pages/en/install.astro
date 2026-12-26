@@ -198,7 +198,7 @@ const WAY: Record<(typeof INSTALL_ANCHORS)[number], string> = {
         <h4 class="h3">Copied as a folder</h4>
         <p>Do not repeat the same command: <code>cp -r</code> will put the new version inside the old one. Replace the contents:</p>
         <CodeBox text={nl(COMMANDS.copyUpdate)} label="Copy the command" />
-        <p>The first command updates the copy you downloaded, the second replaces the folder of the skill. The slashes at the end of both paths are required. The command wipes any edits you have made in the folder. If you have no rsync (on Windows, for example), delete the <span class="nw">ru-text</span> folder and copy it again.</p>
+        <p>The first command updates the copy you downloaded, the second replaces the folder of the skill. The slashes at the end of both paths are required. The second command wipes any edits you have made in the folder of the skill. If you have no rsync (on Windows, for example), delete the <span class="nw">ru-text</span> folder and copy it again.</p>
         <p>The list of changes is on the <Page slug="changelog" /> page.</p>
       </Fold>
 

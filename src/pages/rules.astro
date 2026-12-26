@@ -37,7 +37,7 @@ if (problems.length) throw new Error(`rule pairs check failed:\n${problems.join(
 ---
 <Base title={seo.title} locale="ru" path="rules/" description={seo.description}>
   <Sec id="h-rules" heading={title('rules', 'ru')} level={1}>
-    <Fragment slot="lead">По&nbsp;этим правилам ваш ИИ правит русский текст. Номер правила он назовёт по&nbsp;просьбе или в&nbsp;полной проверке: на&nbsp;R&nbsp;— в&nbsp;таблице типографики, на&nbsp;AD&nbsp;— на&nbsp;странице <Page slug="ai-text" />.</Fragment>
+    <Fragment slot="lead">По&nbsp;этим правилам ваш ИИ правит русский текст. Номер правила он назовёт по&nbsp;просьбе или в&nbsp;полной проверке. Правила с&nbsp;номерами на&nbsp;R&nbsp;— в&nbsp;таблице типографики, на&nbsp;AD&nbsp;— на&nbsp;странице <Page slug="ai-text" />.</Fragment>
     <ul class="contents" aria-label="Темы правил">
       {AREAS.map(([id, name]) => <li><Go to={`#${id}`} text={name} /></li>)}
     </ul>
