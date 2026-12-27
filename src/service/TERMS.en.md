@@ -8,23 +8,25 @@ By pressing “Continue”, “Connect with the key” or “Sign in” on the c
 
 ## What the service does
 
-It checks a Russian text by rules: typography, officialese, part of the grammar, the tells of AI-written text. A separate tool checks words against normative dictionaries. Inside is a program and not an AI model: until the rules change, the same text gets the same answer.
+It checks a Russian text by rules: typography, officialese, part of the grammar, the tells of AI-written text. It returns a corrected version and remarks. A separate tool checks words against normative dictionaries. Inside is a program and not an AI model: until the rules change, the same text gets the same answer.
 
 ## What the service does not do
 
 - It does not check spelling.
 - It does not find every mistake: it will not notice what is not in the rules, and it may miss what is.
-- It replaces neither an editor nor a lawyer. The check against dictionaries shows whether a word has an entry of its own and what usage label it has. It is not an opinion on whether the Russian law on the state language is observed.
+- It replaces neither an editor nor a lawyer. The check against dictionaries shows whether a word has an entry of its own and what usage label it has. It is not an opinion on whether the Russian law on the state language (No. 53-FZ) is observed.
 
 What to correct and what to publish is for you to decide.
 
 ## The free limit
 
-Without a key or a login you have 50 checks a day, up to 20,000 characters each. A day begins at 00:00 UTC.
+A guest, that is, a person who has connected without a key or a login, has 50 checks a day. A day begins at 00:00 UTC. With a valid key or login there is no daily limit.
 
-People who have connected this way from one IP address, from one office for example, also have common limits: up to 300 checks a day from programs that run on your computers, and up to 100 new connections a day.
+One check takes up to 20,000 characters, for everybody. One person can have up to 50 connections: the next one closes one of the earlier ones.
 
-The limits may change; we will write about it on the site beforehand.
+Guests from one IP address, from one office for example, also have common limits: up to 300 checks a day from programs that run on their computers, and up to 100 new guests a day.
+
+The limits may change; we will write about it on ru-text.org beforehand.
 
 If there are too many requests, the free entrance may be closed for a while.
 
@@ -38,7 +40,7 @@ We may close a connection for this.
 
 ## Keys and logins
 
-A key or a login is given to you and works until the date stated. Do not publish it: whoever sees it can use your checks. If you have lost it, write to us: we will close the old one and give you a new one.
+A key or a login is given to you and works until the date stated. At present we give them free of charge and for a time: to those who review the service for catalogues and to companies on trial. Do not publish the key or the password: whoever sees it can use it. If you have lost it, write to support@ru-text.org and name the login or the number of the key: we will close the old one and give you a new one.
 
 ## Liability
 
@@ -48,7 +50,7 @@ If the free service has failed, made a mistake or missed one, we do not compensa
 
 ## Changes and the end of the service
 
-We may change the terms: a new version will appear on this page with a new date, and we will write about important changes on the site beforehand. If the service is to close, we will say so on the site 30 days ahead. The ru-text skill, if you have installed it, stays with you: it is open and does not depend on the server.
+We may change the terms: a new version will appear on this page with a new date, and we will write about important changes on the site beforehand. If the service is to close, we will say so on the site 30 days ahead. The ru-text skill, if you have installed it, stays with you: its source code is open, and it does not depend on the server.
 
 You can stop using the service at any time: disconnect ru-text in your program.
 
