@@ -1,6 +1,6 @@
 # Privacy policy of the ru-text service
 
-**Draft of 27 December 2026.**
+**In force since 27 December 2026.**
 
 **Who is responsible for the service:** Individual Entrepreneur Arseniy Sergeevich Kamyshev, INN 667115871065, OGRNIP 321665800125595 (registration numbers in Russia). Mail: support@ru-text.org.
 

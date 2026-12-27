@@ -60,14 +60,14 @@ test('the line of the menu switches the theme and keeps the choice; it names wha
   await expect(button.locator('.icon--moon')).toBeVisible();
   await expect(button.locator('.icon--sun')).toBeHidden();
   await button.click();
-  expect(await bg(page)).toBe(NIGHT);
+  await expect.poll(() => bg(page)).toBe(NIGHT);
   await page.reload();
   expect(await bg(page)).toBe(NIGHT);
   await menu.click();
   await expect(page.getByRole('button', { name: 'Светлая тема', exact: true })).toBeVisible();
   await expect(button.locator('.icon--sun')).toBeVisible();
   await button.click();
-  expect(await bg(page)).toBe(PAPER);
+  await expect.poll(() => bg(page)).toBe(PAPER);
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('light');
 });
 
@@ -77,7 +77,7 @@ test('the switch names the other theme when the system chose the one on screen',
   await page.locator('.nav-menu summary').click();
   await expect(page.getByRole('button', { name: 'Светлая тема', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Светлая тема', exact: true }).click();
-  expect(await bg(page)).toBe(PAPER);
+  await expect.poll(() => bg(page)).toBe(PAPER);
 });
 
 test.describe('without JavaScript', () => {

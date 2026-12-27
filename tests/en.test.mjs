@@ -32,8 +32,13 @@ import { markRussian, ruParts } from '../src/lib/ru-in-en.ts';
 const same = (a, b, what) => assert.deepEqual([...a].sort(), [...b].sort(), what);
 
 test('every page has an English file of its own, and none is a stub', () => {
-  same(readdirSync('src/pages/en'), ['index.astro', ...PAGES.map((p) => `${p.slug}.astro`)]);
-  for (const f of readdirSync('src/pages/en')) assert.match(readFileSync(`src/pages/en/${f}`, 'utf8'), /locale="en"/, f);
+  // Off the map of pages: the two papers of the service. The page of consent leads to them, and nothing on the site does.
+  const closed = ['service'];
+  same(readdirSync('src/pages/en'), ['index.astro', ...PAGES.map((p) => `${p.slug}.astro`), ...closed]);
+  for (const f of closed) assert.ok(readdirSync('src/pages').includes(f), f);
+  same(readdirSync('src/pages/en/service'), readdirSync('src/pages/service'));
+  const files = readdirSync('src/pages/en', { recursive: true }).filter((f) => f.endsWith('.astro'));
+  for (const f of files) assert.match(readFileSync(`src/pages/en/${f}`, 'utf8'), /locale="en"/, f);
 });
 
 test('nothing of the data is left without its English: releases, tells, pairs, rules, platforms, services, sources, projects', () => {
