@@ -192,4 +192,5 @@ const steps = [
   /* On a phone the first caption of an example stands over its words: farther from the caption of the drawing than from them. */
   @media (max-width: 600px) { .pair { margin-top: var(--space-step-1); padding-top: var(--space-step-1); } }
   .counts dd { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; }
+  @media (min-width: 601px) { .counts dd { grid-template-columns: 64px minmax(0, 1fr); } }
 </style>

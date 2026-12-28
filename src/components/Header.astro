@@ -54,11 +54,9 @@ const [act, ...more] = title('install', locale).split(' ');
   import { THEME_KEY } from '../lib/theme-key';
   // The theme entry of the menu shows only when JavaScript runs (CSS keys it on html.js, set by the boot script).
   // A press stores the opposite of the theme now on screen; until then the system setting rules.
-  const root = document.documentElement;
   document.querySelector('[data-theme-button]')?.addEventListener('click', () => {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    const next = dark ? 'light' : 'dark';
-    root.dataset.theme = next;
+    const next = getComputedStyle(document.documentElement).colorScheme === 'dark' ? 'light' : 'dark';
+    dispatchEvent(new CustomEvent('storage', { detail: next })); // the boot script puts it on the page
     document.getAnimations().forEach((a) => a.finish()); // the whole page turns in one frame, the red button does not come after it
     try {
       localStorage.setItem(THEME_KEY, next);
@@ -66,7 +64,6 @@ const [act, ...more] = title('install', locale).split(' ');
       // Storage may be closed (private mode): the choice then lasts for this page only.
     }
   });
-
   // The edge of the header shows once the page has gone under it.
   const header = document.querySelector('.site-header');
   const over = () => header?.classList.toggle('is-over', scrollY > 0);

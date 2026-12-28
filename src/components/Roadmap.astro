@@ -150,7 +150,7 @@ const numbers = [
 
   /* The path: a row per thing, its line starts at the station that brings it. */
   .rm-heads, .rm-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .rm-heads { align-items: end; padding-bottom: var(--space-step-1); font: 600 var(--type-label-md-size) / var(--type-label-md-line) var(--ff); }
+  .rm-heads { align-items: end; padding-bottom: var(--space-step-1); font: var(--name-weight) var(--type-label-md-size) / var(--type-label-md-line) var(--ff); }
   /* «Уже работает» is wider than a fifth of a phone, and on a line of its own it read as the heading of all five: there the short word stands. */
   .rm-narrow { display: none; }
   @media (max-width: 600px) { .rm-wide { display: none; } .rm-narrow { display: inline; } }

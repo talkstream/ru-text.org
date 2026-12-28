@@ -9,6 +9,7 @@ import { INSTALL_ANCHORS } from '../src/lib/anchors';
 import { CHAT_RULES } from '../src/data/chat-rules';
 import { ASK, PHRASE } from '../src/lib/copy';
 import { RELEASE } from '../src/data/install-checks';
+import { colour } from './colours';
 
 const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
 const ALL = [...RU, ...RU.map((p) => `en/${p}`)];
@@ -100,7 +101,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
             scrollTo(0, y);
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
             const bar = head.getBoundingClientRect().bottom;
-            const red = [...document.querySelectorAll<HTMLElement>('a, button')].filter((e) => { const r = e.getBoundingClientRect(); return e.getClientRects().length && getComputedStyle(e).backgroundColor === accent && (head.contains(e) || (r.bottom > bar && r.top < innerHeight)); });
+            const red = [...document.querySelectorAll<HTMLElement>('a, button')].filter((e) => { const r = e.getBoundingClientRect(); return e.getClientRects().length && accent.includes(getComputedStyle(e).backgroundColor) && (head.contains(e) || (r.bottom > bar && r.top < innerHeight)); });
             const s = getComputedStyle(document.querySelector('.site-header a.connect')!);
             out.push({ y: Math.round(y), red: red.length, look: [s.backgroundColor, s.borderTopWidth, s.borderTopColor === s.color, s.color, s.fontWeight].join(' ') });
             if (y >= end) return out;
@@ -108,7 +109,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         }, ACCENT[scheme]);
         for (const s of steps) { expect(s.red, `/${path} at ${s.y}`).toBeLessThanOrEqual(1); looks.add(s.look); }
       }
-      expect([...looks]).toEqual([`rgba(0, 0, 0, 0) 1px true ${scheme === 'light' ? 'rgb(24, 24, 27)' : 'rgb(244, 243, 238)'} 600`]);
+      expect([...looks]).toEqual([`rgba(0, 0, 0, 0) 1px ${scheme === 'light'} ${colour(scheme, 'head')} ${scheme === 'light' ? 600 : 565}`]);
     });
   }
 }
@@ -127,7 +128,7 @@ for (const [width, height, most] of [[1440, 900, 11], [390, 844, 8]] as const) {
         const r = e.getBoundingClientRect();
         return e.checkVisibility({ visibilityProperty: true }) && !e.closest('details:not([open]) > :not(summary)') && !e.matches('.skip') && !e.closest('.ex') && r.width > 1 && (r.top + r.bottom) / 2 < innerHeight && r.bottom > 0;
       });
-      return { names: all.map((e) => (e.innerText || e.getAttribute('aria-label') || '').trim()), red: all.filter((e) => getComputedStyle(e).backgroundColor === accent).length };
+      return { names: all.map((e) => (e.innerText || e.getAttribute('aria-label') || '').trim()), red: all.filter((e) => accent.includes(getComputedStyle(e).backgroundColor)).length };
     }, ACCENT.light);
     expect(seen.names.length, seen.names.join(' · ')).toBeLessThanOrEqual(most);
     expect(seen.red).toBe(1);
@@ -478,7 +479,7 @@ test.describe('without JavaScript', () => {
   test('the header is a calm link, the first way works, every other choice is a link to its way, which the address opens', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    expect(await page.locator(CTA).evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(ACCENT.light);
+    expect(ACCENT.light).not.toContain(await page.locator(CTA).evaluate((e) => getComputedStyle(e).backgroundColor));
     await expect(page.locator('main .btn--primary:visible').first()).toHaveText('Добавить в ChatGPT');
     const links = page.locator('.choices--links a');
     await expect(links).toHaveText(CHOICES);

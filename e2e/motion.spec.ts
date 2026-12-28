@@ -7,6 +7,7 @@
 // Every other suite runs with the motion off (playwright.config.ts); this one alone switches it on. A curtain is measured by its height: no engine
 // lists it in document.getAnimations(). The clock of the page is slowed where frames are counted, so that a busy machine reads them too.
 import { test, expect, type Page } from '@playwright/test';
+import { colour } from './colours';
 
 test.use({ reducedMotion: 'no-preference', colorScheme: 'light', viewport: { width: 1440, height: 900 } });
 
@@ -336,7 +337,7 @@ test('2. the theme turns in one frame: the red button does not come after the pa
   });
   await page.locator('[data-theme-button]').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as Seen).said.length)).toBe(5);
-  expect(await heard(page)).toEqual(['rgb(240, 86, 74) rgb(24, 24, 27) rgb(24, 24, 27)']);
+  expect(await heard(page)).toEqual([['action', 'over', 'bg'].map((role) => colour('dark', role)).join(' ')]);
 });
 
 test('4. a jump leaves one trace, under the name it was made for, and a second jump another one', async ({ page }) => {

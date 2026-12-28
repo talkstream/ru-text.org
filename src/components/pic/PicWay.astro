@@ -10,7 +10,7 @@ const { steps } = Astro.props;
   {steps.map((s) => (
     <li aria-current={s.is === 'now' ? 'step' : undefined}>
       <Pic box="0 0 144 72">
-        <path class={s.is === 'next' ? 'p-line' : undefined} d="M0 0H144V16H0Z" />
+        <path class={s.is === 'next' ? 'p-line' : s.is === 'now' ? 'p-head' : 'p-gone'} d="M0 0H144V16H0Z" />
         {s.is === 'now' && <path class="p-red" d="M56 24H88V72H56Z" />}
       </Pic>
       <div>
@@ -22,7 +22,7 @@ const { steps } = Astro.props;
 </ol>
 
 <style>
-  .way-on { display: grid; gap: var(--space-step-1); }
+  .way-on { display: grid; gap: var(--space-step-2); }
   li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-step-1) var(--gutter); align-items: start; align-content: start; }
   li > :global(.pic) { margin-top: var(--space-step-1); }
   @media (min-width: 1120px) {

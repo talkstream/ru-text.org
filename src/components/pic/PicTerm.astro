@@ -21,5 +21,6 @@ const path = (kind: string) => days.map((k, i) => (k === kind ? `M${(i % WEEK) *
 
 <style is:global>
   .pic-term { max-width: 216px; }
+  @media (min-width: 1120px) { .rows--side .pic-term { margin-top: var(--space-step-1); } }
   .rows--side > :has(> .pic-term) { row-gap: var(--space-step-2); align-items: start; }
 </style>

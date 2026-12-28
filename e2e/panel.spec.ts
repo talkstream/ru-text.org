@@ -402,7 +402,7 @@ test.describe('without JavaScript', () => {
     }
     for (const path of ['', 'how/', 'about/']) {
       await page.goto(`/${path}`);
-      expect(await page.locator(CTA).evaluate((e) => getComputedStyle(e).backgroundColor), `/${path}`).not.toBe(ACCENT.light);
+      expect(ACCENT.light, `/${path}`).not.toContain(await page.locator(CTA).evaluate((e) => getComputedStyle(e).backgroundColor));
     }
   });
 });

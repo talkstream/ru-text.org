@@ -4,6 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { ACCENT, accentCensus, strayRed } from './census';
 import { COMPANY, type Fact } from '../src/data/company';
+import { colour } from './colours';
 
 const TG = 'https://t.me/nafigator';
 
@@ -93,7 +94,7 @@ test('the footer: «Заказать интеграцию» leads to /b2b/ in re
   await expect(link).toHaveText('Заказать интеграцию');
   await expect(link).toHaveAttribute('href', '/b2b/');
   const s = await link.evaluate((a) => ({ color: getComputedStyle(a).color, line: getComputedStyle(a).textDecorationLine }));
-  expect(s).toEqual({ color: ACCENT.light, line: 'none' });
+  expect(s).toEqual({ color: colour('light', 'accent-word'), line: 'none' });
 });
 
 test('the English page: its own title, description, canonical and hreflang, the prices and requisites of company.ts, both contacts', async ({ page }) => {

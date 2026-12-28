@@ -9,12 +9,12 @@ const SIZE = 24;
 const at = lines.length === 1 ? [56] : [40, 72];
 ---
 <Pic box="0 0 256 96" label={label}>
-  <path class={lit ? undefined : 'p-line'} d="M0 0H256V96H0Z" />
+  <path class={lit ? 'p-mass' : 'p-plate'} d="M0 0H256V96H0Z" />
   {caret && <path class="p-red" d="M16 20H24V44H16Z" />}
-  {lines.map((l, i) => <text class={lit ? 'p-paper' : 'sign__out'} x="32" y={at[i]} font-size={l.size ?? SIZE}>{l.text}</text>)}
+  {lines.map((l, i) => <text class={lit ? 'p-on' : 'sign__out'} x="32" y={at[i]} font-size={l.size ?? SIZE}>{l.text}</text>)}
 </Pic>
 
 <style is:global>
   /* Small words on the pale board: the fainter ink is under 4.5 to 1 there. */
-  .pic .sign__out { fill: var(--fg-soft); }
+  .pic .sign__out { fill: var(--on-plate); }
 </style>

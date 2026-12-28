@@ -7,20 +7,23 @@ const { label, names } = Astro.props;
 ---
 <div class="stays">
   <Pic box="0 0 448 136" label={label}>
-    <path class="p-soft" d="M0 32H80V40H0ZM0 56H112V64H0ZM0 80H96V88H0ZM0 104H48V112H0Z" />
-    <path d="M112 0H256V136H112Z" />
+    <path class="p-soft" d="M0 40H80V48H0ZM0 64H96V72H0ZM0 88H56V96H0Z" />
+    <path class="p-mass" d="M112 0H256V136H112Z" />
     <path class="p-paper" d="M128 24H240V112H128Z" />
-    <text x="142" y="58" font-size="32">«»</text>
-    <path class="p-line" d="M144 72H224V80H144ZM144 88H200V96H144Z" />
+    <text x="143" y="57" font-size="32">«</text>
+    <text x="207.7" y="57" font-size="32">»</text>
+    <path class="p-line" d="M167 44H201V52H167ZM144 72H224V80H144ZM144 88H200V96H144Z" />
     <path class="p-red" d="M272 40H288V96H272Z" />
-    <path class="p-line" d="M304 0H448V136H304Z" />
+    <path class="p-empty" d="M304 0H448V136H304Z" />
   </Pic>
   <ul>{names.map((n) => <li>{n}</li>)}</ul>
 </div>
 
 <style>
+  /* The outline of the empty place stands half outside the sheet. */
+  .stays :global(.pic) { overflow: visible; }
   .stays { display: grid; gap: var(--space-step-1); width: 100%; max-width: 560px; }
   li { padding-right: var(--space-step-2); }
   @media (max-width: 374px) { li { padding-right: var(--space-step-1); } }
-  ul { display: grid; grid-template-columns: 112fr 192fr 144fr; font-weight: 600; }
+  ul { display: grid; grid-template-columns: minmax(0, 112fr) minmax(0, 192fr) minmax(0, 144fr); font-weight: var(--name-weight); color: var(--head); }
 </style>

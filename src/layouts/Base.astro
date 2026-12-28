@@ -9,7 +9,7 @@ import Tally from '../components/Tally.astro';
 import { OG, type Locale } from '../lib/pages';
 import { isProduction } from '../lib/seo';
 import { connectSrc, tallyAddress, tallyPage } from '../lib/tally';
-import { HOLD, THEME_BOOT, cspHash } from '../lib/theme';
+import { GROUND, HOLD, THEME_BOOT, cspHash } from '../lib/theme';
 import { href } from '../lib/url';
 import { jsonLdBody } from '../lib/jsonld';
 
@@ -53,6 +53,8 @@ const ogUrl = `${Astro.site?.origin}${base}/${ogImage}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    {/* The bar of the browser has the ground of the page. The boot script and the button choose between the two when the reader has chosen. */}
+    {(['light', 'dark'] as const).map((of) => <meta name="theme-color" content={GROUND[of]} data-of={of} media={`(prefers-color-scheme: ${of})`} />)}
     {process.env.SITE_PREVIEW === '1' ? <script is:inline src={href('/theme-boot.js')}></script> : <script is:inline set:html={THEME_BOOT} />}
     <title>{title}</title>
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />

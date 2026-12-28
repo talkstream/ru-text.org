@@ -8,17 +8,17 @@ const inside = LOANS.filter((l) => l.listed);
 const outside = LOANS.filter((l) => !l.listed);
 if (inside.length !== 2 || outside.length !== 7) throw new Error('PicLoans is drawn for two words inside the dictionary and seven outside');
 /** Where the words outside lie, under the book, and how long each bar is. */
-const FELL = [[0, 200, 88], [120, 200, 96], [248, 200, 104], [376, 200, 72], [0, 232, 56], [120, 232, 72], [248, 232, 56]] as const;
+const FELL = [[0, 200, 88], [120, 200, 96], [248, 200, 96], [376, 200, 72], [0, 232, 56], [120, 232, 72], [248, 232, 56]] as const;
 /** The left edge of the text on either page. */
 const AT = [24, 242];
 ---
 <Pic box="0 0 448 248" class="pic-side" label={label}>
-  <path d="M0 0H448V176H0Z" />
+  <path class="p-mass" d="M0 0H448V176H0Z" />
   <path class="p-ground" d="M8 0H222V160H8ZM226 0H440V160H226Z" />
   <path class="p-red" d="M400 0H416V48H400Z" />
   {inside.map((l, i) => (
     <>
-      <text x={AT[i]} y="80" font-size="26">{l.word}</text>
+      <text x={AT[i]} y="88" font-size="26">{l.word}</text>
       <path class="p-line" d={`M${AT[i]} 24h112v8h-112ZM${AT[i]} 40h88v8h-88ZM${AT[i]} 104h160v8h-160ZM${AT[i]} 120h128v8h-128ZM${AT[i]} 136h144v8h-144Z`} />
     </>
   ))}

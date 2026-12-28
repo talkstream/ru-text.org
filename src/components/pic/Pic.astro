@@ -7,12 +7,24 @@ const { box, label, class: name, stretch } = Astro.props;
 <svg class:list={['pic', name]} viewBox={box} preserveAspectRatio={stretch ? 'none' : undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false"><slot /></svg>
 
 <style is:global>
-  .pic { display: block; width: 100%; height: auto; fill: var(--fg); font-family: var(--ff); font-weight: 600; }
+  .pic { display: block; width: 100%; height: auto; fill: var(--figure); font-family: var(--ff); font-weight: var(--name-weight); }
   .pic .p-paper { fill: var(--bg); }
-  .pic .p-ground { fill: var(--bg-2); }
-  .pic .p-line { fill: var(--rule); }
-  .pic .p-soft { fill: var(--fg-faint); }
+  /* A large shape, and what is written on it: ink in either theme, so that no drawing is a lamp by night. */
+  .pic .p-mass { fill: var(--mass); }
+  .pic .p-on { fill: var(--on-mass); }
+  /* A sign that must not hang: pale by day, by night it has gone out and is hardly parted from the page. */
+  .pic .p-plate { fill: var(--plate); }
+  .pic .p-empty { fill: var(--empty); stroke: var(--contour); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .pic .p-ground { fill: var(--leaf); }
+  .pic .p-line, .pic .p-glass { fill: var(--pale); }
+  .pic .p-soft { fill: var(--dash); }
   .pic .p-red { fill: var(--accent); }
+  .pic tspan.p-red { fill: var(--accent-word); }
+  /* Words inside a drawing are words: they shine as a heading does. */
+  .pic text:not([class]), .pic .p-head { fill: var(--head); }
+  /* A picture made of large letters is as bright as a text; a step already gone is quieter than the one you are at. */
+  .pic .p-text { fill: var(--fg); }
+  .pic .p-gone { fill: var(--gone); }
   /* Beside the heading and its lead from 1120, under them below it. */
   .pic-side { max-width: 448px; }
   @media (min-width: 1120px) {

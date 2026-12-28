@@ -13,7 +13,7 @@ const broad = (most: number) => (most > 100 ? 25 : most > 1 ? 5 : 1);
 /** Rows of squares from the ground up: a row is a thick dashed line, and a dash is a square. */
 function heap(count: number, cols: number, high: number) {
   let d = '';
-  for (let row = 0; row * cols < count; row++) d += `M0 ${high - row * STEP - 3.5}H${Math.min(count - row * cols, cols) * STEP - (count % 1 ? 1 : 0)}`;
+  for (let row = 0; row * cols < count; row++) d += `M0 ${high - row * STEP - 3.5}H${Math.min(count - row * cols, cols) * STEP - (count % 1 ? 0.5 : 0)}`;
   return d;
 }
 const drawn = ([least, most]: Fine) => {
@@ -41,20 +41,20 @@ const drawn = ([least, most]: Fine) => {
 </ul>
 
 <style>
-  /* The longest sum keeps to one line on a phone 390 wide. One square is one size in all four heaps: 5 px on the narrowest phone, 6 up to a computer, 8 on it. */
-  .fines { --square: 6px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); column-gap: var(--gutter); }
+  /* The longest sum keeps to one line on a phone 390 wide. One square is one size in all four heaps: 8 px on the narrowest phone, where they stand one under another, 7 up to a computer, 8 on it. */
+  .fines { --square: 7px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); column-gap: var(--gutter); }
   /* The picture and its three lines share their rows with the neighbour: a sum that breaks in two never lifts a heap off the ground. */
   .fines li { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-items: start; }
   .fines li:nth-child(-n + 2) { padding-bottom: var(--space-step-2); }
-  .fines :global(.pic) { align-self: end; margin-bottom: var(--space-step-1); fill: none; stroke: var(--fg); stroke-width: 7; stroke-dasharray: 7 1; }
+  .fines :global(.pic) { align-self: end; margin-bottom: var(--space-step-1); fill: none; stroke: var(--figure); stroke-width: 7; stroke-dasharray: 7 1; }
   .fines :global(.heap--1) { width: var(--square); }
   .fines :global(.heap--5) { width: calc(5 * var(--square)); }
   .fines :global(.heap--25) { width: calc(25 * var(--square)); }
-  .heap__most { stroke: var(--rule); }
+  .heap__most { stroke: var(--pale); }
   .heap__red { stroke: var(--accent); }
   /* On the narrowest phones one under another: a sum does not break in two. */
   @media (max-width: 374px) {
-    .fines { --square: 5px; grid-template-columns: minmax(0, 1fr); }
+    .fines { --square: 8px; grid-template-columns: minmax(0, 1fr); }
     .fines li:nth-child(-n + 3) { padding-bottom: var(--space-step-2); }
   }
   @media (min-width: 768px) {

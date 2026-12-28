@@ -1,11 +1,14 @@
 // Shared by the specs that look for the accent: home, inner, b2b, roadmap, funnel.
 import type { Page } from '@playwright/test';
+import { colour } from './colours';
 
 // Red has two meanings on the site, an error in a text and the main action, and one place more: the words
 // «Заказать интеграцию» of the footer. A census of every visible element and its ::before / ::after: which carry the accent in colour, ground,
 // border, underline or outline.
-export const ACCENT = { light: 'rgb(196, 38, 29)', dark: 'rgb(240, 86, 74)' } as const;
-export async function accentCensus(page: Page, accent: string): Promise<string[]> {
+/** By day the red is one; by night the ground of a button, the words and the marks have each their own. */
+const reds = (scheme: 'light' | 'dark') => [...new Set(['accent', 'action', 'accent-word'].map((role) => colour(scheme, role)))];
+export const ACCENT = { light: reds('light'), dark: reds('dark') } as const;
+export async function accentCensus(page: Page, accent: readonly string[]): Promise<string[]> {
   return page.evaluate((accent) => {
     const hits: string[] = [];
     const props = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'textDecorationColor', 'outlineColor', 'fill'] as const;
@@ -21,7 +24,7 @@ export async function accentCensus(page: Page, accent: string): Promise<string[]
           if (prop === 'outlineColor' && s.outlineStyle === 'none') continue;
           if (prop === 'textDecorationColor' && !s.textDecorationLine.includes('underline')) continue;
           if (prop.startsWith('border') && s[prop.replace('Color', 'Width') as 'borderTopWidth'] === '0px') continue;
-          if (s[prop] === accent) hits.push(`${name(el)}${pseudo ?? ''} ${prop}`);
+          if (accent.includes(s[prop])) hits.push(`${name(el)}${pseudo ?? ''} ${prop}`);
         }
       }
     }

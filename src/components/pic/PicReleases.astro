@@ -8,14 +8,14 @@ interface Props { months: readonly Month[]; locale: Locale; label: string; note:
 const { months, locale, label, note } = Astro.props;
 const most = Math.max(...months.map((m) => m.releases.length));
 const [STEP, ROW] = [48, 16];
-const dashes = months.flatMap((m, x) => m.releases.map((edits, y) => ({ edits, d: `M${x * STEP} ${(most - 1 - y) * ROW}h40v8h-40Z` })));
+const dashes = months.flatMap((m, x) => m.releases.map((edits, y) => ({ edits, d: `M${x * STEP} ${(most - 1 - y) * ROW}h32v8h-32Z` })));
 const last = dashes.at(-1)!;
 const path = (edits: boolean) => dashes.filter((b) => b !== last && b.edits === edits).map((b) => b.d).join('');
 const named = (id: string) => new Date(`${id}-01T00:00:00Z`).toLocaleDateString(locale, { month: 'short', timeZone: 'UTC' });
 ---
 <figure class="pic-side pic-side--tall releases">
   <div class="tight">
-    <Pic box={`0 0 ${months.length * STEP - 8} ${most * ROW - 8}`} label={label}>
+    <Pic box={`0 0 ${months.length * STEP - 16} ${most * ROW - 8}`} label={label}>
       <path class="p-soft" d={path(false)} />
       <path d={path(true)} />
       <path class="p-red" d={last.d} />
@@ -27,8 +27,8 @@ const named = (id: string) => new Date(`${id}-01T00:00:00Z`).toLocaleDateString(
 
 <style>
   .releases { display: grid; gap: var(--space-step-2); margin: 0; }
-  ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  li { white-space: nowrap; }
-  /* The name of the last month ends where its column does. */
-  li:last-child { justify-self: end; }
+  ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 32fr) minmax(0, 16fr); }
+  /* A month has its column and the gap behind it; the last one has no gap. */
+  li { grid-column: span 2; white-space: nowrap; }
+  li:last-child { grid-column: span 1; }
 </style>

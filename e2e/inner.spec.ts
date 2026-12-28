@@ -16,6 +16,7 @@ import ANSWER from '../src/data/answer.json' with { type: 'json' };
 import { title, type Slug } from '../src/lib/pages';
 import { updatedDate } from '../src/lib/seo';
 import { LEAD, LEGENDS, LOCAL, MARKS, PLATFORMS, RUSSIA_APPROVED } from '../src/data/russia';
+import { colour } from './colours';
 
 const RU = ['install', 'connect', 'how', 'rules', 'ai-text', 'russia', 'law', 'about', 'roadmap', 'new', 'changelog', 'privacy', 'terms', 'security', 'support'] as const;
 const EN_ALL = [...RU, 'b2b'] as const;
@@ -407,7 +408,7 @@ test('/russia/: a row for every platform with its mark, answer, official pages a
   await expect(main.locator(':scope > :last-child a.btn--primary')).toHaveAttribute('href', '/install/');
 });
 
-const OK = { light: 'rgb(47, 112, 72)', dark: 'rgb(127, 192, 143)' } as const;
+const OK = { light: colour('light', 'ok'), dark: colour('dark', 'ok') } as const;
 for (const scheme of ['light', 'dark'] as const) {
   test(`/russia/ marks in the ${scheme} theme: words seen, contrast 4.5 and more, the green only on marks, no red in the tables`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });

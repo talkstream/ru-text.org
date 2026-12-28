@@ -8,6 +8,7 @@ import { CHAT_RULES } from '../src/data/chat-rules';
 import { EXAMPLE } from '../src/data/example';
 import { PHRASE } from '../src/lib/copy';
 import { title, type Slug } from '../src/lib/pages';
+import { colour } from './colours';
 
 const flat = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 
@@ -87,7 +88,9 @@ test('no pointer turns anything red, and a link alone on its line has an arrow a
   const go = page.locator('main .go:visible');
   expect(await go.count()).toBeGreaterThan(6);
   for (const a of await go.all()) {
-    expect(await a.evaluate((e) => [getComputedStyle(e).textDecorationLine, getComputedStyle(e).color, e.querySelectorAll('svg').length])).toEqual(['none', 'rgb(244, 243, 238)', 1]);
+    // A link that is a heading is as bright as a heading, by night too.
+    const role = await a.evaluate((e) => Boolean(e.closest('h2, h3, .title'))) ? 'head' : 'fg';
+    expect(await a.evaluate((e) => [getComputedStyle(e).textDecorationLine, getComputedStyle(e).color, e.querySelectorAll('svg').length])).toEqual(['none', colour('dark', role), 1]);
     // The arrow is tied to the last word: it never opens a line of its own.
     expect(await a.evaluate((e) => { const n = document.createTreeWalker(e.querySelector('.nw')!, NodeFilter.SHOW_TEXT).nextNode()!; const r = document.createRange(); r.selectNodeContents(n); return Math.abs(r.getBoundingClientRect().top - e.querySelector('svg')!.getBoundingClientRect().top) < 12; })).toBe(true);
   }
