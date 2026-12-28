@@ -41,7 +41,7 @@ export const CHANGES_EN: Readonly<Record<string, string>> = {
   '1.7.2': 'The paths to the reference files are corrected for every program except Claude Code.',
   '1.7.1': 'Four new tells, among them choppy sentences and explaining the obvious.',
   '1.7.0': 'Instructions for GitHub Copilot, Windsurf, Cline, JetBrains Junie and Continue.dev.',
-  '1.6.0': 'A ready-made page for Notion and support for OpenClaw.',
+  '1.6.0': 'A ready-made page for Notion and support for OpenClaw. Nested quotation marks „…“ close with a mark of their own and not with a straight one.',
   '1.5.1': 'Reading of the reference files is repaired for those who installed the skill from a catalogue.',
   '1.5.0': 'The skill appears in Anthropic’s community catalogue.',
   '1.4.0': 'Support for Gemini CLI and Cursor.',

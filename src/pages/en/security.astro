@@ -8,6 +8,7 @@ import Row from '../../components/Row.astro';
 import Rows from '../../components/Rows.astro';
 import Ru from '../../components/Ru.astro';
 import Sec from '../../components/Sec.astro';
+import PicStays from '../../components/pic/PicStays.astro';
 import { getCollection } from 'astro:content';
 import { requireDoc } from '../../lib/plugin-docs';
 import { pieceId } from '../../lib/plugin-md';
@@ -32,8 +33,9 @@ const block = report.replace(WAY, '(the Security tab, the “Report a vulnerabil
   <Sec id="data" heading="Where your text goes" layout="aside">
     <div class="stack">
       <p>To the same place as without <span class="nw">ru-text</span>: to ChatGPT, Claude, Alice (Yandex’s assistant) or another AI you use. What happens to it after that is decided by the settings of that AI and the terms of its provider.</p>
+      <PicStays names={['Your text', 'Your AI with the skill', 'Author: nothing']} label="With the skill your text reaches only your AI, where the rules are too. Nothing comes to the author of ru-text" />
       <div class="tight">
-        <p>The rules themselves are text files. They contain no program, do not go online and send nothing to the author. The skill has no server and no accounts of its own.</p>
+        <p>This is how the skill works: its rules are text files. They contain no program and do not go online. The skill has no server and no accounts of its own.</p>
         <p>If you have connected the <a href={href('/en/connect/')}><span class="nw">ru-text</span> server</a>, the text reaches us too. The details are in the <a href={href('/en/service/privacy/')}>policy of the service</a>.</p>
         <Go page="privacy" />
       </div>

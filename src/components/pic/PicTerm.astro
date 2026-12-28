@@ -1,0 +1,25 @@
+---
+// The setup of /b2b/ as a calendar, a row for a week from Monday to Sunday: the working days are dark, the day when all is ready is red, the days of answers after it
+// are grey, the days off between are pale. SETUP_DAYS of src/data/company.ts; the names of the two terms stand beside it.
+import Pic from './Pic.astro';
+import { SETUP_DAYS } from '../../data/company';
+interface Props { label: string }
+const { label } = Astro.props;
+const { work, answers } = SETUP_DAYS;
+const [WEEK, WORKING] = [7, 5];
+if (work % WORKING) throw new Error('PicTerm is drawn for whole working weeks');
+const ready = (work / WORKING) * WEEK - (WEEK - WORKING) - 1;
+const days = Array.from({ length: ready + 1 + answers }, (_, i) => (i === ready ? 'red' : i > ready ? 'soft' : i % WEEK < WORKING ? 'ink' : 'line'));
+const path = (kind: string) => days.map((k, i) => (k === kind ? `M${(i % WEEK) * 32} ${Math.floor(i / WEEK) * 24}h24v16h-24Z` : '')).join('');
+---
+<Pic box={`0 0 ${WEEK * 32 - 8} ${Math.ceil(days.length / WEEK) * 24 - 8}`} class="pic-term" label={label}>
+  <path d={path('ink')} />
+  <path class="p-line" d={path('line')} />
+  <path class="p-soft" d={path('soft')} />
+  <path class="p-red" d={path('red')} />
+</Pic>
+
+<style is:global>
+  .pic-term { max-width: 216px; }
+  .rows--side > :has(> .pic-term) { row-gap: var(--space-step-2); align-items: start; }
+</style>

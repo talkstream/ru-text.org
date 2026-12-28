@@ -8,6 +8,7 @@ import Page from '../../components/Page.astro';
 import Mixed from '../../components/Mixed.astro';
 import PairCard from '../../components/PairCard.astro';
 import Sec from '../../components/Sec.astro';
+import PicShare from '../../components/pic/PicShare.astro';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AREAS_EN } from '../../data/en/copy';
@@ -22,6 +23,7 @@ import { pluginDir } from '../../lib/install-paths';
 import { OUTSIDE } from '../../lib/links';
 import { SEO, title } from '../../lib/pages';
 import { checkPairs } from '../../lib/pairs';
+import { areaShares, type Area } from '../../lib/plugin-facts';
 import { REPO, repoFile } from '../../lib/site';
 
 const seo = SEO.rules.en;
@@ -39,14 +41,16 @@ const FILES: Record<string, readonly (readonly [string, string])[]> = {
 const typography = typoRows(readFileSync(join(pluginDir(), 'skills/ru-text/SKILL.md'), 'utf8'), NAMES_EN, SEEN_EN);
 const problems = checkPairs(Object.values(RULE_PAIRS), pluginDir());
 if (problems.length) throw new Error(`rule pairs check failed:\n${problems.join('\n')}`);
+const shares = areaShares(pluginDir());
+const most = Math.max(...Object.values(shares));
 ---
 <Base title={seo.title} locale="en" path="rules/" description={seo.description}>
   <Sec id="h-rules" heading={title('rules', 'en')} level={1}>
     <Fragment slot="lead">Your AI edits Russian text by these rules. It gives the number of a rule when you ask or in a full check: a number with R is in the table of typography, one with AD on the page <Page slug="ai-text" />.</Fragment>
-    <ul class="contents" aria-label="Topics of the rules">
-      {AREAS.map(([id]) => <li><Go to={`#${id}`} text={AREAS_EN[id as keyof typeof AREAS_EN][0]} /></li>)}
+    <ul class="contents contents--shares" aria-label="Topics of the rules">
+      {AREAS.map(([id]) => <li><Go to={`#${id}`} text={AREAS_EN[id as keyof typeof AREAS_EN][0]} /><PicShare share={shares[id as Area]} most={most} label={`${Math.round(100 * shares[id as Area])}% of the reference`} /></li>)}
     </ul>
-    <p>Here is one example for each topic, in Russian, with its meaning in English; <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>the full texts</a> are open on GitHub. In all, <span class="nw">ru-text</span> holds over 2,000 rules, examples, dictionary entries and exceptions. To count them: <code>{COUNT.split(' ').map((w, i) => <>{i ? ' ' : ''}<span class="nw">{w}</span></>)}</code>.</p>
+    <p>The longer the bar, the more rules, examples, dictionary entries and exceptions the topic holds. In all, <span class="nw">ru-text</span> has over 2,000 of them, and <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>the full texts</a> are open on GitHub. To count them: <code>{COUNT.split(' ').map((w, i) => <>{i ? ' ' : ''}<span class="nw">{w}</span></>)}</code>. The examples below are in Russian, with their meaning in English.</p>
   </Sec>
 
   {AREAS.map(([id]) => {

@@ -6,6 +6,7 @@ import Go from '../components/Go.astro';
 import Page from '../components/Page.astro';
 import PairCard from '../components/PairCard.astro';
 import Sec from '../components/Sec.astro';
+import PicShare from '../components/pic/PicShare.astro';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RULE_PAIRS } from '../data/rule-pairs';
@@ -15,6 +16,7 @@ import { AREAS, COUNT } from '../lib/copy';
 import { pluginDir } from '../lib/install-paths';
 import { SEO, title } from '../lib/pages';
 import { checkPairs } from '../lib/pairs';
+import { areaShares, type Area } from '../lib/plugin-facts';
 import { OUTSIDE } from '../lib/links';
 import { REPO, repoFile } from '../lib/site';
 
@@ -34,14 +36,16 @@ for (const [f] of Object.values(FILES).flat()) if (!existsSync(join(pluginDir(),
 const typography = typoRows(readFileSync(join(pluginDir(), 'skills/ru-text/SKILL.md'), 'utf8'));
 const problems = checkPairs(Object.values(RULE_PAIRS), pluginDir());
 if (problems.length) throw new Error(`rule pairs check failed:\n${problems.join('\n')}`);
+const shares = areaShares(pluginDir());
+const most = Math.max(...Object.values(shares));
 ---
 <Base title={seo.title} locale="ru" path="rules/" description={seo.description}>
   <Sec id="h-rules" heading={title('rules', 'ru')} level={1}>
     <Fragment slot="lead">По&nbsp;этим правилам ваш ИИ правит русский текст. Номер правила он назовёт по&nbsp;просьбе или в&nbsp;полной проверке. Правила с&nbsp;номерами на&nbsp;R&nbsp;— в&nbsp;таблице типографики, на&nbsp;AD&nbsp;— на&nbsp;странице <Page slug="ai-text" />.</Fragment>
-    <ul class="contents" aria-label="Темы правил">
-      {AREAS.map(([id, name]) => <li><Go to={`#${id}`} text={name} /></li>)}
+    <ul class="contents contents--shares" aria-label="Темы правил">
+      {AREAS.map(([id, name]) => <li><Go to={`#${id}`} text={name} /><PicShare share={shares[id as Area]} most={most} label={`${Math.round(100 * shares[id as Area])}% справочника`} /></li>)}
     </ul>
-    <p>Здесь по&nbsp;одному примеру на&nbsp;тему, <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>полные тексты</a> открыты на&nbsp;GitHub. Всего в&nbsp;<span class="nw">ru-text</span> более 2&nbsp;000 правил, примеров, словарных статей и&nbsp;исключений. Пересчитать: <code>{COUNT.split(' ').map((w, i) => <>{i ? ' ' : ''}<span class="nw">{w}</span></>)}</code>.</p>
+    <p>Чем длиннее полоска, тем больше в&nbsp;теме правил, примеров, словарных статей и&nbsp;исключений. Всего их в&nbsp;<span class="nw">ru-text</span> более 2&nbsp;000. <a href={`${REPO}/tree/main/${REFERENCES}`} {...OUTSIDE}>Полные тексты</a> открыты на&nbsp;GitHub. Пересчитать: <code>{COUNT.split(' ').map((w, i) => <>{i ? ' ' : ''}<span class="nw">{w}</span></>)}</code>.</p>
   </Sec>
 
   {AREAS.map(([id, name, line]) => (

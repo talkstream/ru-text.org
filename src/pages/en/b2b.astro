@@ -8,7 +8,8 @@ import Go from '../../components/Go.astro';
 import Name from '../../components/Name.astro';
 import Row from '../../components/Row.astro';
 import Rows from '../../components/Rows.astro';
-import { COMPANY, TRIED } from '../../data/company';
+import PicTerm from '../../components/pic/PicTerm.astro';
+import { COMPANY, SETUP_DAYS, TRIED } from '../../data/company';
 import { COMPANY_EN } from '../../data/en/company';
 import { FULL_RUN } from '../../data/measure';
 import { rub } from '../../lib/format';
@@ -40,7 +41,7 @@ const exact = (price: string) => price.replace('from ', '');
       </div>
       <Rows layout="three">
         <Row name="Consultation" price={rub(COMPANY.consult.value)} facts="plan in 3 working days"><p>An hour’s call, a check of two of your texts and a written plan.</p></Row>
-        <Row name="Setup" price={rub(COMPANY.setup.value)} facts="10 working days"><p>The skill in one AI tool, a file with your style and two rounds of edits.</p><p>I do not work with {COMPANY_EN.notTried} yet. Not sure whether your tool will do? Ask before you pay: I answer within 2 working days.</p></Row>
+        <Row name="Setup" price={rub(COMPANY.setup.value)} facts={`${SETUP_DAYS.work} working days`}><p>The skill in one AI tool, a file with your style and two rounds of edits.</p><p>I do not work with {COMPANY_EN.notTried} yet. Not sure whether your tool will do? Ask before you pay: I answer within 2 working days.</p></Row>
         <Row name="Training" price={rub(COMPANY.training.value)} facts="for a group of up to 15"><p>Two hours online on your own texts: how to ask for a review and how to read the edits.</p></Row>
       </Rows>
       <div class="rows rows--side">
@@ -80,6 +81,15 @@ const exact = (price: string) => price.replace('from ', '');
       <div class="sec__head">
         <h2 id="h-how" class="headline">How the work goes</h2>
       </div>
+      <div class="rows rows--side">
+        <div>
+          <PicTerm label={`The setup day by day: ${SETUP_DAYS.work} working days, the last of them red, then ${SETUP_DAYS.answers} more days`} />
+          <Rows>
+            <Row name={`Setup: ${SETUP_DAYS.work} working days`}><p>I count from the day you send me your rules and sample texts. Everything is ready on the day marked in red.</p></Row>
+            <Row name={`${SETUP_DAYS.answers} more days`}><p>I answer the questions of your team. This is included in the price.</p></Row>
+          </Rows>
+        </div>
+      </div>
       <div>
         <Fold id="consult" name="Consultation" way="a call and a written plan">
           <div class="tight">
@@ -88,7 +98,7 @@ const exact = (price: string) => price.replace('from ', '');
           </div>
         </Fold>
         <Fold id="setup" name="Setup" way="what the price includes">
-          <p>I do the setup: I install the skill in one of your team’s AI tools and add a review before a text goes out. Your style goes into a file of its own: tone, forms of address, terms, what to avoid. Where it conflicts with the rules of <span class="nw">ru-text</span>, your file decides. It takes 10 working days from the day you send me your rules and sample texts. The price includes two rounds of edits, an hour of demonstration for the team and answers to questions for 30 more days. You pay for the subscription to the AI tool.</p>
+          <p>I do the setup: I install the skill in one of your team’s AI tools and add a review before a text goes out. Your style goes into a file of its own: tone, forms of address, terms, what to avoid. Where it conflicts with the rules of <span class="nw">ru-text</span>, your file decides. The price includes two rounds of edits, an hour of demonstration for the team and answers to questions for {SETUP_DAYS.answers} more days. You pay for the subscription to the AI tool.</p>
         </Fold>
         <Fold id="training" name="Training" way="two hours on your texts">
           <p>I show the team how to ask for a review and how to read the rule behind an edit: it is named, and you can argue with it. The training is two hours online, on your texts. If I do the setup, an hour of demonstration is already included in its price.</p>

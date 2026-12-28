@@ -1,0 +1,12 @@
+---
+// How much of the reference an area of the rules takes: a line of a text, as long as the area is large. The longest one has the whole width, so that seven lines
+// are of one scale; it is the red one. The shares are counted at the build (areaShares, src/lib/plugin-facts.ts), the name of the area is the link beside the line.
+import Pic from './Pic.astro';
+interface Props { share: number; most: number; label: string }
+const { share, most, label } = Astro.props;
+---
+<Pic box="0 0 100 8" class="pic-share" stretch label={label}><path class={share === most ? 'p-red' : undefined} d={`M0 0H${((100 * share) / most).toFixed(1)}V8H0Z`} /></Pic>
+
+<style is:global>
+  .pic.pic-share { height: 8px; }
+</style>

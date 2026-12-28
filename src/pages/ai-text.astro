@@ -4,6 +4,7 @@ import End from '../components/End.astro';
 import Go from '../components/Go.astro';
 import Marked from '../components/Marked.astro';
 import Sec from '../components/Sec.astro';
+import PicTell from '../components/pic/PicTell.astro';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GROUPS, MARKS, exampleOf, groupProblems } from '../data/ai-text';
@@ -42,6 +43,7 @@ const listed = (names: readonly string[]) => names.map((n, i) => (i ? `${n[0].to
 
   {GROUPS.map((g) => (
     <Sec id={g.id} heading={g.heading} layout="aside">
+      <PicTell slot="pic" kind={g.id} />
       <ul class="rows" aria-labelledby={g.id}>
         {g.items.map((t) => {
           const p = pair(t.id);

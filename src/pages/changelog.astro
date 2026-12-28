@@ -7,12 +7,14 @@ import Row from '../components/Row.astro';
 import Page from '../components/Page.astro';
 import Rows from '../components/Rows.astro';
 import Sec from '../components/Sec.astro';
+import PicReleases from '../components/pic/PicReleases.astro';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { versionsOf, type Version } from '../lib/plugin-facts';
 import { pluginDir } from '../lib/install-paths';
 import { ruDate } from '../lib/format';
 import { SEO, title } from '../lib/pages';
+import { monthsOf } from '../lib/release-months';
 import { RELEASE_FEED } from '../lib/install-facts';
 import { REPO, repoFile } from '../lib/site';
 import { CHANGES } from '../data/changes-ru';
@@ -30,11 +32,13 @@ const label = (note: string) => (/directory/.test(note) ? 'только для\u
 const main = versions.filter((v) => !gist(v.version).service);
 const service = versions.filter((v) => gist(v.version).service);
 const first = versions[versions.length - 1].version;
+const months = monthsOf(versions.map((v) => ({ date: v.date, edits: v.version === first || Boolean(gist(v.version).edits) })));
 const lists: readonly (readonly Version[])[] = [main, service];
 ---
 <Base title={seo.title} locale="ru" path="changelog/" description={seo.description}>
   <Sec id="h-changelog" heading={title('changelog', 'ru')} level={1}>
-    <Fragment slot="lead">Новый выпуск может поправить тот&nbsp;же текст иначе. Где&nbsp;правки прежние, это отмечено.</Fragment>
+    <Fragment slot="lead">Новый выпуск может поправить тот&nbsp;же текст иначе.</Fragment>
+    <PicReleases months={months} locale="ru" label={'Выпуски ru-text по\u00A0месяцам'} note={`Каждая полоска\u00A0— выпуск. После серых правки прежние, после остальных могли измениться. Красным отмечен последний,\u00A0${versions[0].version}${gist(versions[0].version).edits ? '' : ', правки после него прежние'}.`} />
     <div class="tight">
       <p>Главное от&nbsp;2.0 до&nbsp;3.0 с&nbsp;примерами&nbsp;— на&nbsp;странице <Page slug="new" />.</p>
       <Go to={RELEASE_FEED} text="Лента новых выпусков, RSS" />

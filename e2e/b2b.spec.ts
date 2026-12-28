@@ -106,8 +106,8 @@ test('the English page: its own title, description, canonical and hreflang, the 
   const text = (await page.locator('main').innerText()).replace(/\u00a0/g, ' ');
   for (const price of ['RUB 10,000', 'RUB 60,000', 'RUB 30,000', 'from RUB 120,000', 'from RUB 30,000']) expect(text, price).toContain(price);
   expect(text).not.toMatch(/₽|[$€£]/);
-  await page.locator('h3#setup').click();
-  await expect(page.locator('main')).toContainText('It takes 10 working days');
+  await expect(page.locator('section[aria-labelledby="h-how"]')).toContainText('Setup: 10 working days');
+  await expect(page.locator('section[aria-labelledby="h-how"]')).toContainText('I count from the day you send me your rules and sample texts');
   await expect(page.locator('main')).toContainText(COMPANY.inn.value);
   await expect(page.locator('main')).toContainText(COMPANY.ogrnip.value);
   await expect(page.locator('main a[href="https://t.me/nafigator"]').first()).toHaveText('Write on Telegram');
@@ -235,6 +235,15 @@ test('the details of the three services open in their lines; what the setup does
   expect((await page.locator('main').innerText()).match(/YandexGPT и\sГигаЧатом пока не\sработаю/g)).toHaveLength(1);
   await expect(page.locator('section[aria-labelledby="h-me"]')).toContainText('Учу ИИ писать по-русски');
   await expect(page.locator('section[aria-labelledby="h-start"]')).not.toContainText('Учу ИИ');
+});
+
+test('the calendar of the setup: ten working days, the tenth is red, thirty days of answers after it; its words stand beside it', async ({ page }) => {
+  for (const path of ['/b2b/', '/en/b2b/']) {
+    await page.goto(path);
+    const days = await page.locator('main .pic-term path').evaluateAll((ps) => Object.fromEntries(ps.map((p) => [p.getAttribute('class') ?? 'ink', (p.getAttribute('d')!.match(/M/g) ?? []).length])));
+    expect(days, path).toEqual({ ink: 9, 'p-line': 2, 'p-soft': 30, 'p-red': 1 });
+    await expect(page.locator('main div:has(> .pic-term) dt'), path).toHaveText([/10.(рабочих дней|working days)$/, /30.(more )?(дней|days)$/]);
+  }
 });
 
 test('every fact that waits for approval carries its mark, and no other does', async ({ page }) => {

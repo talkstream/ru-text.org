@@ -8,6 +8,7 @@ import Row from '../../components/Row.astro';
 import Page from '../../components/Page.astro';
 import Rows from '../../components/Rows.astro';
 import Sec from '../../components/Sec.astro';
+import PicReleases from '../../components/pic/PicReleases.astro';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CHANGES } from '../../data/changes-ru';
@@ -16,6 +17,7 @@ import { RELEASE_FEED } from '../../lib/install-facts';
 import { pluginDir } from '../../lib/install-paths';
 import { SEO, title } from '../../lib/pages';
 import { versionsOf, type Version } from '../../lib/plugin-facts';
+import { monthsOf } from '../../lib/release-months';
 import { longDate } from '../../lib/roadmap';
 import { REPO, repoFile } from '../../lib/site';
 
@@ -30,11 +32,13 @@ const label = (note: string) => (/directory/.test(note) ? 'only for the Claude d
 const main = versions.filter((v) => !gist(v.version).service);
 const service = versions.filter((v) => gist(v.version).service);
 const first = versions[versions.length - 1].version;
+const months = monthsOf(versions.map((v) => ({ date: v.date, edits: v.version === first || Boolean(gist(v.version).edits) })));
 const lists: readonly (readonly Version[])[] = [main, service];
 ---
 <Base title={seo.title} locale="en" path="changelog/" description={seo.description}>
   <Sec id="h-changelog" heading={title('changelog', 'en')} level={1}>
-    <Fragment slot="lead">A new release may edit the same text differently. Where the edits are the same as before, that is marked.</Fragment>
+    <Fragment slot="lead">A new release may edit the same text differently.</Fragment>
+    <PicReleases months={months} locale="en" label="Releases of ru-text by month" note={`Every bar is a release. After a grey one the edits are the same as before, after the others they may have changed. The latest, ${versions[0].version}, is red${gist(versions[0].version).edits ? '' : ', and after it the edits are the same too'}.`} />
     <div class="tight">
       <p>The main changes from 2.0 to 3.0, with examples, are on the page <Page slug="new" />.</p>
       <Go to={RELEASE_FEED} text="Feed of new releases, RSS" />

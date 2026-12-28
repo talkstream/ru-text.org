@@ -1,6 +1,6 @@
 // Facts the pages state about the plugin repository, read from its files at build time. Each one stops
 // the build when the file no longer says it: a number written by hand goes stale without a sound.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOKENS } from '../data/install-checks.ts';
 
@@ -44,6 +44,21 @@ export function tellsOf(addenda: string): Tell[] {
     throw new Error(`the addenda files should name tells AD-1…AD-${TELLS} once each, found: ${ids.join(', ') || 'none'}`);
   }
   return found;
+}
+
+/** The reference files of each area of /rules/, whole; the AD rules lie in several. */
+export const AREA_FILES = {
+  typography: ['typography.md'], 'info-style': ['info-style.md', 'anti-patterns.md'], machine: 'addenda', grammar: ['editorial-grammar.md'],
+  ux: ['ux-writing.md'], business: ['business-writing.md'], punctuation: ['editorial-punctuation.md'],
+} as const;
+export type Area = keyof typeof AREA_FILES;
+/** What part of the reference each area takes, by its lines with words in them: a line is a rule, an example or an exception. */
+export function areaShares(dir: string): Record<Area, number> {
+  const ref = join(dir, 'skills/ru-text/references');
+  const lines = (f: string) => readFileSync(join(ref, f), 'utf8').split('\n').filter((l) => /[\p{L}\p{N}]/u.test(l) && !/^#/.test(l)).length;
+  const sizes = Object.entries(AREA_FILES).map(([id, files]) => [id, (files === 'addenda' ? addendaFiles(readdirSync(ref)) : files).reduce((n, f) => n + lines(f), 0)] as const);
+  const all = sizes.reduce((n, [, size]) => n + size, 0);
+  return Object.fromEntries(sizes.map(([id, size]) => [id, size / all])) as Record<Area, number>;
 }
 
 export interface Version { version: string; date: string; note: string }

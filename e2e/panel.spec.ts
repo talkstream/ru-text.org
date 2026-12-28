@@ -306,13 +306,15 @@ test('under a heading alone the text starts 24 px below, on every page; on a com
   expect(seen).toBeGreaterThan(20);
 });
 
-test('on a phone the next thing under a heading starts 24 px below when it is text, and 48 when it is a list, a table or a button', async ({ page }) => {
+test('on a phone the next thing under a heading starts 24 px below when it is text, and 48 when it is a list, a table, a button or a drawing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   let seen = 0;
   for (const path of ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'b2b/', 'security/', 'about/', 'support/', 'new/', 'changelog/', 'roadmap/', 'privacy/', 'terms/', '404.html', 'dashboard/']) {
     await go(page, path);
     const gaps = await page.locator('main .sec__head').evaluateAll((heads) => heads.map((h) => {
       const sec = h.parentElement!;
+      // A drawing that stands over the first words, and not beside them, is the next thing itself: its edge is measured, for it has no letters.
+      const pic = [...sec.querySelectorAll('.pic')].find((p) => !h.contains(p));
       const walk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
       for (let t = walk.nextNode(); t; t = walk.nextNode()) {
@@ -322,6 +324,7 @@ test('on a phone the next thing under a heading starts 24 px below when it is te
         const line = range.getClientRects()[0];
         if (!line || line.height < 4) continue;
         const button = el.closest('.btn, summary')?.getBoundingClientRect().top;
+        if (pic && pic.getBoundingClientRect().bottom <= line.top) return { name: h.textContent!.trim().slice(0, 30), gap: Math.round(pic.getBoundingClientRect().top - h.getBoundingClientRect().bottom) };
         const top = button ?? line.top - Math.max(0, (parseFloat(getComputedStyle(el).lineHeight) - line.height) / 2);
         return { name: h.textContent!.trim().slice(0, 30), gap: Math.round(top - h.getBoundingClientRect().bottom) };
       }

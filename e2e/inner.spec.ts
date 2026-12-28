@@ -190,14 +190,23 @@ test('/install/: the copy button puts the commands on the clipboard', async ({ p
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('gemini extensions install https://github.com/talkstream/ru-text');
 });
 
-test('/changelog/: one row for every version of CHANGELOG.md; the lead says once that edits may change, the few releases that keep them are marked, no line parts the rows', async ({ page }) => {
+test('/changelog/: one row for every version of CHANGELOG.md; the lead says once that edits may change, the drawing has a dash for every release, the few releases that keep them are marked, no line parts the rows', async ({ page }) => {
   const versions = readFileSync(new URL('../plugin-src/CHANGELOG.md', import.meta.url), 'utf8').match(/^## \[[^\]]+\] - \d{4}-\d{2}-\d{2}/gm) ?? [];
   expect(versions.length).toBeGreaterThan(30);
   await page.goto('/changelog/');
+  const latest = (/\[([^\]]+)\]/.exec(versions[0] ?? '')?.[1] ?? 'no version') as keyof typeof CHANGES;
   const rows = page.locator('section[aria-labelledby="releases"] .rows > div');
   await expect(rows).toHaveCount(versions.length);
-  await expect(rows.first()).toContainText(/\[([^\]]+)\]/.exec(versions[0] ?? '')?.[1] ?? 'no version');
-  await expect(page.locator('main .lead')).toHaveText(/может поправить тот\sже текст иначе\. Где\sправки прежние, это отмечено/);
+  await expect(rows.first()).toContainText(latest);
+  await expect(page.locator('main .lead')).toHaveText(/может поправить тот\sже текст иначе\.$/);
+  // A dash for a release: the grey ones keep the edits, the last one alone is red, and the words under the drawing say so.
+  const dashes = await page.locator('main .releases path').evaluateAll((ps) => ps.map((p) => [p.getAttribute('class') ?? 'ink', (p.getAttribute('d')!.match(/M/g) ?? []).length] as const));
+  expect(dashes.reduce((n, [, m]) => n + m, 0)).toBe(versions.length);
+  expect(dashes.find(([c]) => c === 'p-red')).toEqual(['p-red', 1]);
+  expect(dashes.find(([c]) => c === 'p-soft')![1]).toBe(
+    // The first release is ink, and so is the latest one in red, whether it keeps the edits or not.
+    Object.values(CHANGES).filter((c) => !c.edits).length - 1 - (CHANGES[latest]?.edits ? 0 : 1));
+  await expect(page.locator('main .releases figcaption')).toHaveText(/После серых правки прежние, после остальных могли измениться\./);
   const main = Object.values(CHANGES).filter((c) => !c.service);
   const kept = main.filter((c) => !c.edits).length - 1; // the first release has no edits before it to keep
   expect(kept).toBeLessThan(main.length / 3);
@@ -277,7 +286,7 @@ test('/rules/: a pair «Было — стало» with its rule in every area bu
   await expect(page.locator('.contents a')).toHaveCount(RULES_ANCHORS.length - 1);
 });
 
-test('/rules/ and /ai-text/: the contents read down one column and then down the next, in the order of the page', async ({ page }) => {
+test('/rules/ and /ai-text/: the contents read down one column and then down the next, in the order of the page; on /rules/ one column, each name with its bar', async ({ page }) => {
   for (const path of ['rules', 'ai-text']) for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/${path}/`);
@@ -286,7 +295,14 @@ test('/rules/ and /ai-text/: the contents read down one column and then down the
     expect(parts.map((p) => p.id)).toEqual(heads.filter((h) => parts.some((p) => p.id === h)));
     const read = [...parts].sort((a, b) => a.x - b.x || a.y - b.y).map((p) => p.id);
     expect(read, `/${path}/ at ${width}`).toEqual(parts.map((p) => p.id));
-    expect(new Set(parts.map((p) => p.x)).size, `/${path}/ at ${width}`).toBe(width === 390 ? 1 : 2);
+    expect(new Set(parts.map((p) => p.x)).size, `/${path}/ at ${width}`).toBe(width === 390 || path === 'rules' ? 1 : 2);
+    if (path !== 'rules') continue;
+    // The bars start on one line and keep to their names; the longest is the red one.
+    const bars = await page.locator('.contents--shares .pic path').evaluateAll((ps) => ps.map((p) => { const r = p.getBoundingClientRect(); const a = p.closest('li')!.querySelector('a')!.getBoundingClientRect(); return { x: Math.round(r.left), long: r.width, red: p.matches('.p-red'), apart: r.left - a.right, off: Math.abs(r.top + r.height / 2 - a.top - a.height / 2) }; }));
+    expect(bars).toHaveLength(parts.length);
+    expect(new Set(bars.map((b) => b.x)).size).toBe(1);
+    expect(bars.filter((b) => b.red).map((b) => b.long)).toEqual([Math.max(...bars.map((b) => b.long))]);
+    for (const b of bars) { expect(b.apart).toBeGreaterThan(8); expect(b.off).toBeLessThan(2); }
   }
 });
 

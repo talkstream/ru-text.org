@@ -2,7 +2,7 @@
 // One section of a page: the heading on its id, an optional lead, then the content in the grid. The first section of an inner page carries
 // its h1; every other one carries an h2. From 1120 a quiet section steps its heading aside (four columns, the text in eight); a section with a table
 // does not: a table has the whole width of the grid (DESIGN.md, «The language»).
-// `note`: a small line under the heading, on /new/ the release a change came with.
+// `note`: a small line under the heading, on /new/ the release a change came with. The slot `pic`: a drawing under the heading, which stays in sight with it.
 interface Props { id: string; heading: string; level?: 1 | 2; layout?: 'aside'; note?: string }
 const { id, heading, level = 2, layout, note } = Astro.props;
 ---
@@ -15,6 +15,7 @@ const { id, heading, level = 2, layout, note } = Astro.props;
           ? <div class="tight"><h2 id={id} class="headline" set:html={heading} /><p class="label">{note}</p></div>
           : <h2 id={id} class="headline" set:html={heading} />}
       {Astro.slots.has('lead') && <p class="lead"><slot name="lead" /></p>}
+      <slot name="pic" />
     </div>
     <slot />
   </div>

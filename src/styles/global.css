@@ -312,8 +312,11 @@ ins { text-decoration: none; font-weight: 600; }
 .contents--named .go { font-weight: 600; }
 /* In two columns the parts go down the first and then down the second, in the order of the page: the eye reads a list in columns. */
 @media (min-width: 601px) { .contents--named { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); grid-auto-flow: column; } }
-/* Bare names stand two beside each other only where the longest keeps to one line: rows of one height read as one list. */
-@media (min-width: 1024px) { .contents:not(.contents--named) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; } }
+/* With how much each part holds: a bar for a name, beside it, so that all the bars start on one line and none reads as a line under a link. */
+/* 176 is the longest word, «информационный», with the «и» tied to it. */
+.contents--shares { grid-template-columns: minmax(176px, 3fr) minmax(0, 2fr); }
+.contents--shares li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+@media (min-width: 601px) { .contents--shares { grid-template-columns: max-content minmax(0, 1fr); } }
 
 /* ---------- A line that opens (Fold.astro): the mark hangs in the margin, so the name keeps the edge of the page, and turns down. ---------- */
 .fold > summary { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; align-items: baseline; align-content: center; min-height: 48px; margin-left: -24px; padding-block: var(--space-step-1); cursor: pointer; list-style: none; }

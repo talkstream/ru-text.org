@@ -20,6 +20,9 @@ export const COMPANY = {
   author: { what: 'строка фактов об авторе', value: 'Учу ИИ писать по-русски без\u00A0синтетического акцента. Начинал с\u00A0увлечения: когда вышла Windows\u00A0XP, переводил на\u00A0русский программы, потом темы оформления для своих форумов. В\u00A0цифровых проектах с\u00A02003\u00A0года, сейчас строю многослойные и\u00A0быстрые процессы локализации. В\u00A0ru-text у\u00A0каждой правки есть правило, опирающееся на\u00A0опыт лучших редакторов и\u00A0авторов на\u00A0русском языке.', approved: true },
 } as const satisfies Record<string, Fact>;
 
+/** The term of the setup in days, for the words of /b2b/ and for its calendar: working days till all is ready, then days of answers to questions. */
+export const SETUP_DAYS = { work: 10, answers: 30 } as const;
+
 export function companyPending(facts: Record<string, Fact> = COMPANY): Pending[] {
   const out: Pending[] = [];
   for (const [id, f] of Object.entries(facts)) {

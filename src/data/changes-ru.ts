@@ -46,7 +46,7 @@ export const CHANGES: Readonly<Record<string, Change>> = {
   '1.7.2': { text: 'Исправлены пути к\u00A0справочникам в\u00A0программах, кроме Claude Code.', edits: true },
   '1.7.1': { text: 'Четыре новых признака, в\u00A0том числе рубленые фразы и\u00A0разжёвывание очевидного.', edits: true },
   '1.7.0': { text: 'Инструкции для GitHub Copilot, Windsurf, Cline, JetBrains Junie и\u00A0Continue.dev.' },
-  '1.6.0': { text: 'Готовая страница для Notion и\u00A0поддержка OpenClaw.' },
+  '1.6.0': { text: 'Готовая страница для Notion и\u00A0поддержка OpenClaw. Вложенные „лапки“ закрываются своим знаком, а\u00A0не прямой кавычкой.', edits: true },
   '1.5.1': { text: 'Исправлено чтение справочников у\u00A0тех, кто ставил навык из\u00A0каталога.', edits: true },
   '1.5.0': { text: 'Навык появился в\u00A0каталоге сообщества Anthropic.' },
   '1.4.0': { text: 'Поддержка Gemini CLI и\u00A0Cursor.' },

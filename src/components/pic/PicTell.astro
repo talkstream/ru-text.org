@@ -1,0 +1,26 @@
+---
+// The four groups of tells as they look on a page before a word of it is read. `voice`: a line in quotation marks among the lines of the text, somebody speaks to you;
+// `substance`: many pale words and one that says something, and nothing red, for there is nothing to catch the eye; `constructions`: every line begins alike; `marks`: a dash in every line, and more than one.
+// The quotation marks are the outlines of Golos Text 600 at 44, as the letters of PicWord are. The heading over the drawing has said the name, so a screen reader passes by.
+import Pic from './Pic.astro';
+interface Props { kind: string }
+const { kind } = Astro.props;
+const DRAWN = {
+  voice: { line: 'M0 40H72V48H0ZM80 40H176V48H80ZM184 40H240V48H184ZM0 56H104V64H0ZM112 56H200V64H112Z', red: 'M32 12H96V20H32ZM104 12H184V20H104Z',
+    ink: 'M11 28.5 1.3 20.3V15.5L11 7.3V13.4L5.5 17.8L11 22.2ZM21.6 28.5 11.9 20.3V15.5L21.6 7.3V13.4L16.1 17.8L21.6 22.2ZM194.2 7.3 203.9 15.5V20.3L194.2 28.5V22.4L199.7 18L194.2 13.6ZM204.8 7.3 214.4 15.5V20.3L204.8 28.5V22.4L210.2 18L204.8 13.6Z' },
+  substance: { line: 'M0 8H72V16H0ZM80 8H176V16H80ZM184 8H240V16H184ZM0 24H104V32H0ZM112 24H216V32H112ZM0 40H56V48H0ZM64 40H144V48H64ZM176 40H248V48H176ZM0 56H96V64H0ZM104 56H200V64H104Z', ink: 'M152 40H168V48H152Z' },
+  constructions: { line: 'M96 8H232V16H96ZM96 32H192V40H96ZM96 56H216V64H96Z', red: 'M0 8H56V16H0ZM64 8H88V16H64ZM0 32H56V40H0ZM64 32H88V40H64ZM0 56H56V64H0ZM64 56H88V64H64Z' },
+  marks: { line: 'M0 8H64V16H0ZM104 8H152V16H104ZM192 8H248V16H192ZM0 32H112V40H0ZM152 32H232V40H152ZM0 56H40V64H0ZM80 56H144V64H80ZM184 56H224V64H184Z', red: 'M72 10H96V14H72ZM160 10H184V14H160ZM120 34H144V38H120ZM48 58H72V62H48ZM152 58H176V62H152Z' },
+} as const;
+if (!(kind in DRAWN)) throw new Error(`PicTell has no drawing for the group «${kind}»`);
+const drawn = DRAWN[kind as keyof typeof DRAWN];
+---
+<Pic box="0 0 256 72" class="pic-tell">
+  <path class="p-line" d={drawn.line} />
+  {'ink' in drawn && <path d={drawn.ink} />}
+  {'red' in drawn && <path class="p-red" d={drawn.red} />}
+</Pic>
+
+<style is:global>
+  .pic-tell { max-width: 256px; }
+</style>

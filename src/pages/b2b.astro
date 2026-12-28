@@ -7,7 +7,8 @@ import { href } from '../lib/url';
 import Go from '../components/Go.astro';
 import Row from '../components/Row.astro';
 import Rows from '../components/Rows.astro';
-import { COMPANY, NOT_TRIED, TRIED } from '../data/company';
+import PicTerm from '../components/pic/PicTerm.astro';
+import { COMPANY, NOT_TRIED, SETUP_DAYS, TRIED } from '../data/company';
 import { FULL_RUN } from '../data/measure';
 import { ruDate } from '../lib/format';
 import { SEO, title } from '../lib/pages';
@@ -34,7 +35,7 @@ const MAIL = 'contact@ru-text.org';
       </div>
       <Rows layout="three">
         <Row name="Консультация" price={COMPANY.consult.value} facts={'план за\u00A03\u00A0рабочих дня'}><p>Час разговора, проверка двух ваших текстов и&nbsp;письменный план.</p></Row>
-        <Row name="Настройка" price={COMPANY.setup.value} facts={'10\u00A0рабочих дней'}><p>Навык в&nbsp;одном <span class="nw">ИИ-инструменте</span>, файл с&nbsp;вашим стилем и&nbsp;два круга правок.</p><p>С&nbsp;YandexGPT и&nbsp;ГигаЧатом пока не&nbsp;работаю. Не&nbsp;уверены, подойдёт&nbsp;ли ваш инструмент,&nbsp;— спросите до&nbsp;оплаты, отвечу за&nbsp;2&nbsp;рабочих дня.</p></Row>
+        <Row name="Настройка" price={COMPANY.setup.value} facts={`${SETUP_DAYS.work}\u00A0рабочих дней`}><p>Навык в&nbsp;одном <span class="nw">ИИ-инструменте</span>, файл с&nbsp;вашим стилем и&nbsp;два круга правок.</p><p>С&nbsp;YandexGPT и&nbsp;ГигаЧатом пока не&nbsp;работаю. Не&nbsp;уверены, подойдёт&nbsp;ли ваш инструмент,&nbsp;— спросите до&nbsp;оплаты, отвечу за&nbsp;2&nbsp;рабочих дня.</p></Row>
         <Row name="Обучение" price={COMPANY.training.value} facts={'за\u00A0группу до\u00A015\u00A0человек'}><p>Два часа онлайн на&nbsp;ваших текстах: как просить разбор и&nbsp;как читать правки.</p></Row>
       </Rows>
       <div class="rows rows--side">
@@ -74,6 +75,15 @@ const MAIL = 'contact@ru-text.org';
       <div class="sec__head">
         <h2 id="h-how" class="headline">Как идёт работа</h2>
       </div>
+      <div class="rows rows--side">
+        <div>
+          <PicTerm label={`Настройка по\u00A0дням: ${SETUP_DAYS.work}\u00A0рабочих дней, последний из\u00A0них красный, дальше ещё ${SETUP_DAYS.answers}\u00A0дней`} />
+          <Rows>
+            <Row name={`Настройка\u00A0— ${SETUP_DAYS.work}\u00A0рабочих дней`}><p>Срок считаю с&nbsp;того дня, когда вы&nbsp;пришлёте свои правила и&nbsp;примеры текстов. Всё готово в&nbsp;день, отмеченный красным.</p></Row>
+            <Row name={`Ещё ${SETUP_DAYS.answers}\u00A0дней`}><p>Отвечаю на&nbsp;вопросы команды. Это входит в&nbsp;цену.</p></Row>
+          </Rows>
+        </div>
+      </div>
       <div>
         <Fold id="consult" name="Консультация" way={'созвон и\u00A0письменный план'}>
           <div class="tight">
@@ -82,7 +92,7 @@ const MAIL = 'contact@ru-text.org';
           </div>
         </Fold>
         <Fold id="setup" name="Настройка" way={'что входит в\u00A0цену'}>
-          <p>Настраиваю я: ставлю навык в&nbsp;одном <span class="nw">ИИ-инструменте</span> команды и&nbsp;добавляю разбор перед выпуском. Ваш стиль записываю отдельным файлом: тон, обращение, термины, запреты. Где правила расходятся, решает ваш файл. Срок&nbsp;— 10&nbsp;рабочих дней с&nbsp;того дня, когда вы&nbsp;пришлёте свои правила и&nbsp;примеры текстов. В&nbsp;цену входят два круга правок, час показа команде и&nbsp;ответы на&nbsp;вопросы ещё 30&nbsp;дней. Подписку на&nbsp;<span class="nw">ИИ-инструмент</span> оплачиваете вы.</p>
+          <p>Настраиваю я: ставлю навык в&nbsp;одном <span class="nw">ИИ-инструменте</span> команды и&nbsp;добавляю разбор перед выпуском. Ваш стиль записываю отдельным файлом: тон, обращение, термины, запреты. Где правила расходятся, решает ваш файл. В&nbsp;цену входят два круга правок, час показа команде и&nbsp;ответы на&nbsp;вопросы ещё {SETUP_DAYS.answers}&nbsp;дней. Подписку на&nbsp;<span class="nw">ИИ-инструмент</span> оплачиваете вы.</p>
         </Fold>
         <Fold id="training" name="Обучение" way={'два часа на\u00A0ваших текстах'}>
           <p>Показываю команде, как просить разбор и&nbsp;как читать правило у&nbsp;каждой правки: оно названо, и&nbsp;с&nbsp;ним можно спорить. Занимаемся два часа онлайн, на&nbsp;ваших текстах. Если навык настраиваю я, час показа уже входит в&nbsp;цену настройки.</p>
