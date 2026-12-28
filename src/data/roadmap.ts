@@ -21,29 +21,24 @@ export const PATH: readonly { text: L; from: number }[] = [
   { text: { ru: 'Пометка «Не\u00A0проверено» в\u00A0полной проверке', en: 'A “Not verified” label in the full check' }, from: 1 },
   { text: { ru: 'Замеры ru-text с\u00A0датой и\u00A0моделью', en: 'Measurements of ru-text, with the date and the model' }, from: 2 },
   { text: { ru: 'Короткие правила для любого чата', en: 'Short rules for any chat' }, from: 2 },
-  { text: { ru: 'Вход по\u00A0кнопке, без ключа', en: 'Sign-in with one button, no key' }, from: 3 },
-  { text: { ru: 'Проверка слов по\u00A0нормативным словарям', en: 'Word check against normative dictionaries' }, from: 3 },
+  { text: { ru: 'Сервер: вход по\u00A0кнопке, без ключа', en: 'A server: sign-in with one button, no key' }, from: 2 },
+  { text: { ru: 'Проверка слов по\u00A0нормативным словарям', en: 'Word check against normative dictionaries' }, from: 2 },
+  { text: { ru: 'Проверка абзаца прямо на\u00A0сайте', en: 'A paragraph checked right on the site' }, from: 3 },
   { text: { ru: 'Бот в\u00A0Telegram и\u00A0расширение для браузера', en: 'A Telegram bot and a browser extension' }, from: 4 },
 ];
 
 export const RELEASES: readonly { from: number; text: L }[] = [
   { from: 0, text: { ru: 'Навык проверяет русский текст внутри вашего ИИ-инструмента: типографику и\u00A0грамматику. Он находит канцелярит и\u00A017 признаков ИИ-текста. Для интерфейсов и\u00A0писем есть отдельные правила. У\u00A0каждой правки названо правило, и\u00A0с\u00A0ним можно спорить.', en: 'The skill checks Russian text inside your AI tool: typography and grammar. It finds officialese, the heavy bureaucratic style that Russian calls “kantselyarit”, and 17 tells of AI-written text. Interfaces and letters have rules of their own. Every edit names its rule, and you can argue with it.' } },
   { from: 1, text: { ru: 'Модель не\u00A0отличает обычный пробел от\u00A0неразрывного. Навык больше не\u00A0гадает и\u00A0собирает спорные места под пометкой «Не\u00A0проверено». Установка в\u00A0Claude Code\u00A0— прямо с\u00A0GitHub.', en: 'A model cannot tell an ordinary space from a non-breaking one. The skill no longer guesses: it gathers the doubtful places under a “Not verified” label. In Claude Code it installs straight from the open repository.' } },
-  { from: 2, text: { ru: 'Полная проверка всегда включает грамматику и\u00A0пунктуацию. Открытые замеры показывают, как одна и\u00A0та\u00A0же модель правит текст с\u00A0навыком и\u00A0без него. Короткие правила можно вставить в\u00A0любой чат, в\u00A0«Алису» и\u00A0ГигаЧат тоже. Сайт говорит и\u00A0по-английски.', en: 'The full check always includes grammar and punctuation. Open measurements show how the same model edits a text with the skill and without it. Short rules can be pasted into any chat, Alice and GigaChat included. The site speaks English too.' } },
-  { from: 3, text: { ru: 'К\u00A0навыку добавится сервер. С\u00A0ним появятся вход по\u00A0кнопке без ключа, точная проверка символов и\u00A0проверка слов по\u00A0нормативным словарям. Попробовать проверку на\u00A0своём абзаце можно будет прямо на\u00A0сайте.', en: 'A server will join the skill. It will bring sign-in with one button and no key, an exact check of characters, and a check of words against normative dictionaries, the reference books that set the standard for Russian. You will be able to try the check on a paragraph of your own right on this site.' } },
+  { from: 2, text: { ru: 'Полная проверка всегда включает грамматику и\u00A0пунктуацию. Открытые замеры показывают, как одна и\u00A0та\u00A0же модель правит текст с\u00A0навыком и\u00A0без него. Короткие правила можно вставить в\u00A0любой чат, в\u00A0«Алису» и\u00A0ГигаЧат тоже. Сайт говорит и\u00A0по-английски. Следом открылся сервер: он проверяет каждый символ и\u00A0сверяет слова с\u00A0нормативными словарями.', en: 'The full check always includes grammar and punctuation. Open measurements show how the same model edits a text with the skill and without it. Short rules can be pasted into any chat, Alice and GigaChat included. The site speaks English too. The server opened right after it: it checks every character and looks words up in the normative dictionaries.' } },
+  { from: 3, text: { ru: 'Свой абзац можно будет проверить прямо на\u00A0сайте, ничего не\u00A0подключая.', en: 'You will be able to check a paragraph of your own right on this site, with nothing to connect.' } },
   { from: 4, text: { ru: 'Бот в\u00A0Telegram и\u00A0расширение для браузера. Какие правила добавить и\u00A0что исправить, подскажут замеры и\u00A0письма читателей.', en: 'A Telegram bot and a browser extension. Measurements and letters from readers will show which rules to add and what to fix.' } },
 ];
 
 export const PAIRS: readonly { title: L; now: L; next: L }[] = [
   { title: { ru: 'Подключение', en: 'Setup' },
-    now: { ru: 'Навык ставят по\u00A0инструкции: фразой агенту, командой или из\u00A0каталога.', en: 'You install the skill by following the instructions: with a sentence to your agent, with a command or from a catalogue.' },
-    next: { ru: 'Можно будет ещё и\u00A0войти по\u00A0кнопке. Навык по-прежнему будет работать и\u00A0без сервера.', en: 'You will also be able to sign in with one button. The skill will still work without the server.' } },
-  { title: { ru: 'Точность', en: 'Precision' },
-    now: { ru: 'Текст читает модель. Она понимает смысл, но видит не\u00A0каждый символ.', en: 'A model reads the text. It understands the meaning but does not see every character.' },
-    next: { ru: 'Сервер увидит каждый символ и\u00A0на\u00A0один и\u00A0тот же текст даст один и\u00A0тот же ответ.', en: 'The server will see every character and give the same answer to the same text.' } },
-  { title: { ru: 'Деловой текст', en: 'Business text' },
-    now: { ru: 'Письма модель вычитывает по\u00A0правилам деловой переписки.', en: 'The model proofreads letters by the rules of business correspondence.' },
-    next: { ru: 'Сервер будет проверять деловой текст, не\u00A0трогая реквизиты, ссылки и\u00A0разметку.', en: 'The server will check business text without touching company and bank details, links or markup.' } },
+    now: { ru: 'Навык ставят по\u00A0инструкции: фразой агенту, командой или из\u00A0каталога. [Сервер](/connect/) подключают кнопкой, без ключа.', en: 'You install the skill by following the instructions: with a sentence to your agent, with a command or from a catalogue. You connect the [server](/connect/) with one button, without a key.' },
+    next: { ru: 'Абзац можно будет проверить прямо на\u00A0сайте, ничего не\u00A0подключая.', en: 'You will be able to check a paragraph right on the site, with nothing to connect.' } },
   { title: { ru: 'Доказательства', en: 'Evidence' },
     now: { ru: 'Открыты правила, {cases} размеченных текстов, на\u00A0которых проверяют навык, и\u00A0результаты: с\u00A0датой, моделью и\u00A0методом, включая неудачные случаи.', en: 'The rules are open, and so are the {cases} annotated texts the skill is tested on and the results: with the date, the model and the method, failed cases included.' },
     next: { ru: 'У\u00A0проверки слов по\u00A0словарям будет указана доля ложных находок.', en: 'The word check will come with its share of false remarks.' } },
@@ -53,7 +48,7 @@ export const PAIRS: readonly { title: L; now: L; next: L }[] = [
 export const FLOW: readonly { title: L; text: L; from?: number }[] = [
   { title: { ru: 'Ваш текст', en: 'Your text' }, text: { ru: 'письмо, статья, описание', en: 'a letter, an article, a description' } },
   { title: { ru: 'Нейросеть с\u00A0правилами ru-text', en: 'AI model with the ru-text rules' }, text: { ru: 'смысл, стиль, грамматика', en: 'meaning, style, grammar' }, from: 0 },
-  { title: { ru: 'Сервер ru-text', en: 'ru-text server' }, text: { ru: 'символы, числа, словари', en: 'characters, numbers, dictionaries' }, from: 3 },
+  { title: { ru: 'Сервер ru-text', en: 'ru-text server' }, text: { ru: 'символы, числа, словари', en: 'characters, numbers, dictionaries' }, from: 2 },
   { title: { ru: 'Готовый текст', en: 'Finished text' }, text: { ru: 'правило у\u00A0каждой правки', en: 'a rule named for every edit' } },
 ];
 
@@ -63,23 +58,23 @@ export interface Place { name: L; now: Cell; v31: Cell }
 export const PLACES: readonly { group: L; rows: readonly Place[] }[] = [
   { group: { ru: 'Чаты и\u00A0агенты', en: 'Chats and agents' }, rows: [
     { name: { ru: 'Claude Code', en: 'Claude Code' },
-      now: { ru: 'установка прямо с\u00A0GitHub', en: 'plugin from the open repository' },
-      v31: { ru: 'вход по\u00A0кнопке', en: 'sign-in with one button' } },
+      now: { ru: 'установка прямо с\u00A0GitHub; к\u00A0серверу вход по\u00A0кнопке', en: 'plugin from the open repository; the server with one button' },
+      v31: 'same' },
     { name: { ru: 'Claude: чат и\u00A0приложение', en: 'Claude: chat and app' },
-      now: { ru: 'установка через «Add marketplace»', en: 'plugin through “Add marketplace”' },
-      v31: { ru: 'вход по\u00A0кнопке', en: 'sign-in with one button' } },
+      now: { ru: 'установка через «Add marketplace»; сервер по\u00A0кнопке', en: 'plugin through “Add marketplace”; the server with one button' },
+      v31: 'same' },
     { name: { ru: 'ChatGPT и\u00A0Codex', en: 'ChatGPT and Codex' },
-      now: { ru: 'карточка в\u00A0каталоге, все три навыка', en: 'plugin with the skills' },
-      v31: { ru: 'вход по\u00A0кнопке в\u00A0Codex, затем в\u00A0ChatGPT', en: 'sign-in with one button in Codex, then in ChatGPT' } },
+      now: { ru: 'карточка в\u00A0каталоге, все три навыка; сервер: в\u00A0Codex вход по\u00A0кнопке, в\u00A0ChatGPT\u00A0— для Business, Enterprise и\u00A0Edu', en: 'plugin with the skills; the server: in Codex with one button, in ChatGPT for Business, Enterprise and Edu' },
+      v31: { ru: 'сервер по\u00A0кнопке и\u00A0в\u00A0ChatGPT', en: 'the server with one button in ChatGPT too' } },
     { name: { ru: 'Google Antigravity', en: 'Google Antigravity' },
-      now: { ru: 'установка одной командой', en: 'plugin with one command' },
-      v31: { ru: 'вход по\u00A0кнопке', en: 'sign-in with one button' } },
+      now: { ru: 'установка одной командой; к\u00A0серверу вход по\u00A0кнопке', en: 'plugin with one command; the server with one button' },
+      v31: 'same' },
     { name: { ru: 'Gemini', en: 'Gemini' },
       now: { ru: 'короткие правила для чата', en: 'short rules for the chat' },
       v31: { ru: 'архив с\u00A0навыком и\u00A0подключение к\u00A0серверу: в\u00A0Gemini API\u00A0— по\u00A0ключу, в\u00A0приложении\u00A0— пока только в\u00A0США', en: 'archive with the skill and connection to the server: in the Gemini API with a key; in the app, only in the US for now' } },
     { name: { ru: 'Grok', en: 'Grok' },
-      now: 'none',
-      v31: { ru: 'набор навыков, шаблон для Grok Bot и\u00A0вход по\u00A0кнопке', en: 'plugin, a template for Grok Bot and sign-in with one button' } },
+      now: { ru: 'сервер по\u00A0адресу, по\u00A0справке Grok', en: 'the server by address, as the help of Grok says' },
+      v31: { ru: 'набор навыков и\u00A0шаблон для Grok Bot', en: 'plugin and a template for Grok Bot' } },
   ] },
   { group: { ru: 'Инструменты разработчика', en: 'Developer tools' }, rows: [
     { name: { ru: 'Cursor, GitHub Copilot, Windsurf, Cline, Continue.dev, JetBrains Junie, OpenClaw', en: 'Cursor, GitHub Copilot, Windsurf, Cline, Continue.dev, JetBrains Junie, OpenClaw' },
@@ -115,12 +110,12 @@ export const WAYS: readonly { from: number; title: L; when: L; who: L; need: L }
     when: { ru: 'Сейчас. Лицензия MIT.', en: 'Now. MIT licence.' },
     who: { ru: 'Тем, у\u00A0кого уже есть помощник на\u00A0нейросети.', en: 'Anyone who already has an AI assistant.' },
     need: { ru: 'Взять файлы правил с\u00A0GitHub и\u00A0сохранить текст лицензии.', en: 'Take the rule files from the repository and keep the licence text.' } },
-  { from: 3, title: { ru: 'Подключение по\u00A0адресу, MCP', en: 'Connection by address, MCP' },
-    when: { ru: 'С\u00A0версии 3.1.', en: 'From release 3.1.' },
+  { from: 2, title: { ru: 'Подключение по\u00A0адресу, MCP', en: 'Connection by address, MCP' },
+    when: { ru: 'Сейчас.', en: 'Now.' },
     who: { ru: 'Командам, чьи ИИ-инструменты подключают внешние серверы.', en: 'Teams whose AI tools connect to external servers.' },
     need: { ru: 'Адрес сервера и\u00A0вход по\u00A0кнопке или ключ.', en: 'The address of the server, and sign-in with one button or a key.' } },
-  { from: 3, title: { ru: 'Запрос из\u00A0своей программы, HTTP', en: 'Request from your own program, HTTP' },
-    when: { ru: 'С\u00A0версии 3.1.', en: 'From release 3.1.' },
+  { from: 2, title: { ru: 'Запрос из\u00A0своей программы, HTTP', en: 'Request from your own program, HTTP' },
+    when: { ru: 'Сейчас. Ключ\u00A0— по\u00A0письму.', en: 'Now. Write to get a key.' },
     who: { ru: 'Сайтам, редакционным и\u00A0внутренним системам.', en: 'Websites, editorial and internal systems.' },
     need: { ru: 'Ключ и\u00A0разработчик.', en: 'A key and a developer.' } },
   { from: 4, title: { ru: 'Движок на\u00A0ваших серверах', en: 'Engine on your servers' },
@@ -130,17 +125,20 @@ export const WAYS: readonly { from: number; title: L; when: L; who: L; need: L }
 ];
 
 export const USES: readonly { title: L; text: L }[] = [
-  { title: { ru: 'Редакция', en: 'Editorial office' }, text: { ru: 'Материал можно будет проверить прямо в\u00A0CMS, до\u00A0публикации.', en: 'You will be able to check an article right in the CMS, before it is published.' } },
-  { title: { ru: 'Служба поддержки', en: 'Support desk' }, text: { ru: 'Ответ помощника можно будет проверить перед отправкой клиенту.', en: 'You will be able to check the assistant’s answer before it goes to the customer.' } },
-  { title: { ru: 'Документация', en: 'Documentation' }, text: { ru: 'Проверку текста можно будет добавить в\u00A0сборку.', en: 'You will be able to add the text check to the build.' } },
-  { title: { ru: 'Магазин', en: 'Shop' }, text: { ru: 'Описания товаров можно будет вычитать, а\u00A0слова\u00A0— сверить с\u00A0нормативными словарями.', en: 'You will be able to proofread product descriptions and check the words against normative dictionaries.' } },
+  { title: { ru: 'Редакция', en: 'Editorial office' }, text: { ru: 'Материал можно проверить прямо в\u00A0CMS, до\u00A0публикации.', en: 'You can check an article right in the CMS, before it is published.' } },
+  { title: { ru: 'Служба поддержки', en: 'Support desk' }, text: { ru: 'Ответ помощника можно проверить перед отправкой клиенту.', en: 'You can check the assistant’s answer before it goes to the customer.' } },
+  { title: { ru: 'Документация', en: 'Documentation' }, text: { ru: 'Тексты можно проверять автоматически, перед публикацией.', en: 'You can have texts checked automatically, before they are published.' } },
+  { title: { ru: 'Магазин', en: 'Shop' }, text: { ru: 'Описания товаров можно вычитать, а\u00A0слова\u00A0— сверить с\u00A0нормативными словарями.', en: 'You can proofread product descriptions and check the words against normative dictionaries.' } },
 ];
 
 /** The one sentence where the word «partnership» may stand; the guard wants it on the page exactly once. */
 export const DISCLAIMER: L = { ru: 'Названия принадлежат их\u00A0владельцам, упоминание не\u00A0означает партнёрства.', en: 'The names belong to their owners; mentioning them does not imply a partnership.' };
 
+/** After the number of stars: Russian has three forms, English two. */
+export const STARS: Record<'one' | 'few' | 'other', L> = { one: { ru: 'звезда на\u00A0GitHub', en: 'star on GitHub' }, few: { ru: 'звезды на\u00A0GitHub', en: 'stars on GitHub' }, other: { ru: 'звёзд на\u00A0GitHub', en: 'stars on GitHub' } };
+
 export const TEXT = {
-  lead: { ru: 'ru-text\u00A0— открытый навык вычитки русского текста для ИИ-инструментов. Он уже работает там, где люди пишут вместе с\u00A0нейросетью. Дальше\u00A0— вход по\u00A0кнопке, точная проверка символов и\u00A0сверка слов со\u00A0словарями.', en: 'ru-text is an open skill, a set of rules an AI model follows, for proofreading Russian text inside AI tools. It already works where people write together with a model. Next come sign-in with one button, an exact check of characters and a word check against dictionaries.' },
+  lead: { ru: 'ru-text\u00A0— открытый навык вычитки русского текста для ИИ-инструментов. Он уже работает там, где люди пишут вместе с\u00A0нейросетью. Сервер ru-text проверяет каждый символ и\u00A0сверяет слова со\u00A0словарями. Дальше\u00A0— проверка абзаца прямо на\u00A0сайте.', en: 'ru-text is an open skill, a set of rules an AI model follows, for proofreading Russian text inside AI tools. It already works where people write together with a model. The ru-text server checks every character and looks words up in dictionaries. Next comes a paragraph checked right on the site.' },
   keyNow: { ru: 'уже работает', en: 'works today' },
   keyNext: { ru: 'появится', en: 'to come' },
   directions: { ru: 'Это направления, а\u00A0не\u00A0обещания с\u00A0датами: порядок может поменяться.', en: 'These are directions, not promises with dates: the order may change.' },
@@ -154,9 +152,9 @@ export const TEXT = {
   models: { ru: 'Нейросети и\u00A0помощники', en: 'AI models and assistants' },
   models1: { ru: 'Попросите нейросеть дважды поправить один и\u00A0тот же текст, и\u00A0ответы могут не\u00A0совпасть. Она каждый раз заново решает, что считать ошибкой, и, убирая канцелярит, может переписать и\u00A0живую фразу.', en: 'Ask a model to edit the same text twice, and the answers may differ. Each time it decides anew what counts as a mistake, and while clearing out officialese it may rewrite a lively phrase too.' },
   models2: { ru: 'Правила ru-text дают ей постоянную мерку: что исправить, что оставить и\u00A0как назвать причину. Мерка одна и\u00A0та же в\u00A0Claude, ChatGPT и\u00A0любом другом помощнике.', en: 'The ru-text rules give it a constant yardstick: what to fix, what to leave and how to name the reason. The yardstick is the same in Claude, ChatGPT and any other assistant.' },
-  models3: { ru: 'Навык помогает нейросети судить о\u00A0смысле, стиле и\u00A0грамматике. Сервер возьмёт на\u00A0себя то, чего она не\u00A0видит: отличит обычный пробел от\u00A0неразрывного, сосчитает знаки, сверит слова со\u00A0словарями.', en: 'The skill helps the model judge meaning, style and grammar. The server will take on what the model does not see: it will tell an ordinary space from a non-breaking one, count characters and check words against dictionaries.' },
+  models3: { ru: 'Навык помогает нейросети судить о\u00A0смысле, стиле и\u00A0грамматике. Сервер берёт на\u00A0себя то, чего она не\u00A0видит: отличает обычный пробел от\u00A0неразрывного, считает знаки, сверяет слова со\u00A0словарями.', en: 'The skill helps the model judge meaning, style and grammar. The server takes on what the model does not see: it tells an ordinary space from a non-breaking one, counts characters and checks words against dictionaries.' },
   worksNow: { ru: 'работает сейчас', en: 'works now' },
-  today: { ru: 'Сейчас текст идёт от\u00A0нейросети сразу к\u00A0вам. Этот путь останется и\u00A0с\u00A0сервером.', en: 'Today the text goes from the model straight to you. That path will stay when the server arrives.' },
+  today: { ru: 'Сервер подключать не\u00A0обязательно: без него текст идёт от\u00A0нейросети сразу к\u00A0вам.', en: 'The server is optional: without it the text goes from the model straight to you.' },
   connect: { ru: 'Как подключить', en: 'How to connect' },
   where: { ru: 'Где', en: 'Where' },
   from31: { ru: 'С\u00A03.1', en: 'From 3.1' },
@@ -166,14 +164,13 @@ export const TEXT = {
   numbers: { ru: 'Проект в\u00A0цифрах', en: 'The project in numbers' },
   over: { ru: 'более', en: 'over' },
   rules: { ru: 'правил, примеров, словарных статей и\u00A0исключений', en: 'rules, examples, dictionary entries and exceptions' },
-  places: { ru: 'площадок, для которых есть инструкция', en: 'platforms with instructions' },
-  stars: { ru: 'звёзд на\u00A0GitHub', en: 'stars on GitHub' },
+  places: { ru: 'площадок, где работают правила', en: 'platforms where the rules work' },
   asOf: { ru: 'Данные на\u00A0{date}.', en: 'As of {date}.' },
   measure: { ru: 'Открытые замеры', en: 'Open measurements' },
   measure1: { ru: 'На\u00A0GitHub открыто {cases} текстов, где отмечено, что навык должен найти, а\u00A0что оставить как есть.', en: 'The open repository holds {cases} texts where it is marked what the skill must find and what it must leave as it is.' },
   measure2: { ru: 'Там\u00A0же\u00A0— результаты версии 3.0: с\u00A0датой, моделью и\u00A0методом, включая неудачные случаи.', en: 'The results of release 3.0 are there too: with the date, the model and the method, failed cases included.' },
   integrations: { ru: 'Интеграции', en: 'Integrations' },
-  integrations1: { ru: 'ru-text можно встроить туда, где тексты уже пишут и\u00A0проверяют. Один способ доступен сейчас, три появятся.', en: 'ru-text can be built in where texts are already written and checked. One way is available now, three are to come.' },
+  integrations1: { ru: 'ru-text можно встроить туда, где тексты уже пишут и\u00A0проверяют. Три способа доступны сейчас, четвёртый появится.', en: 'ru-text can be built in where texts are already written and checked. Three ways are available now, the fourth is to come.' },
   when: { ru: 'Когда', en: 'When' },
   who: { ru: 'Кому подходит', en: 'Who it suits' },
   need: { ru: 'Что нужно', en: 'What you need' },

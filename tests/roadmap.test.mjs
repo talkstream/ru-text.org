@@ -55,7 +55,7 @@ function drift(list) {
 
 test('the two languages agree in every pair: numbers, slots, links; the rows and states are one structure', () => {
   assert.deepEqual(drift(pairs), []);
-  assert.equal(pairs.length, 144);
+  assert.equal(pairs.length, 139);
   const rows = data.PLACES.flatMap((g) => g.rows);
   assert.equal(rows.length, 13);
   for (const r of rows) for (const c of [r.now, r.v31]) assert.ok(c === 'none' || c === 'same' || (c.ru && c.en));
@@ -71,8 +71,9 @@ test('red: a number, a link, a slot that differs, a text that is missing or left
 });
 
 test('every place of the «now» column has an instruction, and the other way round', () => {
-  // «By the help of the service» is not an instruction of ours: such a row is «now» and is not in the count of the page.
-  const ours = data.PLACES.flatMap((g) => g.rows).filter((r) => typeof r.now !== 'string' && !/help of the service/.test(r.now.en));
+  // The count of the page is of places where the skill is installed. «By the help of the service» is not an instruction of ours, and a place that has the
+  // server alone is on /connect/: such rows are «now» and are not in the count.
+  const ours = data.PLACES.flatMap((g) => g.rows).filter((r) => typeof r.now !== 'string' && !/help of the service|^the server by address/.test(r.now.en));
   const now = ours.flatMap((r) => r.name.en.replace(/, (?:a|coding) .*assistants?$/, '').replace(' and other chats', '').split(/, | and (?!app)/));
   assert.deepEqual([...now].sort(), [...facts.places].sort());
 });

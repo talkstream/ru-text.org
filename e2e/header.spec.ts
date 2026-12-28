@@ -1,7 +1,7 @@
 // The header and the footer. The mark, two pages, the menu, the button; under 1024 px the
 // two pages go into the menu. What is seen stands at one distance; every line of the menu answers alike; «back» closes it. Chromium and WebKit.
 import { test, expect, type Page } from '@playwright/test';
-import { FOOTER, LEGAL, MENU as MENU_PAGES, NAV, ORDER, PAGES, title } from '../src/lib/pages';
+import { FOOTER, LEGAL, MENU as MENU_PAGES, NAV, PAGES, inFooter, title } from '../src/lib/pages';
 
 const REPO = 'https://github.com/talkstream/ru-text';
 const box = async (page: Page, sel: string) => (await page.locator(sel).boundingBox()) ?? { x: NaN, y: NaN, width: NaN, height: NaN };
@@ -18,7 +18,7 @@ const settled = (page: Page) => expect.poll(() => page.evaluate(() => history.st
 
 test('the names say what is inside: the shortened ones are gone', () => {
   expect(ROW).toEqual(['Как это работает', 'Правила русского текста']);
-  expect(LINES).toEqual(['Какие ИИ работают в России', 'Для компаний', 'О проекте', 'Дорожная карта']);
+  expect(LINES).toEqual(['Подключить сервер ru-text', 'Какие ИИ работают в России', 'Закон о русском языке', 'Для компаний', 'О проекте', 'Дорожная карта']);
 });
 
 for (const faces of ['web font', 'fallback face'] as const) {
@@ -160,7 +160,7 @@ test('every line of the menu answers alike to the pointer, to a press and to the
   const rest = await look(0);
   const [hover, press, focus] = [new Set<string>(), new Set<string>(), new Set<string>()];
   const n = await lines.count();
-  expect(n).toBe(9);
+  expect(n).toBe(11);
   for (let i = 0; i < n; i++) {
     expect(await look(i)).toBe(rest);
     await lines.nth(i).hover();
@@ -352,7 +352,7 @@ test('«you are here» is weight and nothing else, on the page of that name and 
   await expect(page.locator('.site-header [aria-current]')).toHaveCount(1);
   await expect(page.locator('.site-header .connect')).toHaveAttribute('aria-current', 'page');
   // A page that has no line in the header is marked in the footer alone: bold words of another page would say that he is there.
-  for (const path of ['/ai-text/', '/changelog/', '/privacy/', '/security/', '/', '/404.html']) {
+  for (const path of ['/ai-text/', '/new/', '/changelog/', '/privacy/', '/security/', '/', '/404.html']) {
     await page.goto(path);
     await expect(page.locator('.site-header [aria-current]'), path).toHaveCount(0);
   }
@@ -393,7 +393,7 @@ test('the footer: every page of the site once, in four named groups, the two leg
   const groups = page.locator('.site-footer__nav > div');
   await expect(groups.locator('.label')).toHaveText(['Начать', 'Разобраться', 'Проект', 'Для компаний']);
   const links = await groups.evaluateAll((gs) => gs.map((g) => [...g.querySelectorAll('ul a')].map((a) => [a.getAttribute('href'), a.textContent])));
-  expect(links).toEqual(FOOTER.map((g) => g.links.map((s) => [`/${s}/`, s === 'b2b' ? ORDER.ru : title(s, 'ru')])));
+  expect(links).toEqual(FOOTER.map((g) => g.links.map((s) => [`/${s}/`, inFooter(s, 'ru')])));
   expect(FOOTER.flatMap((g) => g.links).concat(LEGAL).sort()).toEqual(PAGES.map((p) => p.slug).filter((s) => s !== 'dashboard').sort());
   expect(await page.locator('.legal a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/terms/', '/privacy/']);
   await expect(page.locator('.legal')).toContainText('ИП Камышев Арсений Сергеевич');

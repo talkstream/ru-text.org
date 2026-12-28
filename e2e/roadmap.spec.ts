@@ -25,7 +25,7 @@ const shape = (page: Page) => page.evaluate(() => {
     places: all('.rm-places tbody').map((b) => [...b.querySelectorAll('.rm-place')].map((r) => [...r.querySelectorAll('td')].map((c) => (c.classList.contains('rm-none') ? 0 : 1)).join(''))),
     numbers: all('.rm-numbers .headline').map((n) => (n.textContent ?? '').replace(/\D/g, '')),
     sections: all('main section').map((s) => s.getAttribute('aria-labelledby')),
-    links: all('main a').map((a) => a.getAttribute('href')),
+    links: all('main a').map((a) => a.getAttribute('href')?.replace(/^\/en\//, '/')),
   };
 });
 
@@ -92,7 +92,7 @@ test('under the graph there is no line, no frame and no mark but in the heads of
     });
     expect(found, `${path} at ${width}`).toEqual({ edges: [], marks: 4, heads: 4 });
     const text = ((await page.locator('main').textContent()) ?? '').replace(/\s+/g, ' ');
-    for (const s of [...PAIRS.flatMap((p) => [p.title, p.now, p.next]), ...PLACES.flatMap((g) => [g.group, ...g.rows.map((r) => r.name)])]) expect(text).toContain(s[locale].replace(/\{cases\}/, String(facts.cases)).replace(/\s+/g, ' '));
+    for (const s of [...PAIRS.flatMap((p) => [p.title, p.now, p.next]), ...PLACES.flatMap((g) => [g.group, ...g.rows.map((r) => r.name)])]) expect(text).toContain(s[locale].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\{cases\}/, String(facts.cases)).replace(/\s+/g, ' '));
   }
 });
 

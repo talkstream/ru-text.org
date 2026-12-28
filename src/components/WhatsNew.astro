@@ -1,0 +1,195 @@
+---
+// The page /new/ in one language: the way from 2.0, six changes in the order they came, how to move to 3.0, what comes next. Text: src/data/whats-new.ts. Every change
+// is told the same way: what is different, a drawing, an example. The edit of a letter, the one thing a reader does every day, has the whole width of the page.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import End from './End.astro';
+import Go from './Go.astro';
+import Inline from './Inline.astro';
+import Marked from './Marked.astro';
+import Mixed from './Mixed.astro';
+import Name from './Name.astro';
+import Row from './Row.astro';
+import Rows from './Rows.astro';
+import Sec from './Sec.astro';
+import PicCount from './pic/PicCount.astro';
+import PicLetter from './pic/PicLetter.astro';
+import PicSpace from './pic/PicSpace.astro';
+import PicTells from './pic/PicTells.astro';
+import PicWay from './pic/PicWay.astro';
+import PicWord from './pic/PicWord.astro';
+import ANSWER from '../data/answer.json';
+import { TELLS_EN } from '../data/en/ai-text';
+import { MARKS } from '../data/ai-text';
+import { MEANING, MODEL } from '../data/measure';
+import { PATH, RELEASES, STATIONS, type L } from '../data/roadmap';
+import { ADVICE, FIRST, LETTER, NEW, SERVED, SERVER_OPENED, SPOKEN, TELL, TELLS, UNSEEN, WAY, counted, wordsOf } from '../data/whats-new';
+import { markRussian } from '../lib/ru-in-en';
+import { pluginDir } from '../lib/install-paths';
+import { barsOf, linesOf } from '../lib/letter-bars';
+import { pathIn } from '../lib/locale';
+import { title } from '../lib/pages';
+import { versionsOf } from '../lib/plugin-facts';
+import { fill, longDate, state, type Locale } from '../lib/roadmap';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const ru = en ? 'ru' : undefined; // the language of an example, said where the page is English
+const Words = en ? Mixed : Name; // an English line may hold Russian words
+const t = (l: L, slots: Record<string, string | number> = {}) => fill(l[locale], slots);
+/** The number of a model stays with its name. */
+const whole = (s: string) => s.replace(/ (?=\d)/, '\u00A0');
+/** A heading: what is Russian in an English one says so. */
+const head = (l: L) => (en ? markRussian(l.en) : l.ru);
+const days = new Map(versionsOf(readFileSync(join(pluginDir(), 'CHANGELOG.md'), 'utf8')).map((v) => [v.version, v.date]));
+const release = (version: string) => {
+  const day = days.get(version);
+  if (!day) throw new Error(`CHANGELOG.md of the plugin has no release ${version}`);
+  return t(NEW.release, { v: version.replace(/\.0$/, ''), date: longDate(day, locale) });
+};
+const wave = en ? 'error' : 'ошибка';
+const bars = [barsOf(LETTER.before, FIRST.mark), barsOf(LETTER.after)];
+const lines = Math.max(...bars.map(linesOf));
+// What is to come is told by the roadmap: its stations that are not reached, with its words about them.
+const ahead = RELEASES.filter((r) => state(r.from) === 'will');
+const named = (from: number) => STATIONS[from].release ?? t(NEW.later);
+const steps = [
+  ...WAY.map((w) => ({ name: w.release, text: t(w.text), is: w.now ? 'now' as const : 'done' as const })),
+  ...PATH.filter((p) => state(p.from) === 'will').map((p) => ({ name: named(p.from), text: t(p.text), is: 'next' as const })),
+];
+---
+<Sec id="h-new" heading={title('new', locale).replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>
+  <Words slot="lead" text={t(NEW.lead)} />
+  <PicWay steps={steps} />
+</Sec>
+
+<Sec id="tells" heading={t(NEW.tells)} note={release('2.0.0')} layout="aside">
+  <div class="stack">
+    <p><Words text={t(NEW.tells1, { before: TELLS.before, all: TELLS.before + TELLS.added })} /></p>
+    <figure>
+      <PicTells {...TELLS} label={t(NEW.tellsPic)} />
+      <figcaption class="label">{t(NEW.tellsPic)}</figcaption>
+    </figure>
+    <dl class="pair">
+      <div><dt>{t(NEW.was)}</dt><dd><p lang={ru} data-nbsp-exempt="example"><Marked text={TELL.before} marks={MARKS[TELL.id]} said={wave} lang={en ? 'en' : undefined} /></p>{en && <p class="label">{TELLS_EN[TELL.id].before}</p>}</dd></div>
+      <div><dt>{t(NEW.became)}</dt><dd><p class="now" lang={ru}>{TELL.after}</p>{en && <p class="label">{TELLS_EN[TELL.id].after}</p>}</dd></div>
+      <div><dt>{t(NEW.why)}</dt><dd><Words text={t(NEW.tellsWhy)} /></dd></div>
+    </dl>
+    <Go page="ai-text" />
+  </div>
+</Sec>
+
+<Sec id="spoken" heading={head(NEW.spoken)} note={release('2.3.0')} layout="aside">
+  <div class="stack">
+    <p><Words text={t(NEW.spoken1)} /></p>
+    <PicWord label={t(NEW.spokenPic)} />
+    <dl class="pair">
+      <div><dt>{t(NEW.spokenWas)}</dt><dd><p class="now" lang={ru}>{SPOKEN.colleague}</p>{en && <p class="label">{NEW.spokenGloss.en}</p>}</dd></div>
+      <div><dt>{t(NEW.spokenClient)}</dt><dd><p lang={ru} data-nbsp-exempt="example"><Marked text={SPOKEN.client} marks={[SPOKEN.mark]} said={wave} lang={en ? 'en' : undefined} /></p>{en && <p class="label">{NEW.spokenClientGloss.en}</p>}</dd></div>
+      <div><dt>{t(NEW.became)}</dt><dd><p class="now" lang={ru} data-nbsp-exempt="example">{SPOKEN.after}</p>{en && <p class="label">{NEW.spokenNowGloss.en}</p>}</dd></div>
+    </dl>
+    <p class="label"><Words text={t(NEW.spokenNote, { model: whole(MODEL), date: longDate(SPOKEN.on, locale) })} /></p>
+  </div>
+</Sec>
+
+<Sec id="unseen" heading={t(NEW.unseen)} note={release('2.12.0')} layout="aside">
+  <div class="stack">
+    <p><Words text={t(NEW.unseen1)} /></p>
+    <figure>
+      <div class="codebox"><div class="tight"><p lang={ru}>{UNSEEN.text}</p>{en && <p class="label">{NEW.unseenGloss.en}</p>}</div></div>
+      <figcaption class="label">{t(NEW.unseenNote)}</figcaption>
+    </figure>
+  </div>
+</Sec>
+
+<Sec id="edit" heading={head(NEW.edit)} note={release('3.0.0')}>
+  <div class="stack"><p><Words text={t(NEW.edit1)} /></p></div>
+  <figure>
+    <div class="letters">
+      {([[LETTER.before, NEW.letterWas, FIRST.mark], [LETTER.after, NEW.letterNow, undefined]] as const).map(([letter, name, mark]) => (
+        <div>
+          <p class="headline">{counted(wordsOf(letter), en)}</p>
+          <p class="label">{t(name)}</p>
+          <PicLetter letter={letter} mark={mark} lines={lines} />
+        </div>
+      ))}
+    </div>
+    <figcaption class="label"><Words text={`${t(NEW.letterPic)} ${t(NEW.letterBy, { model: whole(ANSWER.model), v: ANSWER.version, date: longDate(ANSWER.on, locale) })}`} /></figcaption>
+  </figure>
+  <div class="stack">
+    <dl class="pair">
+      <div><dt>{t(NEW.was)}</dt><dd><p lang={ru} data-nbsp-exempt="example"><Marked text={FIRST.before} marks={[FIRST.mark]} said={wave} lang={en ? 'en' : undefined} /></p>{en && <p class="label">{NEW.letterWasGloss.en}</p>}</dd></div>
+      <div><dt>{t(NEW.became)}</dt><dd><p class="now" lang={ru} data-nbsp-exempt="example">{FIRST.after}</p>{en && <p class="label">{NEW.letterNowGloss.en}</p>}</dd></div>
+      <div><dt>{t(NEW.why)}</dt><dd>{en ? NEW.letterWhy.en : FIRST.why}.</dd></div>
+    </dl>
+    <Go page="how" hash="answer" text={t(NEW.letterAll)} />
+  </div>
+</Sec>
+
+<Sec id="loss" heading={t(NEW.loss)} note={release('3.0.0')} layout="aside">
+  <div class="stack">
+    <p><Words text={t(NEW.loss1)} /></p>
+    <figure>
+      <dl class="counts">
+        {[MEANING.was, MEANING.now].map((m) => (
+          <div><dt>{m === MEANING.now ? t(NEW.versionEve) : t(NEW.version, { v: m.version })}</dt><dd><span class="headline">{m.lost}</span><PicCount n={m.lost} of={MEANING.was.lost} red={m === MEANING.now} /></dd></div>
+        ))}
+      </dl>
+      <figcaption class="label">{t(NEW.lossPic, { texts: MEANING.texts, marks: MEANING.texts * MEANING.judges, harm: MEANING.now.harmful, harmWas: MEANING.was.harmful, model: whole(MODEL), date: longDate(MEANING.on, locale), found: MEANING.now.found, foundWas: MEANING.was.found })}</figcaption>
+    </figure>
+    <dl class="pair">
+      <div><dt>{t(NEW.phrase)}</dt><dd><p lang={ru} data-nbsp-exempt="example"><Marked text={ADVICE.text} marks={[ADVICE.mark]} said={wave} lang={en ? 'en' : undefined} /></p>{en && <p class="label">{NEW.adviceGloss.en}</p>}</dd></div>
+      <div><dt>{t(NEW.asks)}</dt><dd><p class="now" lang={ru}>{ADVICE.ask.quote}</p>{en && <p class="label">{NEW.askGloss.en}</p>}</dd></div>
+      <div><dt>{t(NEW.why)}</dt><dd><Words text={t(NEW.adviceNote)} /></dd></div>
+    </dl>
+  </div>
+</Sec>
+
+<Sec id="server" heading={t(NEW.server)} note={t(NEW.server0, { date: longDate(SERVER_OPENED, locale) })} layout="aside">
+  <div class="stack">
+    <p><Words text={t(NEW.server1)} /></p>
+    <figure>
+      <PicSpace label={t(NEW.serverPic)} />
+      <figcaption class="label">{t(NEW.serverPic)}</figcaption>
+    </figure>
+    <dl class="pair">
+      <div><dt>{t(NEW.was)}</dt><dd><p lang={ru} data-nbsp-exempt="example"><Marked text={SERVED.before} marks={SERVED.marks} said={wave} lang={en ? 'en' : undefined} /></p>{en && <p class="label">{NEW.serverWasGloss.en}</p>}</dd></div>
+      <div><dt>{t(NEW.became)}</dt><dd><p class="now" lang={ru}>{SERVED.after}</p>{en && <p class="label">{NEW.serverNowGloss.en}</p>}</dd></div>
+    </dl>
+    <p><Words text={t(NEW.serverNote)} /></p>
+    <div class="tight"><p><Words text={t(NEW.serverWhere)} /></p><Go page="connect" /></div>
+  </div>
+</Sec>
+
+<Sec id="get" heading={t(NEW.get)} layout="aside">
+  <Rows>
+    <Row name={t(NEW.getHave).replace('ru-text', '<span class="nw">ru-text</span>')}><p><Words text={t(NEW.getHave1)} /></p><Go to={pathIn(locale, '/install/#update')} text={t(NEW.getHaveGo)} /></Row>
+    <Row name={t(NEW.getSelf)}><p><Words text={t(NEW.getSelf1)} /></p></Row>
+    <Row name={t(NEW.getChat)}><p><Words text={t(NEW.getChat1)} /></p><Go to={pathIn(locale, '/install/#way-chat')} text={t(NEW.getChatGo)} /></Row>
+  </Rows>
+</Sec>
+
+<Sec id="next" heading={t(NEW.next)} layout="aside">
+  <div class="stack">
+    <Rows>{ahead.map((r) => <Row name={named(r.from)}><p><Inline text={t(r.text)} /></p></Row>)}</Rows>
+    <p>{t(NEW.nextNote)}</p>
+    <div class="tight"><Go page="roadmap" /><Go page="changelog" text={t(NEW.allReleases)} /></div>
+  </div>
+</Sec>
+
+<End />
+
+<style>
+  figure { display: grid; gap: var(--space-step-2); margin: 0; }
+  figcaption, .codebox .label, .stack > .label { max-width: var(--measure); text-wrap: pretty; }
+  /* What an edit has made of the words is the largest thing of an example. */
+  .now { font: var(--type-specimen-weight) var(--f-spec) / 1.4 var(--ff); }
+  .letters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-step-2) var(--gutter); }
+  .letters :global(.pic) { margin-top: var(--space-step-2); }
+  .counts { display: grid; gap: var(--space-step-2); }
+  .counts > div { display: grid; gap: var(--space-step-1); }
+  /* On a phone the first caption of an example stands over its words: farther from the caption of the drawing than from them. */
+  @media (max-width: 600px) { .pair { margin-top: var(--space-step-1); padding-top: var(--space-step-1); } }
+  .counts dd { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; }
+</style>

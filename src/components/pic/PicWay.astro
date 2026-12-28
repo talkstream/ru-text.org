@@ -1,0 +1,33 @@
+---
+// The way from 2.0 to 3.0 and on: a line of a text, a bar for a release. At the last one that is out stands the caret of the mark, so it reads as the mark itself:
+// you are here. What is still to be written is pale. The words are under the bars, or on a phone beside them.
+import Pic from './Pic.astro';
+interface Step { readonly name: string; readonly text: string; readonly is: 'done' | 'now' | 'next' }
+interface Props { steps: readonly Step[] }
+const { steps } = Astro.props;
+---
+<ol class="way-on">
+  {steps.map((s) => (
+    <li aria-current={s.is === 'now' ? 'step' : undefined}>
+      <Pic box="0 0 144 72">
+        <path class={s.is === 'next' ? 'p-line' : undefined} d="M0 0H144V16H0Z" />
+        {s.is === 'now' && <path class="p-red" d="M56 24H88V72H56Z" />}
+      </Pic>
+      <div>
+        <p class="title">{s.name}</p>
+        <p>{s.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .way-on { display: grid; gap: var(--space-step-1); }
+  li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-step-1) var(--gutter); align-items: start; align-content: start; }
+  li > :global(.pic) { margin-top: var(--space-step-1); }
+  @media (min-width: 1120px) {
+    .way-on { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); }
+    li { grid-template-columns: minmax(0, 1fr); gap: var(--space-step-1); }
+    li > :global(.pic) { margin-top: 0; }
+  }
+</style>

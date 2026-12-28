@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Name from './Name.astro';
-import { FOOTER, LEGAL, ORDER, PUBLISHER, THOUGHT, title, type Locale, type Slug } from '../lib/pages';
+import { FOOTER, LEGAL, PUBLISHER, THOUGHT, inFooter, title, type Locale, type Slug } from '../lib/pages';
 import { href } from '../lib/url';
 
 interface Props { locale: Locale; path: string }
@@ -27,7 +27,7 @@ const link = (slug: Slug) => ({ href: getRelativeLocaleUrl(locale, `${slug}/`), 
           <p class="label" id={`f-${g.id}`}>{g[locale]}</p>
           <ul aria-labelledby={`f-${g.id}`}>
             {/* «Заказать интеграцию» is red, except on the page it leads to. */}
-            {g.links.map((slug) => <li><a class={slug === 'b2b' && path !== 'b2b/' ? 'order' : undefined} {...link(slug)}>{slug === 'b2b' ? ORDER[locale] : title(slug, locale)}</a></li>)}
+            {g.links.map((slug) => <li><a class={slug === 'b2b' && path !== 'b2b/' ? 'order' : undefined} {...link(slug)}>{inFooter(slug, locale)}</a></li>)}
           </ul>
         </div>
       ))}

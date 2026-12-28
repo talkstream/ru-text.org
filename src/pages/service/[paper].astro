@@ -4,8 +4,8 @@ import Sec from '../../components/Sec.astro';
 import { getCollection, render } from 'astro:content';
 import { requireDoc } from '../../lib/plugin-docs';
 
-// The policy and the terms of the service one connects to by a button. The page of consent leads here (auth.ru-text.org), and nothing on the site does until
-// /connect/ is open: until then they stay out of the index and of sitemap.xml.
+// The policy and the terms of the service one connects to by a button. The page of consent (auth.ru-text.org), /connect/ and
+// /security/ lead here. They stay out of the index and of sitemap.xml.
 const PAPERS = { privacy: { file: 'PRIVACY.ru.md' }, terms: { file: 'TERMS.ru.md' } } as const;
 export const getStaticPaths = () => ['privacy', 'terms'].map((paper) => ({ params: { paper } }));
 const paper = Astro.params.paper as keyof typeof PAPERS;

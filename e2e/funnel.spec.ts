@@ -10,7 +10,7 @@ import { CHAT_RULES } from '../src/data/chat-rules';
 import { ASK, PHRASE } from '../src/lib/copy';
 import { RELEASE } from '../src/data/install-checks';
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
+const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
 const ALL = [...RU, ...RU.map((p) => `en/${p}`)];
 const CTA = '.site-header a.connect';
 const CHOICES = ['ChatGPT', 'Claude', '«Алиса», ГигаЧат, DeepSeek', 'Claude Code, Codex, Cursor'];

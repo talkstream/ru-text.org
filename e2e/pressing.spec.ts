@@ -8,7 +8,7 @@
 // Every place of every page that can be pressed, in both languages, is read here: its look, the side of its mark and what it does.
 import { test, expect, type Page } from '@playwright/test';
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/', 'dashboard/', '404.html'];
+const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/', 'dashboard/', '404.html'];
 /** Both versions of the site: the law does not know the language of a page. */
 const BOTH = [...RU, ...RU.filter((p) => p !== '404.html').map((p) => `en/${p}`)];
 const go = async (page: Page, path: string) => { await page.goto(`/${path}`); await page.evaluate(() => document.fonts.ready); };

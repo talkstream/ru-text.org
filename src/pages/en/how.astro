@@ -11,6 +11,7 @@ import Row from '../../components/Row.astro';
 import Rows from '../../components/Rows.astro';
 import Ru from '../../components/Ru.astro';
 import Sec from '../../components/Sec.astro';
+import PicBack from '../../components/pic/PicBack.astro';
 import { FINDING, TRIED } from '../../data/company';
 import { TELLS_EN } from '../../data/en/ai-text';
 import { TOKENS } from '../../data/install-checks';
@@ -43,9 +44,9 @@ const SKILLS = [
   <Sec id="ask" heading="What to ask for">
     <div class="stack">
       <Rows layout="three">
-        <Row name={said('Вычитай этот текст')}><p>“Proofread this text.” You get the corrected text and a list of edits: before, after and why. Ask for the number of a rule if you need it.</p></Row>
-        <Row name={said('Прогони ru-text по\u00A0этому письму')}><p>“Run <span class="nw">ru-text</span> on this letter.” The full check, against every rule: each finding has its rule and the number of the rule. The text itself does not change.</p></Row>
-        <Row name={said('Оцени текст от\u00A00 до\u00A010')}><p>“Score the text from 0 to 10.” A score on each of five scales, and remarks, each with a quotation from the text.</p></Row>
+        <Row name={said('Вычитай этот текст')}><PicBack kind="edit" /><p>“Proofread this text.” The corrected text and a list of edits with explanations. Ask for the number of a rule if you need it.</p></Row>
+        <Row name={said('Прогони ru-text по\u00A0этому письму')}><PicBack kind="check" /><p>“Run <span class="nw">ru-text</span> on this letter.” Findings under every rule, each with the number of its rule. The text itself does not change.</p></Row>
+        <Row name={said('Оцени текст от\u00A00 до\u00A010')}><PicBack kind="score" /><p>“Score the text from 0 to 10.” A score on each of five scales, and remarks with quotations.</p></Row>
       </Rows>
       <p>If the AI does not recognise the second or the third request, ask it to install <span class="nw">ru-check</span> (the check) and <span class="nw">ru-score</span> (the score) as well.</p>
     </div>
@@ -105,6 +106,8 @@ const SKILLS = [
       </Row>
       <Row id="nbsp" name="Will it put in non-breaking spaces?">
         <p>Not in a chat: there the full check only lists where they are needed, under <Ru t={'Не\u00A0проверено'} en="Not verified" />. In a file they may appear if you have asked for the file itself to be edited. If you do not want them, say <Ru t="без неразрывных пробелов" en="without non-breaking spaces" />.</p>
+        <p>The server sets non-breaking spaces exactly: it is a program and sees every character. But your AI retypes the answer in the chat, and the spaces may be lost. Check in an editor that shows hidden characters.</p>
+        <Go page="connect" />
       </Row>
       <Row id="word" name="What if I have a Word file or a long text?">
         <p>Your AI will open the file if it can. If it cannot, paste the text into the chat and carry the edits over yourself. Hand over a long text in parts, chapter by chapter for example: every AI has a length limit of its own.</p>

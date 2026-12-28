@@ -1,0 +1,7 @@
+---
+// A count as bricks, one for each. `of`: the longest row beside it, so that two rows are of one scale. The number itself is a word of the page.
+import Pic from './Pic.astro';
+interface Props { n: number; of: number; red?: boolean }
+const { n, of, red = false } = Astro.props;
+---
+<Pic box={`0 0 ${of * 32 - 8} 24`}><path class={red ? 'p-red' : 'p-soft'} d={Array.from({ length: n }, (_, i) => `M${i * 32} 0h24v24h-24Z`).join('')} /></Pic>

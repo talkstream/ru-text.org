@@ -4,7 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ACCENT } from './census';
 
-const INNER = ['how/', 'rules/', 'about/', 'ai-text/', 'russia/', 'security/', 'roadmap/', 'support/', 'changelog/', 'privacy/', 'terms/'];
+const INNER = ['how/', 'rules/', 'about/', 'ai-text/', 'russia/', 'security/', 'roadmap/', 'support/', 'new/', 'changelog/', 'privacy/', 'terms/'];
 const WAYS = ['chatgpt', 'claude', 'chat', 'agent'] as const;
 const CTA = '.site-header a.connect';
 const go = async (page: Page, path: string) => { await page.goto(`/${path}`); await page.evaluate(() => document.fonts.ready); };
@@ -290,7 +290,7 @@ test('under a heading alone the text starts 24 px below, on every page; on a com
   let seen = 0;
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/']) {
+    for (const path of ['install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/']) {
       await go(page, path);
       const gaps = await page.locator('main .sec__head').evaluateAll((hs, aside) => hs.flatMap((h) => {
         const next = h.nextElementSibling;
@@ -309,7 +309,7 @@ test('under a heading alone the text starts 24 px below, on every page; on a com
 test('on a phone the next thing under a heading starts 24 px below when it is text, and 48 when it is a list, a table or a button', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   let seen = 0;
-  for (const path of ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'b2b/', 'security/', 'about/', 'support/', 'changelog/', 'roadmap/', 'privacy/', 'terms/', '404.html', 'dashboard/']) {
+  for (const path of ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'b2b/', 'security/', 'about/', 'support/', 'new/', 'changelog/', 'roadmap/', 'privacy/', 'terms/', '404.html', 'dashboard/']) {
     await go(page, path);
     const gaps = await page.locator('main .sec__head').evaluateAll((heads) => heads.map((h) => {
       const sec = h.parentElement!;

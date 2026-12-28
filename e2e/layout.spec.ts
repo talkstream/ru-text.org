@@ -4,7 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { INSTALL_ANCHORS } from '../src/lib/anchors';
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
+const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
 /** Both versions of the site: the laws of a page do not know its language. */
 const BOTH = [...RU, ...RU.map((p) => `en/${p}`)];
 const open = async (page: Page, path: string) => {
@@ -252,7 +252,7 @@ test('a caption and a small heading stand nearer to their own words than to the 
       const got = await page.evaluate((phone) => {
         const letters = (window as unknown as { letters: Letters }).letters;
         const shown = (e: Element) => e.getClientRects().length > 0 && !e.closest('table');
-        const box = (e: Element) => e.matches('.codebox, table, .btn');
+        const box = (e: Element) => e.matches('.codebox, table, .btn, .pic'); // a drawing has no letters either: its edge is measured
         const before = (e: Element): Element | null => { let at: Element | null = e; while (at && !at.previousElementSibling) at = at.parentElement?.closest('.fold__body, main') === at.parentElement ? null : at.parentElement; return at?.previousElementSibling ?? null; };
         const names = [...document.querySelectorAll(phone ? '.fold__body > .h3, .pair dt' : '.fold__body > .h3')].filter(shown);
         return names.flatMap((n) => {

@@ -4,6 +4,7 @@ import Fold from '../components/Fold.astro';
 import Go from '../components/Go.astro';
 import Name from '../components/Name.astro';
 import Row from '../components/Row.astro';
+import Page from '../components/Page.astro';
 import Rows from '../components/Rows.astro';
 import Sec from '../components/Sec.astro';
 import { readFileSync } from 'node:fs';
@@ -35,6 +36,7 @@ const lists: readonly (readonly Version[])[] = [main, service];
   <Sec id="h-changelog" heading={title('changelog', 'ru')} level={1}>
     <Fragment slot="lead">Новый выпуск может поправить тот&nbsp;же текст иначе. Где&nbsp;правки прежние, это отмечено.</Fragment>
     <div class="tight">
+      <p>Главное от&nbsp;2.0 до&nbsp;3.0 с&nbsp;примерами&nbsp;— на&nbsp;странице <Page slug="new" />.</p>
       <Go to={RELEASE_FEED} text="Лента новых выпусков, RSS" />
       <Go to={`${REPO}/releases`} text={'Все выпуски на\u00A0GitHub'} />
       <Go to={repoFile('CHANGELOG.md')} text={'Полные записи, по-английски'} />

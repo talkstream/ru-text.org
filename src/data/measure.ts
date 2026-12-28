@@ -33,6 +33,15 @@ export const COMPARED = {
   extra: { with: 30, without: 14, harmful: { with: 10, without: 2 } },
 } as const;
 
+/** Meaning lost in an edit: the full check of 2.12.2 and of 3.0.0 on 24 texts, one answer a text. `lost`: how many times three model judges marked it, `found`: remarks
+ * in all. Source: CHANGELOG.md of the plugin, 3.0.0, «What changes in your edits» (tests/measure.test.mjs reads the sentence). `harmful`: of them, those the judges
+ * found to do harm; measured on 26.12.2026. The build of 3.0 is of the day before. */
+export const MEANING = {
+  on: '2026-12-26', texts: 24, judges: 3,
+  was: { version: '2.12.2', lost: 21, found: 181, harmful: 17 },
+  now: { version: '3.0.0', lost: 7, found: 154, harmful: 19 },
+} as const;
+
 const line = (version: string) => version.split('.').slice(0, 2).join('.');
 /** The numbers belong to the release the site tells people to install: at 3.0 a run and a comparison of 2.12 are the past, and a release build
  * stops until the ones of that release stand here. */

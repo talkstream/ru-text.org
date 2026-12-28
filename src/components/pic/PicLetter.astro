@@ -1,0 +1,15 @@
+---
+// A letter as it is on the page, a bar for every word and as long as the word: 8 units a letter. The words of `mark` at the head of a paragraph are red,
+// and the rest of such a letter is pale: it is what was.
+// The bars are the words of the recorded answer (data/answer.json): nothing here is drawn by hand.
+import Pic from './Pic.astro';
+import { barsOf, COLUMNS } from '../../lib/letter-bars';
+interface Props { letter: readonly string[]; mark?: string; /** Lines of the sheet: two letters are of one scale. */ lines: number }
+const { letter, mark, lines } = Astro.props;
+const bars = barsOf(letter, mark);
+const path = (red: boolean) => bars.filter((b) => b.red === red).map((b) => `M${b.x * 8} ${b.line * 24}h${b.long * 8}v8h-${b.long * 8}Z`).join('');
+---
+<Pic box={`0 0 ${COLUMNS * 8 + 16} ${lines * 24 - 16}`}>
+  <path class={mark && 'p-soft'} d={path(false)} />
+  {mark && <path class="p-red" d={path(true)} />}
+</Pic>

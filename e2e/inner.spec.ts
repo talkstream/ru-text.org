@@ -17,7 +17,7 @@ import { title, type Slug } from '../src/lib/pages';
 import { updatedDate } from '../src/lib/seo';
 import { LEAD, LEGENDS, LOCAL, MARKS, PLATFORMS, RUSSIA_APPROVED } from '../src/data/russia';
 
-const RU = ['install', 'how', 'rules', 'ai-text', 'russia', 'about', 'roadmap', 'changelog', 'privacy', 'terms', 'security', 'support'] as const;
+const RU = ['install', 'connect', 'how', 'rules', 'ai-text', 'russia', 'law', 'about', 'roadmap', 'new', 'changelog', 'privacy', 'terms', 'security', 'support'] as const;
 const EN_ALL = [...RU, 'b2b'] as const;
 /** The platforms of /install/ are folded (step 4.8): what is inside is measured open, or a check would pass over most of the page. */
 const unfold = (page: Page) => page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('main details').forEach((d) => { d.open = true; }));
@@ -60,7 +60,7 @@ for (const slug of RU) {
         expect(strayRed(await accentCensus(page, ACCENT[scheme]), slug === 'roadmap' ? ROADMAP_MARKS : [])).toEqual([]);
         // /install/ has a main action, the red button of the chosen way; the pages that explain, and /security/, end with the way to it.
         const ends = ENDS.includes(`${slug}/`);
-        await expect(page.locator('.btn--primary:visible')).toHaveCount(slug === 'install' || ends ? 1 : 0);
+        await expect(page.locator('.btn--primary:visible')).toHaveCount(slug === 'install' || slug === 'connect' || ends ? 1 : 0);
       });
     }
   }
@@ -519,7 +519,7 @@ test('/how/: where it errs is said, in a line that opens; both skills of the sec
 test('/security/: where the text goes stands first, then what is allowed, with the caution about foreign texts; then how to report; the tools are folded', async ({ page }) => {
   await page.goto('/security/');
   await expect(page.locator('main h2')).toHaveText(['Куда уходит ваш текст', 'Что разрешено на\u00A0вашем компьютере', 'Как сообщить об\u00A0уязвимости', 'Попробуйте на\u00A0своём тексте']);
-  await expect(page.locator('main .lead').first()).toContainText('автору ru-text он не приходит');
+  await expect(page.locator('main .lead').first()).toContainText('правила его автору ru-text не отправляют');
   // The caution about foreign texts is no permission: it stands under the two.
   const machine = page.locator('section[aria-labelledby="machine"] .stack').first();
   await expect(machine.locator('> .rows dt')).toHaveText(['Читать', 'Менять ваш файл']);
@@ -559,7 +559,7 @@ test('/support/: the mail stands first, and the page says once that GitHub is op
 for (const width of [320, 360, 375, 390]) {
   test(`no word of a table cell and no address of mail is broken across lines at ${width} on /install/, /how/, /changelog/, /support/, /security/, /privacy/, /russia/`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const slug of ['install', 'how', 'changelog', 'support', 'security', 'privacy', 'russia']) {
+    for (const slug of ['install', 'how', 'new', 'changelog', 'support', 'security', 'privacy', 'russia']) {
       await page.goto(`/${slug}/`);
       await unfold(page);
       await page.evaluate(() => document.fonts.ready);
@@ -630,7 +630,7 @@ for (const width of [320, 344, 360, 375, 390, 400, 414, 428, 440, 456, 470, 500,
 for (const width of [390, 1440]) {
   test(`the h1 of every inner page is larger than its first h2, at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const slug of ['install', 'how', 'rules', 'ai-text', 'russia', 'about', 'roadmap', 'changelog', 'privacy', 'terms']) {
+    for (const slug of ['install', 'how', 'rules', 'ai-text', 'russia', 'about', 'roadmap', 'new', 'changelog', 'privacy', 'terms']) {
       await page.goto(`/${slug}/`);
       const [h1, h2] = await page.evaluate(() => {
         const size = (e: Element | null) => (e ? parseFloat(getComputedStyle(e).fontSize) : 0);
@@ -709,5 +709,6 @@ test('robots.txt, sitemap.xml and llms.txt are served, with the absolute address
   const llms = await (await request.get('/llms.txt')).text();
   expect(llms.startsWith('# ru-text\n')).toBe(true);
   expect(llms).toContain('(https://ru-text.org/en/install/)');
+  expect(llms).toContain('(https://ru-text.org/en/connect/)');
   expect(llms).toContain('Установи навык https://github.com/talkstream/ru-text глобально');
 });

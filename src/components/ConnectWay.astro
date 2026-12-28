@@ -1,0 +1,19 @@
+---
+// One program of /connect/: a line that opens (Fold.astro), the steps, how to switch it off, then where it is written and when it was read.
+import Fold from './Fold.astro';
+import { CONNECT, READ_ON, type Connect } from '../data/connect';
+import { hostOf, ruDate } from '../lib/format';
+import { OUTSIDE } from '../lib/links';
+import { localeOf } from '../lib/locale';
+import { longDate } from '../lib/roadmap';
+interface Props { id: Connect['id']; name: string; way: string }
+const { id, name, way } = Astro.props;
+const { sources } = CONNECT[id];
+const en = localeOf(Astro.currentLocale) === 'en';
+// The second page of one host is named with its section, so two links never read alike and both read as addresses.
+const source = (u: string, i: number) => sources.slice(0, i).some((v) => hostOf(v) === hostOf(u)) ? `${hostOf(u)}/${new URL(u).pathname.split('/')[1]}` : hostOf(u);
+---
+<Fold id={id} name={name} way={way}>
+  <slot />
+  <p class="label">{en ? 'Source' : 'Источник'}{sources.length > 1 && (en ? 's' : 'и')}: {sources.map((u, i) => <>{i ? ', ' : ''}<a href={u} {...OUTSIDE}>{source(u, i)}</a></>)}. <span class="nw">{en ? <>As of {longDate(READ_ON, 'en')}.</> : <>Данные на&nbsp;{ruDate(READ_ON)}&nbsp;года.</>}</span></p>
+</Fold>

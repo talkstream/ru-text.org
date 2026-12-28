@@ -1,0 +1,65 @@
+---
+// The fines, one square for 1 000 roubles: bold for the least of the range, pale up to the most. The numbers are FINES of src/data/law.ts; the squares are laid
+// from the ground up, so that four sums are compared by their height and their breadth at once.
+import Pic from './Pic.astro';
+import { FINES, fineText, type Fine } from '../../data/law';
+import type { Locale } from '../../lib/pages';
+interface Props { locale: Locale; names: Record<'signs' | 'ads' | 'trader' | 'small', string> }
+const { locale, names } = Astro.props;
+const SQUARE = 1000;
+const STEP = 8;
+/** The broader heap of the largest sum still fits half of a phone. */
+const broad = (most: number) => (most > 100 ? 25 : most > 1 ? 5 : 1);
+/** Rows of squares from the ground up: a row is a thick dashed line, and a dash is a square. */
+function heap(count: number, cols: number, high: number) {
+  let d = '';
+  for (let row = 0; row * cols < count; row++) d += `M0 ${high - row * STEP - 3.5}H${Math.min(count - row * cols, cols) * STEP - (count % 1 ? 1 : 0)}`;
+  return d;
+}
+const drawn = ([least, most]: Fine) => {
+  const [bold, all] = [least / SQUARE, most / SQUARE];
+  const cols = broad(all);
+  const high = Math.ceil(all / cols) * STEP;
+  return { cols, high, all: heap(all, cols, high), bold: heap(bold, cols, high) };
+};
+---
+<ul class="fines">
+  {(['signs', 'ads'] as const).flatMap((where) => (['trader', 'small'] as const).map((who) => {
+    const f = drawn(FINES[where][who]);
+    return (
+      <li>
+        <Pic box={`0 0 ${f.cols * STEP} ${f.high}`} class={`heap heap--${f.cols}`}>
+          <path class="heap__most" d={f.all} />
+          <path class={where === 'ads' && who === 'small' ? 'heap__red' : undefined} d={f.bold} />
+        </Pic>
+        <p class="label">{names[where]}</p>
+        <p class="title">{names[who]}</p>
+        <p>{fineText(FINES[where][who], locale)}</p>
+      </li>
+    );
+  }))}
+</ul>
+
+<style>
+  /* The longest sum keeps to one line on a phone 390 wide. One square is one size in all four heaps: 5 px on the narrowest phone, 6 up to a computer, 8 on it. */
+  .fines { --square: 6px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); column-gap: var(--gutter); }
+  /* The picture and its three lines share their rows with the neighbour: a sum that breaks in two never lifts a heap off the ground. */
+  .fines li { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-items: start; }
+  .fines li:nth-child(-n + 2) { padding-bottom: var(--space-step-2); }
+  .fines :global(.pic) { align-self: end; margin-bottom: var(--space-step-1); fill: none; stroke: var(--fg); stroke-width: 7; stroke-dasharray: 7 1; }
+  .fines :global(.heap--1) { width: var(--square); }
+  .fines :global(.heap--5) { width: calc(5 * var(--square)); }
+  .fines :global(.heap--25) { width: calc(25 * var(--square)); }
+  .heap__most { stroke: var(--rule); }
+  .heap__red { stroke: var(--accent); }
+  /* On the narrowest phones one under another: a sum does not break in two. */
+  @media (max-width: 374px) {
+    .fines { --square: 5px; grid-template-columns: minmax(0, 1fr); }
+    .fines li:nth-child(-n + 3) { padding-bottom: var(--space-step-2); }
+  }
+  @media (min-width: 768px) {
+    .fines { grid-template-columns: repeat(3, minmax(0, 3fr)) minmax(0, 4fr); }
+    .fines li:nth-child(-n + 2) { padding-bottom: 0; }
+  }
+  @media (min-width: 1120px) { .fines { --square: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

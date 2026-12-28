@@ -13,6 +13,7 @@ import { requireDoc } from '../../lib/plugin-docs';
 import { pieceId } from '../../lib/plugin-md';
 import { SEO, title } from '../../lib/pages';
 import { repoFile } from '../../lib/site';
+import { href } from '../../lib/url';
 
 const seo = SEO.security.en;
 // The file draws the way through the menu of GitHub with an arrow, and on this site an arrow is a link. The build stops when the file says it otherwise.
@@ -25,7 +26,7 @@ const block = report.replace(WAY, '(the Security tab, the “Report a vulnerabil
 ---
 <Base title={seo.title} locale="en" path="security/" description={seo.description}>
   <Sec id="h-security" heading={title('security', 'en')} level={1}>
-    <Fragment slot="lead">Your AI reads your text; it does not reach the author of <span class="nw">ru-text</span>. Below: what the rules may do on your computer and how to report a vulnerability.</Fragment>
+    <Fragment slot="lead">Your AI reads your text; the rules do not send it to the author of <span class="nw">ru-text</span>. Below: what the rules may do on your computer and how to report a vulnerability.</Fragment>
   </Sec>
 
   <Sec id="data" heading="Where your text goes" layout="aside">
@@ -33,6 +34,7 @@ const block = report.replace(WAY, '(the Security tab, the “Report a vulnerabil
       <p>To the same place as without <span class="nw">ru-text</span>: to ChatGPT, Claude, Alice (Yandex’s assistant) or another AI you use. What happens to it after that is decided by the settings of that AI and the terms of its provider.</p>
       <div class="tight">
         <p>The rules themselves are text files. They contain no program, do not go online and send nothing to the author. The skill has no server and no accounts of its own.</p>
+        <p>If you have connected the <a href={href('/en/connect/')}><span class="nw">ru-text</span> server</a>, the text reaches us too. The details are in the <a href={href('/en/service/privacy/')}>policy of the service</a>.</p>
         <Go page="privacy" />
       </div>
     </div>

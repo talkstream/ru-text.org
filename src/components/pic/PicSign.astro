@@ -1,0 +1,20 @@
+---
+// A sign over a door. `lit`: it may hang there; without it the sign has gone out. The caret of the mark stands at the line to look at.
+import Pic from './Pic.astro';
+interface Line { readonly text: string; readonly size?: number }
+interface Props { lines: readonly Line[]; lit?: boolean; caret?: boolean; label: string }
+const { lines, lit = false, caret = false, label } = Astro.props;
+const SIZE = 24;
+// The baselines: one line in the middle of the board, two at even distances from its edges.
+const at = lines.length === 1 ? [56] : [40, 72];
+---
+<Pic box="0 0 256 96" label={label}>
+  <path class={lit ? undefined : 'p-line'} d="M0 0H256V96H0Z" />
+  {caret && <path class="p-red" d="M16 20H24V44H16Z" />}
+  {lines.map((l, i) => <text class={lit ? 'p-paper' : 'sign__out'} x="32" y={at[i]} font-size={l.size ?? SIZE}>{l.text}</text>)}
+</Pic>
+
+<style is:global>
+  /* Small words on the pale board: the fainter ink is under 4.5 to 1 there. */
+  .pic .sign__out { fill: var(--fg-soft); }
+</style>

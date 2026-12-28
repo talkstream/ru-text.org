@@ -10,7 +10,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 test.use({ reducedMotion: 'no-preference', colorScheme: 'light', viewport: { width: 1440, height: 900 } });
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/', 'dashboard/', '404.html'];
+const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/', 'dashboard/', '404.html'];
 const CURVE = 'cubic-bezier(0.2, 0, 0, 1)';
 const WAYS = ['chatgpt', 'claude', 'chat', 'agent', 'other'];
 const go = async (page: Page, path: string) => { await page.goto(`/${path}`); await page.evaluate(() => document.fonts.ready); };

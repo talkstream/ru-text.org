@@ -11,8 +11,15 @@ export const TALLY_ADDRESS = 'https://go.ru-text.org/n';
 export const tallyAddress = (site: URL | undefined, env: Record<string, string | undefined>): string | undefined =>
   (isProduction(site, env) && env.SITE_SHOW !== '1' ? TALLY_ADDRESS : undefined);
 
-/** The connections a page may open: the counter, or none at all. */
-export const connectSrc = (address?: string): `connect-src ${string}` => `connect-src ${address ?? "'none'"}`;
+/**
+ * What no page of the site does, said to the browser (astro.config.mjs): a form or a picture carries a text away as well as a script does, and `connect-src`
+ * knows nothing of them.
+ */
+export const NEVER = ["default-src 'self'", "form-action 'none'", "img-src 'self'", "media-src 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'none'"] as const;
+
+/** The connections a page may open: the counter or none at all. */
+export const connectSrc = (...addresses: readonly (string | undefined)[]): `connect-src ${string}` =>
+  `connect-src ${addresses.filter((a) => a !== undefined).join(' ') || "'none'"}`;
 
 /** What the contract calls a page: `path` is the one of Base.astro. A page the contract does not name is not counted. */
 export function tallyPage(path: string, indexable: boolean): string | undefined {

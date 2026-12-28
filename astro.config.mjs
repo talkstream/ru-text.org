@@ -4,6 +4,7 @@ import { PENDING } from './src/data/pending.ts';
 import { LOCAL, PLATFORMS } from './src/data/russia.ts';
 import { assertReleasable } from './src/lib/pending.ts';
 import { rowProblems, siteProblems } from './src/lib/russia.ts';
+import { NEVER } from './src/lib/tally.ts';
 
 // The deployment base moves the whole site: on a *.github.io address it is the repository path,
 // on ru-text.org it is '/'. A base without its address would write wrong canonical URLs, so
@@ -58,7 +59,7 @@ export default defineConfig({
   },
   // Static host: the policy is written into a <meta> tag with hashes of processed scripts and
   // styles. Only processed <script> is hashed: never write is:inline or style="" on a page.
-  security: { csp: true },
+  security: { csp: { directives: [...NEVER] } },
   // Shiki writes inline styles, which the hash policy would block; code blocks are plain <pre>.
   markdown: { syntaxHighlight: false },
   vite: { build: { assetsInlineLimit: preview ? 0 : undefined } },

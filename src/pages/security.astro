@@ -11,6 +11,7 @@ import { requireDoc } from '../lib/plugin-docs';
 import { pieceId } from '../lib/plugin-md';
 import { SEO, title } from '../lib/pages';
 import { repoFile } from '../lib/site';
+import { href } from '../lib/url';
 
 const seo = SEO.security.ru;
 // SECURITY.md is in English with a Russian block at the end; the Russian page shows that block as the file has it, but for one place: the file
@@ -22,7 +23,7 @@ const block = doc.rendered.html.replace(WAY, '(раздел Security, кнопк
 ---
 <Base title={seo.title} locale="ru" path="security/" description={seo.description}>
   <Sec id="h-security" heading={title('security', 'ru')} level={1}>
-    <Fragment slot="lead">Ваш текст читает ваш ИИ, автору <span class="nw">ru-text</span> он не&nbsp;приходит. Ниже&nbsp;— что правилам разрешено на&nbsp;вашем компьютере и&nbsp;как сообщить об&nbsp;уязвимости.</Fragment>
+    <Fragment slot="lead">Ваш текст читает ваш ИИ, правила его автору <span class="nw">ru-text</span> не&nbsp;отправляют. Ниже&nbsp;— что правилам разрешено на&nbsp;вашем компьютере и&nbsp;как сообщить об&nbsp;уязвимости.</Fragment>
   </Sec>
 
   <Sec id="data" heading="Куда уходит ваш текст" layout="aside">
@@ -30,6 +31,7 @@ const block = doc.rendered.html.replace(WAY, '(раздел Security, кнопк
       <p>Туда&nbsp;же, куда и&nbsp;без <span class="nw">ru-text</span>: в&nbsp;ChatGPT, Claude, «Алису» или другой ИИ, в&nbsp;котором вы&nbsp;работаете. Что будет с&nbsp;ним дальше, решают настройки этого ИИ и&nbsp;условия его поставщика.</p>
       <div class="tight">
         <p>Сами правила&nbsp;— текстовые файлы. Программы в&nbsp;них нет, в&nbsp;сеть они не&nbsp;ходят и&nbsp;автору ничего не&nbsp;отправляют. Своего сервера и&nbsp;учётных записей у&nbsp;навыка нет.</p>
+        <p>Если вы&nbsp;подключили <a href={href('/connect/')}>сервер <span class="nw">ru-text</span></a>, текст приходит и&nbsp;к&nbsp;нам. Как мы с&nbsp;ним обращаемся, сказано в&nbsp;<a href={href('/service/privacy/')}>политике сервиса</a>.</p>
         <Go page="privacy" />
       </div>
     </div>

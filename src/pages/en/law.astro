@@ -1,0 +1,170 @@
+---
+// The law on the Russian language, in English (src/pages/law.astro). The facts, the days and the nine words are those of src/data/law.ts.
+import Base from '../../layouts/Base.astro';
+import End from '../../components/End.astro';
+import Go from '../../components/Go.astro';
+import Pending from '../../components/Pending.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Sec from '../../components/Sec.astro';
+import PicFines from '../../components/pic/PicFines.astro';
+import PicLoans from '../../components/pic/PicLoans.astro';
+import PicSigns from '../../components/pic/PicSigns.astro';
+import PicStreet from '../../components/pic/PicStreet.astro';
+import { DICTIONARY_OF, DUTY, FACTS, FINES, fineText, LAW_APPROVED, LOANS, READ_ON } from '../../data/law';
+import { longDate } from '../../lib/roadmap';
+import { href } from '../../lib/url';
+import { SEO, title } from '../../lib/pages';
+
+const EN: Record<string, readonly [string, string?]> = {
+  блог: ['blog'],
+  нетворкинг: ['networking'],
+  кешбэк: ['cashback', 'part of the money back'],
+  шопинг: ['shopping', 'purchases'],
+  лайфхак: ['life hack', 'a useful trick'],
+  свайп: ['swipe', 'a brush of the finger'],
+  хайп: ['hype', 'a stir'],
+  донат: ['donation', 'a gift of money'],
+  окей: ['okay', 'good'],
+};
+const seo = SEO.law.en;
+---
+<Base title={seo.title} description={seo.description} locale="en" path="law/" indexable={LAW_APPROVED}>
+  <Sec id="h-law" heading={title('law', 'en')} level={1}>
+    <Fragment slot="lead">Since 1 March 2026, signs, notices and websites for customers in Russia must be in Russian. A foreign text may stay beside the Russian one.</Fragment>
+    <PicStreet label="A shop sign with a Russian name above Beauty Studio, a price in the window, a notice on the door and a website on a phone" />
+    <ul class="rows rows--three answers">
+      <li>
+        <p class="title">Who it is for</p>
+        <p>Everyone who sells goods and services to people in Russia: shops, cafés, salons, clinics.</p>
+      </li>
+      <li>
+        <p class="title">What to do</p>
+        <p>Add a Russian text: first, in the same typeface, colour and size. A registered trademark needs no translation.</p>
+      </li>
+      <li>
+        <p class="title">What you risk</p>
+        <p>First you are asked to put the sign right; if you do not, a court orders it. The fine for a sign or a website: up to {fineText([FINES.signs.trader[1]], 'en')} for a sole trader, up to {fineText([FINES.signs.small[1]], 'en')} for a small company. For an advertisement: up to {fineText([FINES.ads.trader[1]], 'en')} for a sole trader, up to {fineText([FINES.ads.small[1]], 'en')} for a small company. <a href="#h-fines">All&nbsp;the&nbsp;sums</a></p>
+      </li>
+    </ul>
+    {!LAW_APPROVED && <p><Pending text="the page waits for approval" /></p>}
+  </Sec>
+
+  <Sec id="h-signs" heading="Signs, notices, websites" layout="aside">
+    <Rows>
+      <Row name="This is allowed">
+        <PicSigns
+          may={true}
+          labels={['A sign: the Russian for “beauty studio”, and Beauty Studio under it', 'A sign: an invented name in Latin letters with the ® mark']}
+          notes={[
+            'Russian first, the foreign text beside it: the same meaning, typeface, colour and size.',
+            'A registered trademark, your own or one you use under a contract, needs no translation.',
+          ]}
+        />
+        <p>A company may also keep its foreign name from the state register of companies. But that is the name of the firm itself: the name of its café needs a translation. A sole trader has no such name.</p>
+      </Row>
+      <Row name="This is not">
+        <PicSigns
+          may={false}
+          labels={['A sign: Beauty Studio alone', 'A sign: the English name spelt in Russian letters, and Beauty Studio under it', 'A sign: Beauty Studio in large letters, and the Russian for it in small ones under it']}
+          notes={[
+            'The name is not registered, and there is no translation.',
+            'Russian letters, but no translation: they spell “Beauty Studio”. Rospotrebnadzor’s own example.',
+            'Two mistakes here: the Russian text comes second, and it is smaller. One is enough.',
+          ]}
+        />
+      </Row>
+      <Row name="Notices">
+        <p>Open, Sale and Welcome on a door or in a window must be in Russian too: <span lang="ru">«Открыто»</span>, <span lang="ru">«Распродажа»</span>, <span lang="ru">«Добро пожаловать»</span>. The English word may stay in second place.</p>
+      </Row>
+      <Row name="Why websites too">
+        <p>Article 10.1 of the consumer protection law does not mention websites. The consumer watchdog, Rospotrebnadzor, treats a website as a public place and expects the same of it as of a sign.</p>
+      </Row>
+      <Row name="Price, contents, terms">
+        <p>Facts about goods and services must be in Russian under article 8 of the same law. That was already so before March 2026.</p>
+      </Row>
+      <Row name="Where it says so">
+        <Go to={FACTS.article.url} text="Consumer protection law, article 10.1 (in Russian)" />
+        <Go to={FACTS.consumer.url} text="Rospotrebnadzor’s explanation (in Russian)" />
+      </Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="h-ads" heading="Advertising" layout="aside">
+    <Rows>
+      <Row name="What counts as advertising">
+        <p>A sign with a name is not advertising: Rospotrebnadzor watches it. A leaflet, a banner, a paid entry on a map is: the antimonopoly service, FAS, watches it.</p>
+      </Row>
+      <Row name="Foreign words with a translation beside them">
+        <p>The translation must be full and look the same as the foreign text. A registered trademark needs none.</p>
+      </Row>
+      <Row name="What is fined">
+        <p>The translation is required. The FAS guide says that no case is opened over its absence alone, but local offices may see it differently: in 2026 the one in Tyumen found such advertisements in breach and ordered a change. And if not everyone can understand the advertisement without a translation, a fine is possible.</p>
+      </Row>
+      <Row name="New borrowings">
+        <p>FAS does not count a new borrowing spelt in Russian letters as a foreign word. On a sign or a website it may have to go: Rospotrebnadzor is stricter and looks the word up in the dictionary.</p>
+      </Row>
+      <Row name="Where it says so">
+        <Go to={FACTS.ads.url} text="FAS explanation of 17 April 2026 (in Russian)" />
+        <Go to={FACTS.adsGuide.url} text="FAS guide, chapter VI (in Russian)" />
+        <Go to={FACTS.adsLocal.url} text="Decision of the Tyumen office, 2026 (in Russian)" />
+      </Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="h-fines" heading="What the fines are">
+    <PicFines locale="en" names={{ signs: 'Sign and website', ads: 'Advertising', trader: 'Sole trader', small: 'Small company' }} />
+    <div class="stack">
+      <p>One square is {fineText([1000], 'en')}, half a square {fineText([500], 'en')}. The bold ones show the smallest fine, all together the largest.</p>
+      <p>A small company is one listed as small or micro in the state register of small and medium businesses. Others pay twice as much: up to {fineText([FINES.signs.company[1]], 'en')} for a sign or a website, up to {fineText([FINES.ads.company[1]], 'en')} for an advertisement. The head of a company may be fined separately, as much as a sole trader. A first breach may end with a warning.</p>
+      <p>Rospotrebnadzor usually starts with a warning notice that asks for the sign to be put right. It takes those who do not do so to court. The court orders them to change the sign, tell customers about the judgment and pay the court fee: from {fineText([DUTY.trader], 'en')} for a sole trader, from {fineText([DUTY.company], 'en')} for a company.</p>
+      <div class="tight">
+        <Go to={FACTS.fineConsumer.url} text="Signs and websites: Administrative Code, article 14.8 (in Russian)" />
+        <Go to={FACTS.fineAds.url} text="Advertising: Administrative Code, article 14.3 (in Russian)" />
+        <Go to={FACTS.small.url} text="The fine of a small company: Administrative Code, article 4.1.2 (in Russian)" />
+        <Go to={FACTS.court.url} text="Rospotrebnadzor on warnings and lawsuits (in Russian)" />
+        <Go to={FACTS.duty.url} text="Court fees (in Russian)" />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="h-words" heading="Which borrowings may stay">
+    <Fragment slot="lead">For signs and websites the reference is the state Dictionary of Foreign Words. Of the nine words in Rospotrebnadzor’s guide it has two: <span lang="ru">блог</span> (blog) and <span lang="ru">нетворкинг</span> (networking).</Fragment>
+    <PicLoans label="An open dictionary with the Russian words for “blog” and “networking” on its pages; the other seven words lie under it" />
+    <table class="tbl tbl--stack">
+      <caption class="vh">Seven borrowings that are not in the dictionary</caption>
+      <thead><tr><th scope="col">Not in the dictionary</th><th scope="col">Instead</th></tr></thead>
+      <tbody>
+        {LOANS.filter((l) => !l.listed).map((l) => <tr><th scope="row"><span lang="ru">{l.word}</span> ({EN[l.word][0]})</th><td data-label="Instead"><span lang="ru">{l.instead}</span> ({EN[l.word][1]})</td></tr>)}
+      </tbody>
+    </table>
+    <div class="stack">
+      <p>The replacements are our suggestions. The dictionary is the file of <time datetime={DICTIONARY_OF}>{longDate(DICTIONARY_OF, 'en')}</time> from the site of the Russian Language Institute.</p>
+      <p>If a recent word is not in the dictionary, replace it: Rospotrebnadzor treats it as a breach. Old borrowings are not there either, but they may stay: the dictionary is short and leaves out words that came before the 18th century.</p>
+      <Go to={FACTS.guide.url} text="Rospotrebnadzor’s guide (in Russian)" />
+      <Go to={FACTS.dictionary.url} text="Dictionary of Foreign Words, PDF, 16 MB (in Russian)" />
+    </div>
+  </Sec>
+
+  <Sec id="h-check" heading="How to check your text" layout="aside">
+    <div class="stack">
+      <ol class="list">
+        <li>List everything in Latin letters and every recent borrowing.</li>
+        <li>Cross out registered trademarks. A company also crosses out its name from the state register.</li>
+        <li>Give the rest a Russian translation: first in order, in the same typeface, colour and size.</li>
+        <li>Look the recent words up in the dictionary. If a word is not there, take a Russian one. The <a href={href('/en/connect/')}><span class="nw">ru-text</span> server</a> can look them up: ask your AI <span lang="ru">«Проверь заимствования»</span> (“check the borrowings”).</li>
+      </ol>
+    </div>
+  </Sec>
+
+  <Sec id="h-state" heading="State bodies and the media" layout="aside">
+    <div class="stack">
+      <p>The law on the state language covers state bodies, the media, advertising and information for customers. It allows a foreign word when Russian has no common word for the same thing and the normative dictionaries list it.</p>
+      <Go to={FACTS.spheres.url} text="Where Russian is required: law 53-FZ, article 3 (in Russian)" />
+      <Go to={FACTS.state.url} text="Which words are allowed: law 53-FZ, article 1 (in Russian)" />
+      <p>The law and the explanations are retold as of <time datetime={READ_ON}>{longDate(READ_ON, 'en')}</time>. This is not legal advice.</p>
+    </div>
+  </Sec>
+
+  <End />
+</Base>

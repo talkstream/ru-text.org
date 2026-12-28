@@ -221,8 +221,8 @@ test('«Встроить в свой продукт»: licence, contract, models
   await expect(deal.locator('a[href="/how/#check"]')).toHaveCount(1);
   const text = `${await block.innerText()} ${await deal.innerText()}`.replace(/\s+/g, ' ');
   for (const re of [/MIT/, /бесплатн/i, /договор/, /YandexGPT/, /ГигаЧат/, /\d{1,2} декабря 2026/, /ваша модель/, /поставщик/, /ИНН/, /ОГРНИП/, /от\s?\d[\d\s]*\s?₽/, /Правила/]) expect(text).toMatch(re);
-  // The server and MCP come in 3.1: the page speaks of them in the future only.
-  expect(text).toMatch(/В версии 3\.1 появится сервер/);
+  // The server works since 27.12.2026, and the page leads to it.
+  expect(text).toMatch(/К серверу можно подключиться по адресу/);
   expect((await page.locator('main').innerText()).replace(/\s+/g, ' ')).toMatch(/2 рабочих дня/);
 });
 

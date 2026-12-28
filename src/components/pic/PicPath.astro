@@ -1,0 +1,22 @@
+---
+// The way of a text through the server: one line leaves the conversation, passes between the two bars of the server and comes out mended; the rest of the
+// conversation stays where it was, and nothing stays between the bars. The three names under it are the words of the page.
+import Pic from './Pic.astro';
+interface Props { label: string; names: readonly [string, string, string] }
+const { label, names } = Astro.props;
+---
+<div class="path">
+  <Pic box="0 0 448 136" label={label}>
+    <path class="p-ground" d="M0 40H448V96H0Z" />
+    <path class="p-line" d="M0 0H120V8H0ZM0 16H88V24H0ZM0 112H104V120H0ZM0 128H64V136H0Z" />
+    <path d="M168 16H280V40H168ZM168 96H280V120H168Z" />
+    <text data-nbsp-exempt="example" x="8" y="75" font-size="20">"текст" - это</text>
+    <text x="300" y="75" font-size="20">«текст»{'\u00A0'}<tspan class="p-red">—</tspan> это</text>
+  </Pic>
+  <ul>{names.map((n) => <li>{n}</li>)}</ul>
+</div>
+
+<style>
+  .path { display: grid; gap: var(--space-step-1); width: 100%; max-width: 560px; }
+  ul { display: grid; grid-template-columns: 168fr 132fr 148fr; font-weight: 600; }
+</style>

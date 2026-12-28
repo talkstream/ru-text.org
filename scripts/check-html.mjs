@@ -112,6 +112,9 @@ export function analyze(html) {
   // An entity escaped twice is read by a visitor as «&nbsp;»: a text of a component was written as markup.
   const shown = /&amp;(?:#\d+|#x[\da-f]+|[a-z]+);/i.exec(html);
   if (shown) problems.push(`an entity is shown as text: «${html.slice(Math.max(0, shown.index - 20), shown.index + shown[0].length)}»`);
+  // Without its ampersand an entity is a word on the page: a replacement by hand has once left «nbsp;» in the middle of a sentence.
+  const bare = /(?<![&\w])(?:nbsp|#8239|#160|laquo|raquo|mdash);/i.exec(html);
+  if (bare) problems.push(`a broken entity is shown as text: «${html.slice(Math.max(0, bare.index - 20), bare.index + bare[0].length)}»`);
   if (!csp) problems.push('no Content-Security-Policy <meta> (security.csp must be on for every page)');
   for (const { kind, body } of inline) {
     if (!csp.includes(sha(body))) problems.push(`inline <${kind}> ${sha(body)} is not in the page's CSP (it would be blocked)`);

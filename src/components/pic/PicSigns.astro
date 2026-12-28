@@ -1,0 +1,28 @@
+---
+// Signs with their words beside them: what may hang over a door (`may`) and what may not. The five boards are drawn once, for both languages: they are Russian
+// signs. The words come from the page, one `note` for each board, in the order of BOARDS.
+import PicSign from './PicSign.astro';
+interface Props { may: boolean; notes: readonly string[]; labels: readonly string[] }
+const { may, notes, labels } = Astro.props;
+const FOREIGN = 'Beauty Studio';
+const RUSSIAN = 'Студия красоты';
+/** Invented, from the first letters of the alphabet: a word that only names the service is seldom registered (Civil Code, article 1483). */
+const MARK = 'Abvgdella';
+const BOARDS = {
+  true: [[{ text: RUSSIAN }, { text: FOREIGN }], [{ text: `${MARK}\u00A0®` }]],
+  false: [[{ text: FOREIGN }], [{ text: 'Бьюти Студия' }, { text: FOREIGN }], [{ text: FOREIGN, size: 30 }, { text: RUSSIAN, size: 16 }]],
+} as const;
+const boards = BOARDS[`${may}`];
+if (boards.length !== notes.length || boards.length !== labels.length) throw new Error(`${boards.length} signs, ${notes.length} notes, ${labels.length} labels`);
+---
+<ul class="signs">
+  {boards.map((lines, i) => <li><PicSign lines={lines} lit={may} caret={may && i === 0} label={labels[i]} /><p set:html={notes[i]} /></li>)}
+</ul>
+
+<style>
+  .signs { display: grid; gap: var(--space-step-2); width: 100%; }
+  .signs:not(:last-child) { margin-bottom: var(--space-step-1); }
+  .signs li { display: grid; gap: var(--space-step-1) var(--gutter); }
+  .signs :global(.pic) { max-width: 256px; }
+  @media (min-width: 601px) { .signs li { grid-template-columns: 256px minmax(0, 1fr); align-items: center; } }
+</style>

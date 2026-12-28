@@ -116,7 +116,8 @@ export function checkAllPages(dist) {
     const r = checkDist(dist, page);
     for (const [name, value, limit] of r.rows) {
       const w = worst.get(name);
-      if (!w || value > w.value) worst.set(name, { value, limit, page });
+      // The nearest to its own limit: a page with a wider one must not hide another that is over the common one.
+      if (!w || value / limit > w.value / w.limit) worst.set(name, { value, limit, page });
     }
     if (page === 'index.html' || page === 'en/index.html') notes.push(`${page}: ${r.rows.map(([n, v]) => `${n} ${v}`).join('; ')}`);
   }

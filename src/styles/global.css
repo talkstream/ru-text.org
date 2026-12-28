@@ -86,6 +86,8 @@ main .lead { max-width: var(--measure-lead); text-wrap: balance; }
 .label { font: var(--type-label-md-weight) var(--type-label-md-size) / var(--type-label-md-line) var(--ff); color: var(--fg-soft); }
 .label code { font-size: inherit; }
 main p.label { max-width: 56ch; }
+/* «Что нового в версии 3.0» of the home page: a small line for whoever has been here before. */
+.news { font-size: var(--type-label-md-size); line-height: var(--type-label-md-line); }
 .nw { white-space: nowrap; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -230,7 +232,7 @@ main > :last-child { padding-bottom: 0; }
 .sec__head, .stack { display: flex; flex-direction: column; gap: var(--space-step-2); }
 .tight { display: grid; gap: var(--space-step-1); }
 /* Under a heading alone the text starts 24 below, as a lead does; 48 stays between blocks. */
-.sec__head:has(> :is(h1, h2):only-child) + :is(.ex, :is(.stack, .prose, .tight):is(:has(> p:first-child), :has(> .prose:first-child > p:first-child))) { margin-top: calc(var(--space-step-2) - var(--space-step-3)); }
+.sec__head:is(:has(> :is(h1, h2):only-child), :has(> .tight:only-child)) + :is(.ex, :is(.stack, .prose, .tight):is(:has(> p:first-child), :has(> .prose:first-child > p:first-child))) { margin-top: calc(var(--space-step-2) - var(--space-step-3)); }
 .end { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-step-2); }
 .pending { display: inline-block; padding-inline: var(--space-step-1); border: 1px dashed var(--fg-soft); color: var(--fg-soft); font: var(--type-label-md-weight) var(--type-label-md-size) / 24px var(--ff); }
 @media (max-width: 600px) {

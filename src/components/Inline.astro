@@ -1,7 +1,11 @@
 ---
-// A line of the roadmap's data: links, and the names that never break on their hyphen.
+// A line of the roadmap's data: links, and the names that never break on their hyphen. One address stands in both languages; a page of ours is taken in the
+// language of the page the line is on.
 import { outside } from '../lib/links';
+import { localeOf, pathIn } from '../lib/locale';
 import { pieces } from '../lib/roadmap';
 interface Props { text: string }
+const locale = localeOf(Astro.currentLocale);
+const to = (at: string) => (at.startsWith('/') ? pathIn(locale, at) : at);
 ---
-{pieces(Astro.props.text).map((p) => p.href ? <a href={p.href} {...outside(p.href)} class={p.nw ? 'nw' : undefined}>{p.text}</a> : p.nw ? <span class="nw">{p.text}</span> : p.text)}
+{pieces(Astro.props.text).map((p) => p.href ? <a href={to(p.href)} {...outside(p.href)} class={p.nw ? 'nw' : undefined}>{p.text}</a> : p.nw ? <span class="nw">{p.text}</span> : p.text)}

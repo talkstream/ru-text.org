@@ -1,0 +1,22 @@
+---
+// The sheet every drawing of the site is made on: bars of the mark on a grid of 8, filled, with the colours of the page, so a drawing lives in both themes.
+// With `label` it is a picture and says what it means; without it the words beside it have said that already, and a screen reader passes by.
+interface Props { box: string; label?: string; class?: string }
+const { box, label, class: name } = Astro.props;
+---
+<svg class:list={['pic', name]} viewBox={box} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false"><slot /></svg>
+
+<style is:global>
+  .pic { display: block; width: 100%; height: auto; fill: var(--fg); font-family: var(--ff); font-weight: 600; }
+  .pic .p-paper { fill: var(--bg); }
+  .pic .p-ground { fill: var(--bg-2); }
+  .pic .p-line { fill: var(--rule); }
+  .pic .p-soft { fill: var(--fg-faint); }
+  .pic .p-red { fill: var(--accent); }
+  /* Beside the heading and its lead from 1120, under them below it. */
+  .pic-side { max-width: 448px; }
+  @media (min-width: 1120px) {
+    .sec__head:has(+ .pic-side) { grid-column: 1 / span 7; }
+    .grid > .pic-side { grid-column: 8 / -1; align-self: center; justify-self: end; width: 100%; }
+  }
+</style>

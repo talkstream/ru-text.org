@@ -8,7 +8,7 @@ import { ACCENT, ENDS, ROADMAP_MARKS, accentCensus, strayRed } from './census';
 import { EXAMPLE } from '../src/data/example';
 import { INSTALL_ANCHORS } from '../src/lib/anchors';
 import { LINE, PHRASE } from '../src/lib/copy';
-import { FOOTER, MENU, NAV, ORDER, PAGES, THOUGHT, title } from '../src/lib/pages';
+import { FOOTER, MENU, NAV, PAGES, THOUGHT, inFooter, title } from '../src/lib/pages';
 
 const SLUGS = ['', ...PAGES.map((p) => p.slug)];
 const at = (slug: string) => `/en/${slug ? `${slug}/` : ''}`;
@@ -29,7 +29,7 @@ for (const slug of SLUGS) {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
       expect(strayRed(await accentCensus(page, ACCENT[scheme]), slug === 'roadmap' ? ROADMAP_MARKS : [])).toEqual([]);
-      const red = slug === '' || slug === 'b2b' ? 2 : slug === 'install' || slug === 'dashboard' || ENDS.includes(`${slug}/`) ? 1 : 0;
+      const red = slug === '' || slug === 'b2b' ? 2 : slug === 'install' || slug === 'connect' || slug === 'dashboard' || ENDS.includes(`${slug}/`) ? 1 : 0;
       await expect(page.locator('main .btn--primary:visible')).toHaveCount(red);
     });
   }
@@ -113,7 +113,7 @@ test('one name for a page: its h1, the menu, the footer; the thought of the site
   await page.goto('/en/');
   await page.locator('.nav-menu > summary').click();
   expect((await page.locator('.nav-menu__list a').allTextContents()).map(plain)).toEqual([...NAV.map((s) => title(s, 'en')), ...MENU.map((s) => title(s, 'en')), 'GitHub', 'Русский']);
-  expect((await page.locator('.site-footer__nav a').allTextContents()).map(plain)).toEqual(FOOTER.flatMap((g) => g.links.map((s) => (s === 'b2b' ? ORDER.en : title(s, 'en')))));
+  expect((await page.locator('.site-footer__nav a').allTextContents()).map(plain)).toEqual(FOOTER.flatMap((g) => g.links.map((s) => inFooter(s, 'en'))));
 });
 
 test('/en/: a press on a marked place shows its reason in English; the paragraph is Russian and says so', async ({ page }) => {

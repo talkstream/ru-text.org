@@ -107,6 +107,7 @@ ${i.phrase}
 - [Install, in English](${u('/en/install/')}): folder paths and commands, platform by platform, each with its source
 - [Установка, по-русски](${u('/install/')}): the same page in Russian
 - [ChatGPT plugin card](${i.chatgptCard}): installing in ChatGPT and Codex needs no sentence
+- [Connect the ru-text server](${u('/en/connect/')}): an MCP server without a neural network, for exact typography and dictionaries; how to connect it in each program
 
 ## How it works
 
@@ -129,6 +130,7 @@ ${i.phrase}
 
 ## Optional
 
+- [What is new in ru-text 3.0](${u('/en/new/')}): six changes from 2.0 to 3.0, each before and after
 - [Changelog](${u('/en/changelog/')})
 - [Privacy policy](${u('/en/privacy/')})
 - [Terms of use](${u('/en/terms/')})

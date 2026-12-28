@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import ButtonOut from '../components/ButtonOut.astro';
+import CodeBox from '../components/CodeBox.astro';
+import ConnectWay from '../components/ConnectWay.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import PicPath from '../components/pic/PicPath.astro';
+import { CLAUDE_ADD, COMMANDS, SERVER } from '../data/connect';
+import { OUTSIDE } from '../lib/links';
+import { SEO, title } from '../lib/pages';
+import { href } from '../lib/url';
+
+// The server of ru-text by a button (plan, step 10.1), accepted by the author on 28.12.2026. `live` in data/connect.ts says which programs were signed in by hand.
+const seo = SEO.connect.ru;
+const nl = (xs: readonly string[]) => xs.join('\n');
+---
+<Base title={seo.title} locale="ru" path="connect/" description={seo.description}>
+  <Sec id="h-connect" heading={title('connect', 'ru').replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>
+    <Fragment slot="lead">Сервер&nbsp;— это программа, которая проверяет русский текст без нейросети. Ваш&nbsp;ИИ отправляет ей текст и&nbsp;получает правки и&nbsp;замечания. Это бесплатно. Имя и&nbsp;почту сервер не&nbsp;спрашивает.</Fragment>
+    <div class="stack">
+      <p>Быстрее всего подключить Claude: кнопка откроет окно, где имя и&nbsp;адрес сервера уже вписаны.</p>
+      <p><ButtonOut to={CLAUDE_ADD} text={'Подключить к\u00A0Claude'} /></p>
+      <p>Для остальных программ понадобится адрес:</p>
+      <CodeBox text={SERVER} label="Скопировать адрес" />
+    </div>
+  </Sec>
+
+  <Sec id="h-which" heading="Сервер или навык">
+    <Rows layout="two">
+      <Row name="Навык">
+        <p>Правила, по&nbsp;которым текст правит ваш&nbsp;ИИ. С&nbsp;ними он разбирается в&nbsp;смысле, стиле, грамматике и&nbsp;живой речи. Ответ может меняться от&nbsp;раза к&nbsp;разу. Текст видит только ваш&nbsp;ИИ.</p>
+      </Row>
+      <Row name="Сервер">
+        <p>Программа без нейросети. Следит за&nbsp;знаками и&nbsp;словами: расставляет неразрывные пробелы и&nbsp;кавычки, меняет дефис на&nbsp;тире, перечисляет замечания, ищет заимствования в&nbsp;словарях. Орфографию и&nbsp;запятые не&nbsp;проверяет. Пока правила не&nbsp;изменились, на&nbsp;один и&nbsp;тот&nbsp;же текст ответ один. Текст приходит и&nbsp;к&nbsp;нам, но&nbsp;мы его не&nbsp;сохраняем.</p>
+      </Row>
+    </Rows>
+    <p>Можно поставить оба. Нужен один&nbsp;— <a href={href('/install/')}>начните с&nbsp;навыка</a>: правил в&nbsp;нём больше.</p>
+  </Sec>
+
+  <Sec id="h-ways" heading="Как подключить">
+    <div>
+      <ConnectWay id="claude" name="Claude" way={'по\u00A0кнопке'}>
+        <ol class="list">
+          <li>Нажмите <a href={CLAUDE_ADD} {...OUTSIDE}>«Подключить к&nbsp;Claude»</a>. Откроется окно «Add custom connector».</li>
+          <li>Проверьте адрес: <code>mcp.<span class="nw">ru-text</span>.org/mcp</code>. Нажмите «Continue», потом «Confirm and add». Claude покажет два предупреждения: они появляются, когда по&nbsp;ссылке добавляют сервер не&nbsp;из&nbsp;каталога.</li>
+          <li>Нажмите «Connect». На&nbsp;странице <span class="nw">ru-text</span> нажмите «Продолжить».</li>
+          <li>Нажмите «Try in chat» и&nbsp;напишите: «Исправь типографику через <span class="nw">ru-text</span>», а&nbsp;дальше&nbsp;— свой текст.</li>
+        </ol>
+        <p>На&nbsp;бесплатном тарифе Claude можно добавить один такой сервер. На&nbsp;тарифах Team и&nbsp;Enterprise его добавляет владелец организации. Подключите в&nbsp;браузере или на&nbsp;компьютере, и&nbsp;сервер появится и&nbsp;на&nbsp;телефоне.</p>
+        <h4 class="h3">Отключить</h4>
+        <p>Откройте <a href="https://claude.ai/customize/connectors/yours" {...OUTSIDE}>свои подключения</a>, выберите <span class="nw">ru-text</span>. «Disconnect» отключит Claude от&nbsp;<span class="nw">ru-text</span>, «Remove» в&nbsp;меню уберёт сервер совсем.</p>
+      </ConnectWay>
+      <ConnectWay id="claude-code" name="Claude Code" way="две команды">
+        <CodeBox text={nl(COMMANDS.claudeCode)} label="Скопировать команды" />
+        <p>Вторая команда откроет браузер: на&nbsp;странице <span class="nw">ru-text</span> нажмите «Продолжить». Уже подключили сервер в&nbsp;Claude? Войдите в&nbsp;Claude Code с&nbsp;тем&nbsp;же аккаунтом, и&nbsp;он появится сам. Не&nbsp;появился или не&nbsp;отвечает&nbsp;— выполните команды.</p>
+        <h4 class="h3">Отключить</h4>
+        <CodeBox text={nl(COMMANDS.claudeCodeOff)} label="Скопировать команды" />
+      </ConnectWay>
+      <ConnectWay id="chatgpt" name="ChatGPT" way={'для Business, Enterprise и\u00A0Edu'}>
+        <p>Такой сервер добавляют на&nbsp;тарифах Business, Enterprise и&nbsp;Edu, в&nbsp;браузере. В&nbsp;Business это делает администратор. Для личных тарифов есть <a href={href('/install/#way-chatgpt')}>навык</a>.</p>
+        <ol class="list">
+          <li>Откройте <a href="https://chatgpt.com/plugins" {...OUTSIDE}>страницу плагинов</a>, нажмите «+» и&nbsp;выберите «Add custom MCP server».</li>
+          <li>Впишите имя <span class="nw">ru-text</span>, а&nbsp;в&nbsp;поле «Server URL»&nbsp;— адрес сервера. Способ входа&nbsp;— OAuth. Предложат выбрать регистрацию&nbsp;— возьмите CIMD.</li>
+          <li>Прочитайте предупреждение, нажмите «I understand and want to continue», потом «Create as a&nbsp;plugin».</li>
+          <li>Установите получившийся плагин. На&nbsp;странице <span class="nw">ru-text</span> нажмите «Продолжить».</li>
+          <li>В&nbsp;чате наберите «@» и&nbsp;выберите <span class="nw">ru-text</span>.</li>
+        </ol>
+        <h4 class="h3">Отключить</h4>
+        <p>Откройте «Settings», «Plugins», выберите <span class="nw">ru-text</span> и&nbsp;нажмите «Disconnect».</p>
+      </ConnectWay>
+      <ConnectWay id="codex" name="Codex" way="одна команда">
+        <CodeBox text={nl(COMMANDS.codex)} label="Скопировать команду" />
+        <p>Команда откроет браузер: на&nbsp;странице <span class="nw">ru-text</span> нажмите «Продолжить». Настройка общая для Codex в&nbsp;терминале, в&nbsp;редакторе кода и&nbsp;в&nbsp;приложении ChatGPT на&nbsp;компьютере.</p>
+        <h4 class="h3">Отключить</h4>
+        <CodeBox text={nl(COMMANDS.codexOff)} label="Скопировать команды" />
+        <p>Доступ на&nbsp;нашем сервере закроется сам, через 30&nbsp;дней без проверок.</p>
+      </ConnectWay>
+      <ConnectWay id="antigravity" name="Google Antigravity" way={'адрес и\u00A0код из\u00A0браузера'}>
+        <ol class="list">
+          <li>Откройте «Plugins», «Installed», «MCP Servers». Нажмите «+», потом «Custom».</li>
+          <li>Вставьте адрес в&nbsp;поле «Server URL» и&nbsp;нажмите «Continue», потом «Add».</li>
+          <li>Нажмите «Authenticate». На&nbsp;странице <span class="nw">ru-text</span> нажмите «Продолжить».</li>
+          <li>Браузер покажет код. Скопируйте его, вставьте в&nbsp;поле «Enter authorization code» и&nbsp;нажмите «Submit».</li>
+        </ol>
+        <p>Нет раздела «MCP Servers»? В&nbsp;настройках, в&nbsp;части «General», смените «Interface Layout» на&nbsp;«Software Engineering».</p>
+        <p>Работаете в&nbsp;терминале? Добавьте сервер этой командой, потом войдите через <code>/mcp</code>.</p>
+        <CodeBox text={nl(COMMANDS.antigravity)} label="Скопировать команду" />
+        <h4 class="h3">Отключить</h4>
+        <p>В&nbsp;меню сервера выберите «Disable» или «Delete». Доступ на&nbsp;нашем сервере закроется сам, через 30&nbsp;дней без проверок.</p>
+      </ConnectWay>
+      <ConnectWay id="grok" name="Grok" way={'адрес в\u00A0настройках'}>
+        <h4 class="h3">На&nbsp;grok.com</h4>
+        <p>Откройте <a href="https://grok.com/connectors" {...OUTSIDE}>страницу подключений</a>, нажмите «New Connector», потом «Custom». Вставьте адрес и&nbsp;на&nbsp;странице <span class="nw">ru-text</span> нажмите «Продолжить».</p>
+        <h4 class="h3">В&nbsp;Grok Bot на&nbsp;компьютере</h4>
+        <ol class="list">
+          <li>В&nbsp;боковой панели нажмите «Connect apps», внизу&nbsp;— «Add a&nbsp;custom connector».</li>
+          <li>Впишите имя <span class="nw">ru-text</span>, выберите тип «Remote HTTPS» и&nbsp;вставьте адрес. Нажмите «Add plugin».</li>
+          <li>Нажмите «Authorize», а&nbsp;на&nbsp;странице <span class="nw">ru-text</span>&nbsp;— «Продолжить».</li>
+        </ol>
+        <h4 class="h3">Отключить</h4>
+        <p>На&nbsp;grok.com&nbsp;— на&nbsp;той&nbsp;же странице подключений. Grok Bot попросите удалить подключение <span class="nw">ru-text</span>. Сообщит&nbsp;ли Grok нашему серверу об&nbsp;отключении, зависит от&nbsp;него. Если нет, доступ закроется сам, через 30&nbsp;дней без проверок.</p>
+      </ConnectWay>
+    </div>
+  </Sec>
+
+  <Sec id="h-check" heading="Как проверить, что работает" layout="aside">
+    <div class="stack">
+      <p>Напишите в&nbsp;новом чате:</p>
+      <CodeBox text={'Проверь сервером ru-text: В январе месяце цена составила 12000 рублей - это на 5% ниже.'} prose label="Скопировать фразу" />
+      <p>Если сервер подключён, ИИ вызовет его, иногда спросив разрешение, и&nbsp;покажет исправленный текст и&nbsp;список замечаний. Одно из&nbsp;них&nbsp;— «в&nbsp;январе месяце»: слово «месяце» лишнее.</p>
+    </div>
+  </Sec>
+
+  <Sec id="h-limits" heading="Сколько можно проверить" layout="aside">
+    <div class="stack">
+      <p>В&nbsp;сутки&nbsp;— 50 проверок, в&nbsp;каждой до&nbsp;20&nbsp;000 знаков, это около десяти страниц. На&nbsp;один текст ИИ может потратить две проверки. Счёт начинается заново в&nbsp;3:00 по&nbsp;Москве.</p>
+      <p>Нужно больше&nbsp;— напишите на&nbsp;<a href="mailto:support@ru-text.org">support@ru-text.org</a>.</p>
+    </div>
+  </Sec>
+
+  <Sec id="h-sends" heading="Что уходит на&nbsp;сервер" layout="aside">
+    <div class="stack">
+      <p>Из&nbsp;разговора&nbsp;— только тот текст, который ваш&nbsp;ИИ отправит на&nbsp;проверку.</p>
+      <PicPath names={['Ваш\u00A0ИИ', 'Сервер', 'Ответ']} label={'Из\u00A0разговора с\u00A0ИИ через сервер проходит одна строка и\u00A0возвращается исправленной. Текст на\u00A0сервере не\u00A0остаётся'} />
+      <p>Пока готовится ответ, текст лежит в&nbsp;памяти сервера, потом его там нет. В&nbsp;журнал он не&nbsp;попадает. <span class="nw">IP-адрес</span> сервер не&nbsp;записывает.</p>
+      <p>Сервер работает на&nbsp;машинах Cloudflare: они могут стоять и&nbsp;за&nbsp;пределами России.</p>
+      <p>Подробно&nbsp;— в&nbsp;<a href={href('/service/privacy/')}>политике конфиденциальности</a> и&nbsp;<a href={href('/service/terms/')}>условиях сервиса</a>.</p>
+    </div>
+  </Sec>
+</Base>

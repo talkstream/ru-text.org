@@ -1,0 +1,14 @@
+---
+// The tells of AI-written text, a dash for each: how many there were, and how many there are since 2.0, the new ones darker. The first new one is in the example.
+import Pic from './Pic.astro';
+interface Props { before: number; added: number; label: string }
+const { before, added, label } = Astro.props;
+const STEP = 72;
+const row = (n: number, y: number, from = 0) => Array.from({ length: n - from }, (_, i) => `M${(i + from) * STEP} ${y}h64v16h-64Z`).join('');
+---
+<Pic box={`0 0 ${(before + added) * STEP - 8} 56`} label={label}>
+  <path class="p-soft" d={row(before, 0)} />
+  <path class="p-soft" d={row(before, 40)} />
+  <path d={row(before + added, 40, before + 1)} />
+  <path class="p-red" d={row(before + 1, 40, before)} />
+</Pic>

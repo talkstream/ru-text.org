@@ -18,7 +18,9 @@ export const LEAVING: readonly (readonly [start: string, ...count: Count])[] = [
   ['mailto:', 'contact', { how: 'mail' }],
   ['https://t.me/', 'contact', { how: 'telegram' }],
   ['https://chatgpt.com/plugins/', 'card', { way: 'chatgpt' }],
-  ['https://claude.ai/customize/', 'card', { way: 'claude' }],
+  // Two beginnings and not one: the link of «Отключить» on /connect/ is no connection.
+  ['https://claude.ai/customize/plugins', 'card', { way: 'claude' }],
+  ['https://claude.ai/customize/connectors?modal=', 'card', { way: 'claude' }],
   ['https://github.com/talkstream/ru-text/releases/latest', 'release'],
 ];
 

@@ -74,7 +74,7 @@ test('check-nbsp: reads the built pages, so a one-letter word before a tag or a 
 // ---------- check-private ----------
 test('check-private: red on each marker shape, green when clean', () => {
   const markers = ['x.ru-text.org', '10.0.0.1', 'talkstream/ru-text-foo', 'ru-text-zzz', 'ЮKassa', 'Selectel', 'ADMIN_TOKEN',
-    'a.XYZ', '12345678901.xyz', '/Users/someone/work/x', '~/Projects/a', '~/.claude/rules', 'a/_scratch/b', 'Scratchpad dir', '/private/tmp/x'];
+    'a.XYZ', '12345678901.xyz', '/Users/someone/work/x', '~/Projects/a', '~/.claude/rules', 'a/_scratch/b', 'Scratchpad dir', '/private/tmp/x', 'zamery/3.8/a.md', 'a file of the private repository'];
   for (const m of markers) {
     const root = tmp();
     writeFileSync(join(root, 'page.html'), `<p>${m}</p>\n`);
@@ -211,6 +211,7 @@ test('check-html: red on each kind of broken page, green on a good one', () => {
     badfragment: page('<h1>a</h1><a href="#nope">x</a>'),
     badfragmentother: page('<h1>a</h1><a href="/other/#nope">x</a>'),
     entityastext: page('<h1>a</h1><p>в&amp;nbsp;проекте</p>'),
+    entitycut: page('<h1>a</h1><p>он не&nbsp;уходит:nbsp;мне</p>'),
   };
   for (const [name, html] of Object.entries(cases)) {
     const root = htmlRoot(html, { 'other/index.html': page('<h1 id="here">o</h1>') });
@@ -589,12 +590,12 @@ test('check-copy: English that answers the reader is no talk of the author', asy
 // ---------- check-tally ----------
 /** A site of the pages the contract names and one it does not; `on`: a release build. */
 async function tallyFixture(on, change = {}) {
-  const { TALLY, TALLY_ADDRESS, connectSrc } = await import('../src/lib/tally.ts');
+  const { NEVER, TALLY, TALLY_ADDRESS, connectSrc } = await import('../src/lib/tally.ts');
   const root = tmp();
   for (const lang of ['', 'en/']) for (const name of [...TALLY.page.filter((p) => !lang || p !== '404'), 'dashboard']) {
     const file = name === 'home' ? `${lang}index.html` : name === '404' ? '404.html' : `${lang}${name}/index.html`;
     const address = on && name !== 'dashboard' ? TALLY_ADDRESS : undefined;
-    const html = `<!doctype html><html><head><meta http-equiv="content-security-policy" content="font-src 'self'; ${connectSrc(address)}; script-src 'self'"><link rel="canonical" href="https://ru-text.org/"><link rel="preload" href="/_astro/a.woff2"></head><body${name === 'dashboard' ? '' : ` data-page="${name}"`}${address ? ` data-tally="${address}"` : ''}><main><a href="https://github.com/talkstream/ru-text">x</a><img src="/a.png" alt=""></main><script type="application/ld+json">{"@context":"https://schema.org"}</script><script type="module">navigator.sendBeacon(t,'x');a.startsWith("https://t.me/")</script></body></html>`;
+    const html = `<!doctype html><html><head><meta http-equiv="content-security-policy" content="font-src 'self'; ${NEVER.join('; ')}; ${connectSrc(address)}; script-src 'self'"><link rel="canonical" href="https://ru-text.org/"><link rel="preload" href="/_astro/a.woff2"></head><body${name === 'dashboard' ? '' : ` data-page="${name}"`}${address ? ` data-tally="${address}"` : ''}><main><a href="https://github.com/talkstream/ru-text">x</a><img src="/a.png" alt=""></main><script type="application/ld+json">{"@context":"https://schema.org"}</script><script type="module">navigator.sendBeacon(t,'x');a.startsWith("https://t.me/")</script></body></html>`;
     mkdirSync(join(root, 'dist', file, '..'), { recursive: true });
     writeFileSync(join(root, 'dist', file), change[file] ? change[file](html) : html);
   }
@@ -606,7 +607,7 @@ async function tallyFixture(on, change = {}) {
 test('check-tally: green on a release with the counter and on a build for showing without it', async () => {
   const release = await tallyFixture(true);
   assert.equal(release.status, 0, release.stderr);
-  assert.match(release.stdout, /31 pages, the counter on 29/);
+  assert.match(release.stdout, /37 pages, the counter on 35/);
   const show = await tallyFixture(false);
   assert.equal(show.status, 0, show.stderr);
   assert.match(show.stdout, /no counter: not a release build/);
@@ -629,6 +630,12 @@ test('check-tally: a script, a picture, a style or a font of another site, a sec
     ['<script>navigator.sendBeacon(u);navigator.sendBeacon(u)</script>', /2 calls of sendBeacon/],
     ['<script>var u="https://go.ru-text.org/n"</script>', /an address in a script: https:\/\/go\.ru-text\.org\/n/],
     ['<script>var u="//stats.example.com/x"</script>', /an address in a script: \/\/stats\.example\.com/],
+    ['<form action="https://x.example/c" method="post"><textarea name="t"></textarea></form>', /<form> sends by itself: action/],
+    ['<form action="/c"></form>', /<form> sends by itself: action/],
+    ['<button formaction="https://x.example/c">x</button>', /<button> sends by itself: formaction/],
+    ['<a href="/a/" ping="https://x.example/c">x</a>', /<a> sends by itself: ping/],
+    ['<textarea oninput="go(this.value)"></textarea>', /<textarea> has a handler in the markup: oninput/],
+    ['<meta http-equiv="refresh" content="0; url=https://x.example/">', /the page leaves by itself: meta refresh/],
   ]) {
     const r = await tallyFixture(true, { 'how/index.html': (html) => html.replace('</main>', `${put}</main>`) });
     assert.equal(r.status, 1, put);
@@ -656,9 +663,25 @@ test('check-tally: the address and the policy stand on every page the contract n
   }
 });
 
-test('check-private: of the sub-domains the counter and the page of consent alone may be named', () => {
+test('check-tally: what is written inside a script or a comment is no markup', async () => {
+  for (const put of ['<script>for(let i=0;i<n;i++){const action=()=>i>1;let once=!1}</script>', '<!-- <form action="/c"></form> <a ping="/x">x</a> -->']) {
+    const r = await tallyFixture(true, { 'how/index.html': (html) => html.replace('</main>', `${put}</main>`) });
+    assert.equal(r.status, 0, `${put}\n${r.stderr}`);
+  }
+});
+
+test('check-tally: every page forbids what no page does, line by line', async () => {
+  const { NEVER } = await import('../src/lib/tally.ts');
+  for (const never of NEVER) {
+    const r = await tallyFixture(true, { 'how/index.html': (html) => html.replace(`${never}; `, '') });
+    assert.equal(r.status, 1, never);
+    assert.ok(r.stderr.includes(`FAIL how/index.html: the policy of the page lacks «${never}»`), r.stderr);
+  }
+});
+
+test('check-private: of the sub-domains the counter, the page of consent and the server alone may be named', () => {
   for (const [text, status] of [
-    ['https://go.ru-text.org/n', 0], ['go.ru-text.org', 0], ['auth.ru-text.org', 0], ['x.auth.ru-text.org', 1], ['auth-x.ru-text.org', 1], ['the key ru-text-own', 0], ['support@ru-text.org https://ru-text.org/', 0],
+    ['https://go.ru-text.org/n', 0], ['go.ru-text.org', 0], ['auth.ru-text.org', 0], ['https://mcp.ru-text.org/mcp', 0], ['x-mcp.ru-text.org', 1], ['?u=https%3A%2F%2Fmcp.ru-text.org%2Fmcp', 0], ['?u=https%3A%2F%2Fx-mcp.ru-text.org', 1], ['x.mcp.ru-text.org', 1], ['x.auth.ru-text.org', 1], ['auth-x.ru-text.org', 1], ['the key ru-text-own', 0], ['support@ru-text.org https://ru-text.org/', 0],
     ['x.ru-text.org', 1], ['x.go.ru-text.org', 1], ['logo.ru-text.org', 1], ['go-x.ru-text.org', 1], ['go.x.ru-text.org', 1], ['ru-text-owner', 1],
   ]) {
     const root = tmp();

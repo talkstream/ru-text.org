@@ -29,7 +29,10 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
 
   <Sec id="h-example" heading="Мысль ваша, а&nbsp;звучит как машина">
     <Example />
-    <p>В&nbsp;этом примере последняя фраза осталась как была: живую речь правила велят не&nbsp;трогать.</p>
+    <div class="tight">
+      <p>В&nbsp;этом примере последняя фраза осталась как была: живую речь правила велят не&nbsp;трогать.</p>
+      <p class="news"><Go page="new" text={'Что нового в\u00A0версии 3.0'} /></p>
+    </div>
   </Sec>
 
   <Sec id="h-why" heading='Зачем <span class="nw">ru-text</span>, если ИИ и&nbsp;так правит' layout="aside">
@@ -53,7 +56,7 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
   <Sec id="h-before" heading="Перед тем как подключить" layout="aside">
     <Rows>
       <Row name="Куда уйдёт мой текст?">
-        <p>Его прочитает ваш ИИ, и&nbsp;действуют условия ChatGPT, Claude или «Алисы». Автору <span class="nw">ru-text</span> ничего не&nbsp;приходит.</p>
+        <p>Его прочитает ваш ИИ, и&nbsp;действуют условия ChatGPT, Claude или «Алисы». Сами правила автору <span class="nw">ru-text</span> ничего не&nbsp;отправляют.</p>
         <Go page="security" />
       </Row>
       <Row name='Чего <span class="nw">ru-text</span> не&nbsp;проверяет?'>

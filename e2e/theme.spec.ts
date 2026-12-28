@@ -62,7 +62,7 @@ test('the line of the menu switches the theme and keeps the choice; it names wha
   await button.click();
   await expect.poll(() => bg(page)).toBe(NIGHT);
   await page.reload();
-  expect(await bg(page)).toBe(NIGHT);
+  await expect.poll(() => bg(page)).toBe(NIGHT); // that it is so before the first paint is the case above
   await menu.click();
   await expect(page.getByRole('button', { name: 'Светлая тема', exact: true })).toBeVisible();
   await expect(button.locator('.icon--sun')).toBeVisible();

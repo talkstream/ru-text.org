@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import ButtonOut from '../../components/ButtonOut.astro';
 import Fold from '../../components/Fold.astro';
+import { href } from '../../lib/url';
 import Go from '../../components/Go.astro';
 import Name from '../../components/Name.astro';
 import Row from '../../components/Row.astro';
@@ -100,7 +101,7 @@ const exact = (price: string) => price.replace('from ', '');
     <div class="container grid">
       <div class="sec__head">
         <h2 id="product" class="headline">Build it into your product</h2>
-        <p class="lead">There are two ways. You can take the skill today, free of charge. The engine will come in version 3.1, and I will supply it under a contract. We begin with a pilot project on your texts; you can arrange it now.</p>
+        <p class="lead">There are two ways. You can take the skill today, free of charge. The engine works on the <span class="nw">ru-text</span> server, and I supply it under a contract. We begin with a pilot project on your texts; you can arrange it now.</p>
       </div>
       <ul class="rows rows--two ways2">
         <li>
@@ -111,16 +112,16 @@ const exact = (price: string) => price.replace('from ', '');
         </li>
         <li>
           <h3 class="title">The <span class="nw">ru-text</span> engine</h3>
-          <p class="label">will come in version 3.1</p>
-          <p>A program without a neural network. It will see every character, check words against dictionaries and give the same answer to the same text every time.</p>
+          <p class="label">works on the server, licences from version 3.1</p>
+          <p>A program without a neural network. It sees every character, checks words against dictionaries and gives the same answer to the same text every time.</p>
           <p class="ways2__price">A licence for a year: {licence}</p>
           <p class="ways2__price">A pilot project: {pilot}</p>
           <p>I will quote an exact price on request.</p>
         </li>
       </ul>
       <Rows layout="side">
-        <Row name="What a pilot project includes"><p>For {exact(pilot)} I will run the engine over up to 50 pages of your texts (90,000 characters with spaces) and look at every finding myself. Within 10 working days you will get a table: the place in the text, the rule, the replacement and whether it is right. Under the table there will be the share of wrong findings and my conclusion on whether the engine suits you. If you buy a licence within the next 90 days, I will deduct the cost of the pilot from its price. I will start when version 3.1 is out.</p></Row>
-        <Row name="What a licence includes"><p>For {exact(licence)} a year one company will get access to the <span class="nw">ru-text</span> server: up to 30,000 checks a month, up to 20,000 characters in each. Updates that come out during that year and answers to questions within 2 working days are included in the price. For a larger volume I will quote separately. The engine will check words against normative dictionaries, the reference books that set the standard for Russian, but it does not check spelling, grammar or punctuation. The licence will begin after version 3.1 is out. The engine will work on your own servers later; I cannot name a date yet.</p></Row>
+        <Row name="What a pilot project includes"><p>For {exact(pilot)} I will run the engine over up to 50 pages of your texts (90,000 characters with spaces) and look at every finding myself. Within 10 working days you will get a table: the place in the text, the rule, the replacement and whether the finding is right. Under the table there will be the share of wrong findings and my conclusion on whether the engine suits you. If you buy a licence within 90 days after that, I will deduct the cost of the pilot from its price. I will start when version 3.1 is out.</p></Row>
+        <Row name="What a licence includes"><p>For {exact(licence)} a year one company will get access to the <span class="nw">ru-text</span> server: up to 30,000 checks a month, up to 20,000 characters in each. Updates that come out during that year and answers to questions within 2 working days are included in the price. For a larger volume I will quote separately. The engine will check words against normative dictionaries, the reference books that set the standard for Russian, but it does not check spelling or grammar and does not place commas. Later the engine will also run on a server of yours, with no internet.</p></Row>
       </Rows>
     </div>
   </section>
@@ -140,12 +141,12 @@ const exact = (price: string) => price.replace('from ', '');
         </Row>
         <Row name="For your technical director">
             <p>The skill is a set of written instructions and is not tied to one model. On {TRIED.model}, version {TRIED.version} found {FULL_RUN.found} of {FULL_RUN.places} mistakes in {FULL_RUN.keyed} open texts (as of {longDate(TRIED.on, 'en')}). For {COMPANY_EN.notTried} there are no measurements yet.</p>
-            <p>Version 3.1 will bring a server: you will be able to connect to it by address (MCP) or to send requests from your own program.</p>
+            <p>You can connect to the <a href={href('/en/connect/')}>server</a> by address (MCP) or send it requests from your own program; those need a key.</p>
             <Go page="how" hash="check" text="How accurate ru-text is" />
         </Row>
         <Row id="data" name="For your security team">
             <p>With the skill your own model reads the text, and the text does not go to the author: the skill has no server of its own. What happens to the text and to personal data after that is set by the terms of the model’s provider.</p>
-            <p>With the engine it is different: in version 3.1 the text will go to the <span class="nw">ru-text</span> server. Where that server is and what it stores, I will say by the time of the release.</p>
+            <p>With the engine it is different: the text goes to the <span class="nw">ru-text</span> server. At present it runs on the machines of Cloudflare, which may be outside Russia. It stores no texts. The details are in the <a href={href('/en/service/privacy/')}>policy of the service</a>.</p>
             <p>Please send texts for the setup and for the pilot without personal data.</p>
         </Row>
       </Rows>

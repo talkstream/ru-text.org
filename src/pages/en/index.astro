@@ -31,7 +31,10 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
 
   <Sec id="h-example" heading="The thought is yours, the voice is a machine’s">
     <Example />
-    <p>In this example the last sentence has stayed as it was: the rules tell the AI to leave natural speech alone.</p>
+    <div class="tight">
+      <p>In this example the last sentence has stayed as it was: the rules tell the AI to leave natural speech alone.</p>
+      <p class="news"><Go page="new" text="What is new in 3.0" /></p>
+    </div>
   </Sec>
 
   <Sec id="h-why" heading='Why <span class="nw">ru-text</span>, if an AI edits anyway' layout="aside">
@@ -55,7 +58,7 @@ const root = new URL(import.meta.env.BASE_URL, Astro.site).href;
   <Sec id="h-before" heading="Before you install" layout="aside">
     <Rows>
       <Row name="Where will my text go?">
-        <p>Your AI will read it, under the terms of ChatGPT, Claude or Alice. Nothing reaches the author of <span class="nw">ru-text</span>.</p>
+        <p>Your AI will read it, under the terms of ChatGPT, Claude or Alice. The rules send their author nothing.</p>
         <Go page="security" />
       </Row>
       <Row name='What does <span class="nw">ru-text</span> not check?'>

@@ -5,6 +5,7 @@ import Fold from '../../components/Fold.astro';
 import Go from '../../components/Go.astro';
 import Mixed from '../../components/Mixed.astro';
 import Row from '../../components/Row.astro';
+import Page from '../../components/Page.astro';
 import Rows from '../../components/Rows.astro';
 import Sec from '../../components/Sec.astro';
 import { readFileSync } from 'node:fs';
@@ -35,6 +36,7 @@ const lists: readonly (readonly Version[])[] = [main, service];
   <Sec id="h-changelog" heading={title('changelog', 'en')} level={1}>
     <Fragment slot="lead">A new release may edit the same text differently. Where the edits are the same as before, that is marked.</Fragment>
     <div class="tight">
+      <p>The main changes from 2.0 to 3.0, with examples, are on the page <Page slug="new" />.</p>
       <Go to={RELEASE_FEED} text="Feed of new releases, RSS" />
       <Go to={`${REPO}/releases`} text="All releases on GitHub" />
       <Go to={repoFile('CHANGELOG.md')} text="The full notes" />

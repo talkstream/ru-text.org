@@ -12,7 +12,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { THOUGHT } from '../src/lib/pages';
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
+const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
 /** The English pages keep the same budget. Only the words are counted another way: an article and a pronoun are words there and add no thought, so an
  * English text of the same length to a reader has a third more of them, and a sentence of four Russian words is one of five English ones. */
 const BOTH = [...RU, ...RU.map((p) => `en/${p}`)];

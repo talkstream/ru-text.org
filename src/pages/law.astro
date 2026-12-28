@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import End from '../components/End.astro';
+import Go from '../components/Go.astro';
+import Pending from '../components/Pending.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import PicFines from '../components/pic/PicFines.astro';
+import PicLoans from '../components/pic/PicLoans.astro';
+import PicSigns from '../components/pic/PicSigns.astro';
+import PicStreet from '../components/pic/PicStreet.astro';
+import { DICTIONARY_OF, DUTY, FACTS, FINES, fineText, LAW_APPROVED, LOANS, READ_ON } from '../data/law';
+import { ruDate } from '../lib/format';
+import { href } from '../lib/url';
+import { SEO, title } from '../lib/pages';
+
+// The law on the Russian language for those who sell (plan, step 10.2). The facts, their words and their days are in src/data/law.ts.
+const seo = SEO.law.ru;
+---
+<Base title={seo.title} description={seo.description} locale="ru" path="law/" indexable={LAW_APPROVED}>
+  <Sec id="h-law" heading={title('law', 'ru')} level={1}>
+    <Fragment slot="lead">С&nbsp;1 марта 2026 года вывески, таблички и&nbsp;сайты для покупателей должны быть на русском языке. Иностранный текст можно оставить рядом с&nbsp;русским.</Fragment>
+    <PicStreet label={'Вывеска «Студия красоты / Beauty Studio», ценник в\u00A0окне, табличка на\u00A0двери и\u00A0сайт в\u00A0телефоне'} />
+    <ul class="rows rows--three answers">
+      <li>
+        <p class="title">Кого касается</p>
+        <p>Всех, кто продаёт людям товары и&nbsp;услуги: магазинов, кафе, салонов, клиник.</p>
+      </li>
+      <li>
+        <p class="title">Что сделать</p>
+        <p>Добавьте русский текст: первым, тем&nbsp;же шрифтом, цветом и&nbsp;размером. Зарегистрированный товарный знак переводить не&nbsp;нужно.</p>
+      </li>
+      <li>
+        <p class="title">Чем грозит</p>
+        <p>Сначала попросят исправить вывеску, а&nbsp;если не&nbsp;исправите, обяжут через суд. Штраф за&nbsp;вывеску и&nbsp;сайт: ИП&nbsp;до&nbsp;{fineText([FINES.signs.trader[1]], 'ru')}, малой компании до&nbsp;{fineText([FINES.signs.small[1]], 'ru')}. За&nbsp;рекламу: ИП&nbsp;до&nbsp;{fineText([FINES.ads.trader[1]], 'ru')}, малой компании до&nbsp;{fineText([FINES.ads.small[1]], 'ru')}. <a href="#h-fines">Все суммы</a></p>
+      </li>
+    </ul>
+    {!LAW_APPROVED && <p><Pending text={'страница ждёт утверждения'} /></p>}
+  </Sec>
+
+  <Sec id="h-signs" heading="Вывеска, табличка, сайт" layout="aside">
+    <Rows>
+      <Row name="Так можно">
+        <PicSigns
+          may={true}
+          labels={['Вывеска: «Студия красоты», ниже Beauty Studio', 'Вывеска: придуманное слово латиницей со\u00A0знаком ®']}
+          notes={[
+            'Сначала русский текст, рядом иностранный: тот&nbsp;же смысл, тот&nbsp;же шрифт, цвет и&nbsp;размер.',
+            'Зарегистрированный товарный знак, ваш или чужой по договору, переводить не нужно.',
+          ]}
+        />
+        <p>Компания может оставить без перевода и&nbsp;своё иностранное название из&nbsp;ЕГРЮЛ. Но&nbsp;это имя самого ООО: названию кафе перевод нужен. У&nbsp;ИП такого имени нет.</p>
+      </Row>
+      <Row name="Так нельзя">
+        <PicSigns
+          may={false}
+          labels={['Вывеска: только Beauty Studio', 'Вывеска: «Бьюти Студия», ниже Beauty Studio', 'Вывеска: крупно Beauty Studio, ниже мелко «Студия красоты»']}
+          notes={[
+            'Название не&nbsp;зарегистрировано, и&nbsp;перевода нет.',
+            'Буквы русские, а&nbsp;смысл не переведён. Это пример самого Роспотребнадзора.',
+            'Здесь две ошибки: русский текст стоит вторым, и&nbsp;он мельче. Хватит и&nbsp;одной.',
+          ]}
+        />
+      </Row>
+      <Row name="Таблички">
+        <p>Open, Sale, Welcome на&nbsp;двери и&nbsp;витрине&nbsp;— тоже по-русски: «Открыто», «Распродажа», «Добро пожаловать». Английское слово можно оставить вторым.</p>
+      </Row>
+      <Row name="Почему и&nbsp;сайт тоже">
+        <p>В&nbsp;статье 10.1 закона о&nbsp;защите прав потребителей слова «сайт» нет. Но Роспотребнадзор считает сайт общедоступным местом и&nbsp;ждёт от него того же, что от вывески.</p>
+      </Row>
+      <Row name="Цена, состав, условия">
+        <p>Сведения о&nbsp;товаре или услуге должны быть на русском языке по статье 8 того же закона. Так было и&nbsp;до марта 2026 года.</p>
+      </Row>
+      <Row name="Где это сказано">
+        <Go to={FACTS.article.url} text={'Закон о\u00A0защите прав потребителей, статья 10.1'} />
+        <Go to={FACTS.consumer.url} text={'Разъяснение Роспотребнадзора'} />
+      </Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="h-ads" heading="Реклама" layout="aside">
+    <Rows>
+      <Row name="Что считается рекламой">
+        <p>Вывеска с&nbsp;названием&nbsp;— не&nbsp;реклама, за&nbsp;ней следит Роспотребнадзор. Листовка, баннер, платное объявление в&nbsp;картах&nbsp;— реклама, за&nbsp;ней следит ФАС.</p>
+      </Row>
+      <Row name="Иностранные слова&nbsp;— с&nbsp;переводом рядом">
+        <p>Перевод должен быть полным и&nbsp;выглядеть так же, как иностранный текст. Зарегистрированный товарный знак переводить не нужно.</p>
+      </Row>
+      <Row name="За что штрафуют">
+        <p>Перевод обязателен. В&nbsp;руководстве ФАС сказано, что за&nbsp;само по&nbsp;себе отсутствие перевода дело не&nbsp;возбуждают, но&nbsp;на&nbsp;местах бывает иначе: в&nbsp;2026 году тюменское управление признавало такую рекламу нарушением и&nbsp;выдавало предписание. А&nbsp;если без перевода смысл поймёт не&nbsp;каждый, за&nbsp;рекламу могут оштрафовать.</p>
+      </Row>
+      <Row name="Новые заимствования">
+        <p>Новое заимствование, написанное по-русски, ФАС иностранным словом не&nbsp;считает. На&nbsp;вывеске и&nbsp;сайте его, возможно, придётся заменить: Роспотребнадзор строже, он ищет слово в&nbsp;словаре.</p>
+      </Row>
+      <Row name="Где это сказано">
+        <Go to={FACTS.ads.url} text={'Разъяснение ФАС от 17 апреля 2026 года'} />
+        <Go to={FACTS.adsGuide.url} text={'Руководство ФАС, глава VI'} />
+        <Go to={FACTS.adsLocal.url} text={'Решение тюменского управления, 2026\u00A0год'} />
+      </Row>
+    </Rows>
+  </Sec>
+
+  <Sec id="h-fines" heading="Какие штрафы">
+    <PicFines locale="ru" names={{ signs: 'Вывеска и\u00A0сайт', ads: 'Реклама', trader: 'ИП', small: 'Малая компания' }} />
+    <div class="stack">
+      <p>Один квадрат&nbsp;— {fineText([1000], 'ru')}, половина&nbsp;— {fineText([500], 'ru')}. Яркие показывают наименьший штраф, вместе с&nbsp;бледными получается наибольший.</p>
+      <p>Малая компания&nbsp;— это малое предприятие или микропредприятие из&nbsp;государственного реестра малого и&nbsp;среднего бизнеса. Средней и&nbsp;крупной платить вдвое больше: до&nbsp;{fineText([FINES.signs.company[1]], 'ru')} за&nbsp;вывеску и&nbsp;сайт, до&nbsp;{fineText([FINES.ads.company[1]], 'ru')} за&nbsp;рекламу. Руководителя компании могут оштрафовать отдельно, на&nbsp;столько&nbsp;же, сколько ИП. За&nbsp;первое нарушение могут просто предупредить.</p>
+      <p>Сначала Роспотребнадзор обычно присылает предостережение и&nbsp;просит исправить вывеску. На&nbsp;того, кто не&nbsp;исправил, он подаёт в&nbsp;суд. Суд обязывает переделать вывеску, сообщить о&nbsp;решении покупателям и&nbsp;заплатить пошлину: ИП&nbsp;— от&nbsp;{fineText([DUTY.trader], 'ru')}, компания&nbsp;— от&nbsp;{fineText([DUTY.company], 'ru')}.</p>
+      <div class="tight">
+        <Go to={FACTS.fineConsumer.url} text={'Вывеска и\u00A0сайт: КоАП, статья 14.8'} />
+        <Go to={FACTS.fineAds.url} text={'Реклама: КоАП, статья 14.3'} />
+        <Go to={FACTS.small.url} text={'Штраф малой компании: КоАП, статья 4.1.2'} />
+        <Go to={FACTS.court.url} text={'Роспотребнадзор о\u00A0предостережениях и\u00A0исках'} />
+        <Go to={FACTS.duty.url} text={'Размеры судебной пошлины'} />
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="h-words" heading="Какие заимствования можно оставить">
+    <Fragment slot="lead">Для вывесок и&nbsp;сайтов ориентир один&nbsp;— «Словарь иностранных слов». Роспотребнадзор назвал в&nbsp;руководстве девять слов, и&nbsp;только два из&nbsp;них есть в&nbsp;словаре.</Fragment>
+    <PicLoans label={'Раскрытый словарь со\u00A0словами «блог» и\u00A0«нетворкинг», остальные семь слов лежат под ним'} />
+    <table class="tbl tbl--stack">
+      <caption class="vh">Семь заимствований, которых нет в&nbsp;словаре</caption>
+      <thead><tr><th scope="col">Нет в&nbsp;словаре</th><th scope="col">Чем заменить</th></tr></thead>
+      <tbody>
+        {LOANS.filter((l) => !l.listed).map((l) => <tr><th scope="row">{l.word}</th><td data-label="Чем заменить">{l.instead}</td></tr>)}
+      </tbody>
+    </table>
+    <div class="stack">
+      <p>Замены предлагаем мы. Словарь взят с&nbsp;сайта Института русского языка, файл от <time datetime={DICTIONARY_OF}>{ruDate(DICTIONARY_OF)}</time> года.</p>
+      <p>Недавнего слова нет в&nbsp;словаре&nbsp;— замените его: Роспотребнадзор считает это нарушением. Давних заимствований вроде слова «тетрадь» там тоже нет, но&nbsp;их трогать не&nbsp;нужно: словарь краткий и&nbsp;слов, пришедших до&nbsp;XVIII века, не&nbsp;включает.</p>
+      <Go to={FACTS.guide.url} text={'Руководство Роспотребнадзора'} />
+      <Go to={FACTS.dictionary.url} text={'«Словарь иностранных слов», PDF, 16\u00A0МБ'} />
+    </div>
+  </Sec>
+
+  <Sec id="h-check" heading="Как проверить свой текст" layout="aside">
+    <div class="stack">
+      <ol class="list">
+        <li>Выпишите всё, что написано латиницей, и&nbsp;недавние слова вроде «кешбэка».</li>
+        <li>Вычеркните зарегистрированные товарные знаки. Компания вычёркивает и&nbsp;своё название из&nbsp;ЕГРЮЛ.</li>
+        <li>К&nbsp;остальному на&nbsp;латинице добавьте русский перевод: первым, тем&nbsp;же шрифтом, цветом и&nbsp;размером.</li>
+        <li>Недавние слова поищите в&nbsp;словаре. Чего там нет, замените русским словом. Искать умеет <a href={href('/connect/')}>сервер <span class="nw">ru-text</span></a>: попросите ИИ: «Проверь заимствования».</li>
+      </ol>
+    </div>
+  </Sec>
+
+  <Sec id="h-state" heading="Госорганы и&nbsp;СМИ" layout="aside">
+    <div class="stack">
+      <p>Закон о&nbsp;государственном языке касается госорганов, СМИ, рекламы и&nbsp;сведений для покупателей. Он допускает иностранное слово, если общеупотребительной русской замены нет, а&nbsp;само слово есть в&nbsp;нормативных словарях.</p>
+      <Go to={FACTS.spheres.url} text={'Где обязателен русский язык: 53-ФЗ, статья 3'} />
+      <Go to={FACTS.state.url} text={'Какие слова допустимы: 53-ФЗ, статья 1'} />
+      <p>Закон и&nbsp;разъяснения пересказаны по состоянию на <time datetime={READ_ON}>{ruDate(READ_ON)}</time> года. Это не юридический совет.</p>
+    </div>
+  </Sec>
+
+  <End />
+</Base>

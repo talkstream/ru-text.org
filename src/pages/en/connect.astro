@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import ButtonOut from '../../components/ButtonOut.astro';
+import CodeBox from '../../components/CodeBox.astro';
+import ConnectWay from '../../components/ConnectWay.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Sec from '../../components/Sec.astro';
+import PicPath from '../../components/pic/PicPath.astro';
+import { CLAUDE_ADD, COMMANDS, SERVER } from '../../data/connect';
+import { OUTSIDE } from '../../lib/links';
+import { SEO, title } from '../../lib/pages';
+import { href } from '../../lib/url';
+
+// The English of /connect/ (src/pages/connect.astro): the same steps.
+const seo = SEO.connect.en;
+const nl = (xs: readonly string[]) => xs.join('\n');
+---
+<Base title={seo.title} locale="en" path="connect/" description={seo.description}>
+  <Sec id="h-connect" heading={title('connect', 'en').replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>
+    <Fragment slot="lead">The server is a program that checks Russian text without a neural network. Your AI sends it a text and gets corrections and remarks back. It is free, and it does not ask for your name or email.</Fragment>
+    <div class="stack">
+      <p>Claude is the quickest to connect: the button opens a window with the name and the address of the server already filled in.</p>
+      <p><ButtonOut to={CLAUDE_ADD} text="Add to Claude" /></p>
+      <p>Other programs need the address:</p>
+      <CodeBox text={SERVER} label="Copy the address" />
+    </div>
+  </Sec>
+
+  <Sec id="h-which" heading="The server or the skill">
+    <Rows layout="two">
+      <Row name="The skill">
+        <p>Rules your AI follows when it edits a text. With them it understands meaning, style, grammar and natural speech. The answer may differ from one time to the next. Only your AI sees the text.</p>
+      </Row>
+      <Row name="The server">
+        <p>A program, not a neural network. It looks after characters and words: sets non-breaking spaces and quotation marks, turns a hyphen into a dash, lists remarks, looks borrowed words up in dictionaries. It does not check spelling or commas. Until the rules change, the same text gets the same answer. The text reaches us too, but we do not keep it.</p>
+      </Row>
+    </Rows>
+    <p>You can have both. If you want one, <a href={href('/en/install/')}>start with the skill</a>: it has more rules.</p>
+  </Sec>
+
+  <Sec id="h-ways" heading="How to connect">
+    <div>
+      <ConnectWay id="claude" name="Claude" way="with the button">
+        <ol class="list">
+          <li>Press <a href={CLAUDE_ADD} {...OUTSIDE}>“Add to Claude”</a>. A window called “Add custom connector” opens.</li>
+          <li>Check the address: <code>mcp.<span class="nw">ru-text</span>.org/mcp</code>. Press “Continue”, then “Confirm and add”. Claude shows two warnings: they appear when a link adds a server from outside its directory.</li>
+          <li>Press “Connect”. On the <span class="nw">ru-text</span> page press “Continue”.</li>
+          <li>Press “Try in chat” and write “Fix the typography with <span class="nw">ru-text</span>”, then your Russian text.</li>
+        </ol>
+        <p>The free plan of Claude allows one such server. On Team and Enterprise the owner of the organization adds it. Connect in a browser or on a computer, and the server will be there on your phone too.</p>
+        <h4 class="h3">Switch it off</h4>
+        <p>Open <a href="https://claude.ai/customize/connectors/yours" {...OUTSIDE}>your connectors</a> and choose <span class="nw">ru-text</span>. “Disconnect” signs Claude out of <span class="nw">ru-text</span>, “Remove” in the menu takes the server away.</p>
+      </ConnectWay>
+      <ConnectWay id="claude-code" name="Claude Code" way="two commands">
+        <CodeBox text={nl(COMMANDS.claudeCode)} label="Copy the commands" />
+        <p>The second command opens a browser: on the <span class="nw">ru-text</span> page press “Continue”. Already connected in Claude? Sign in to Claude Code with the same account, and it appears by itself. If it does not appear or does not answer, run the commands.</p>
+        <h4 class="h3">Switch it off</h4>
+        <CodeBox text={nl(COMMANDS.claudeCodeOff)} label="Copy the commands" />
+      </ConnectWay>
+      <ConnectWay id="chatgpt" name="ChatGPT" way="for Business, Enterprise and Edu">
+        <p>A server of this kind can be added on Business, Enterprise and Edu, in a browser. On Business an administrator does it. For personal plans there is <a href={href('/en/install/#way-chatgpt')}>the skill</a>.</p>
+        <ol class="list">
+          <li>Open <a href="https://chatgpt.com/plugins" {...OUTSIDE}>the page of plugins</a>, press “+” and choose “Add custom MCP server”.</li>
+          <li>Enter the name <span class="nw">ru-text</span>, and the address of the server under “Server URL”. The way to sign in is OAuth. If you are asked to choose a registration, take CIMD.</li>
+          <li>Read the warning, press “I understand and want to continue”, then “Create as a plugin”.</li>
+          <li>Install the plugin you have made. On the <span class="nw">ru-text</span> page press “Continue”.</li>
+          <li>In a chat type “@” and choose <span class="nw">ru-text</span>.</li>
+        </ol>
+        <h4 class="h3">Switch it off</h4>
+        <p>Open “Settings”, “Plugins”, choose <span class="nw">ru-text</span> and press “Disconnect”.</p>
+      </ConnectWay>
+      <ConnectWay id="codex" name="Codex" way="one command">
+        <CodeBox text={nl(COMMANDS.codex)} label="Copy the command" />
+        <p>The command opens a browser: on the <span class="nw">ru-text</span> page press “Continue”. Codex in the terminal, in your code editor and in the ChatGPT app on a computer share these settings.</p>
+        <h4 class="h3">Switch it off</h4>
+        <CodeBox text={nl(COMMANDS.codexOff)} label="Copy the commands" />
+        <p>On our server the access closes by itself, after 30 days without checks.</p>
+      </ConnectWay>
+      <ConnectWay id="antigravity" name="Google Antigravity" way="the address and a code from the browser">
+        <ol class="list">
+          <li>Open “Plugins”, “Installed”, “MCP Servers”. Press “+”, then “Custom”.</li>
+          <li>Paste the address under “Server URL” and press “Continue”, then “Add”.</li>
+          <li>Press “Authenticate”. On the <span class="nw">ru-text</span> page press “Continue”.</li>
+          <li>The browser shows a code. Copy it, paste it under “Enter authorization code” and press “Submit”.</li>
+        </ol>
+        <p>No “MCP Servers” there? In the settings, under “General”, change “Interface Layout” to “Software Engineering”.</p>
+        <p>In a terminal? Add the server with this command, then sign in with <code>/mcp</code>.</p>
+        <CodeBox text={nl(COMMANDS.antigravity)} label="Copy the command" />
+        <h4 class="h3">Switch it off</h4>
+        <p>In the menu of the server choose “Disable” or “Delete”. On our server the access closes by itself, after 30 days without checks.</p>
+      </ConnectWay>
+      <ConnectWay id="grok" name="Grok" way="the address in the settings">
+        <h4 class="h3">On grok.com</h4>
+        <p>Open <a href="https://grok.com/connectors" {...OUTSIDE}>the page of connectors</a>, press “New Connector”, then “Custom”. Paste the address, and on the <span class="nw">ru-text</span> page press “Continue”.</p>
+        <h4 class="h3">In Grok Bot on a computer</h4>
+        <ol class="list">
+          <li>In the side panel press “Connect apps”, and at the bottom “Add a custom connector”.</li>
+          <li>Enter the name <span class="nw">ru-text</span>, choose the type “Remote HTTPS” and paste the address. Press “Add plugin”.</li>
+          <li>Press “Authorize”, and on the <span class="nw">ru-text</span> page “Continue”.</li>
+        </ol>
+        <h4 class="h3">Switch it off</h4>
+        <p>On grok.com: on the same page of connectors. Ask Grok Bot to remove the <span class="nw">ru-text</span> connector. Whether Grok tells our server is up to Grok. If it does not, the access closes by itself, after 30 days without checks.</p>
+      </ConnectWay>
+    </div>
+  </Sec>
+
+  <Sec id="h-check" heading="How to see that it works" layout="aside">
+    <div class="stack">
+      <p>Write in a new chat:</p>
+      <CodeBox text={'Проверь сервером ru-text: В январе месяце цена составила 12000 рублей - это на 5% ниже.'} prose label="Copy the sentence" lang="ru" />
+      <p>If the server is connected, the AI calls it, sometimes asking your permission first, and shows the corrected text and a list of remarks. One of them is <span lang="ru">«в&nbsp;январе месяце»</span>, “in the month of January”: the word <span lang="ru">«месяце»</span> is not needed.</p>
+    </div>
+  </Sec>
+
+  <Sec id="h-limits" heading="How much you can check" layout="aside">
+    <div class="stack">
+      <p>50 checks a day, up to 20,000 characters each, which is about ten pages. An AI may spend two checks on one text. The count starts again at 3:00&nbsp;a.m. Moscow time, midnight UTC.</p>
+      <p>Need more? Write to <a href="mailto:support@ru-text.org">support@ru-text.org</a>.</p>
+    </div>
+  </Sec>
+
+  <Sec id="h-sends" heading="What goes to the server" layout="aside">
+    <div class="stack">
+      <p>From your conversation, only the text your AI sends to be checked.</p>
+      <PicPath names={['Your AI', 'Server', 'Answer']} label="One line of a conversation with an AI passes through the server and comes back corrected. The text does not stay on the server" />
+      <p>While the answer is being made, the text is in the memory of the server; after that it is gone. It does not get into the log. The server does not write down your IP address.</p>
+      <p>The server runs on the machines of Cloudflare, which may be outside Russia.</p>
+      <p>In full: <a href={href('/en/service/privacy/')}>the privacy policy</a> and <a href={href('/en/service/terms/')}>the terms of the service</a>.</p>
+    </div>
+  </Sec>
+</Base>

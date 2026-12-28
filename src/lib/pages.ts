@@ -6,12 +6,15 @@ export type Locale = 'ru' | 'en';
 
 export const PAGES = [
   { slug: 'install', ru: 'Подключить ru-text', en: 'Install ru-text' },
+  { slug: 'connect', ru: 'Подключить сервер ru-text', en: 'Connect the ru-text server' },
   { slug: 'how', ru: 'Как это работает', en: 'How it works' },
   { slug: 'rules', ru: 'Правила русского текста', en: 'Rules for Russian text' },
   { slug: 'ai-text', ru: 'Признаки ИИ-текста', en: 'Tells of AI-written text' },
   { slug: 'russia', ru: 'Какие ИИ работают в\u00A0России', en: 'Which AI works in Russia' },
+  { slug: 'law', ru: 'Закон о\u00A0русском языке', en: 'The Russian language law' },
   { slug: 'about', ru: 'О\u00A0проекте', en: 'About' },
   { slug: 'roadmap', ru: 'Дорожная карта', en: 'Roadmap' },
+  { slug: 'new', ru: 'Что нового в\u00A0ru-text 3.0', en: 'What is new in ru-text 3.0' },
   { slug: 'changelog', ru: 'Что изменилось', en: 'Changelog' },
   { slug: 'privacy', ru: 'Политика конфиденциальности', en: 'Privacy policy' },
   { slug: 'terms', ru: 'Условия использования', en: 'Terms of use' },
@@ -51,6 +54,16 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
     en: {
       title: 'Install ru-text in ChatGPT, Claude, Alice and other AI tools',
       description: 'How to install ru-text: a button for ChatGPT and Claude, one sentence for Claude Code, Codex and Cursor, short rules for Alice, GigaChat and other chats. Free.',
+    },
+  },
+  connect: {
+    ru: {
+      title: 'Сервер ru-text: проверка русского текста без нейросети',
+      description: 'Как подключить сервер ru-text к\u00A0Claude, ChatGPT, Codex, Antigravity и\u00A0Grok: кнопка или адрес, без имени и\u00A0почты. 50 проверок в\u00A0сутки бесплатно.',
+    },
+    en: {
+      title: 'The ru-text server: checks Russian text without a model',
+      description: 'How to connect the ru-text server to Claude, ChatGPT, Codex, Antigravity and Grok: a button or an address, no name and no email. 50 checks a day are free.',
     },
   },
   how: {
@@ -113,6 +126,16 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'What the ru-text skill for proofreading Russian text does today and what the next releases will bring.',
     },
   },
+  new: {
+    ru: {
+      title: 'ru-text 3.0: что нового в\u00A0вычитке и\u00A0что будет дальше',
+      description: 'Шесть перемен в\u00A0ru-text от\u00A0версии 2.0 до\u00A03.0 на\u00A0примерах «было\u00A0— стало»: штампы нейросети, живая речь, правка по\u00A0слову «вычитай», сервер. И\u00A0что будет дальше.',
+    },
+    en: {
+      title: 'ru-text 3.0: what has changed and what comes next',
+      description: 'Six changes in ru-text from release 2.0 to 3.0, each before and after: tells of AI-written text, natural speech, an edit on request, a server. And what comes next.',
+    },
+  },
   changelog: {
     ru: {
       title: 'Что изменилось в\u00A0ru-text: выпуски с\u00A0датами',
@@ -163,6 +186,16 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
       description: 'Where to write about ru-text: questions, a wrong rule, a new rule, a vulnerability and anything else. One person maintains the project.',
     },
   },
+  law: {
+    ru: {
+      title: 'Закон о\u00A0русском языке: вывески, сайты, реклама | ru-text',
+      description: 'Что должно быть по-русски на\u00A0вывеске, сайте и\u00A0в\u00A0рекламе: примеры, штрафы для ИП и\u00A0малой компании, какие заимствования есть в\u00A0словаре. Со\u00A0ссылками на\u00A0закон.',
+    },
+    en: {
+      title: 'Russian language law: signs, websites, advertising | ru-text',
+      description: 'What must be in Russian on a sign, a website and in an advertisement in Russia: examples, fines, which borrowings may stay. With links to the law itself.',
+    },
+  },
   b2b: {
     ru: {
       title: 'ru-text для\u00A0компаний: настройка под ваш стиль, лицензия, цены',
@@ -191,16 +224,19 @@ export const THOUGHT: Record<Locale, string> = {
  * The installation is not among them: it is the button that closes the header. */
 export const NAV: readonly Slug[] = ['how', 'rules'];
 /** The rest of the sections, behind the menu of the header; under 1024 px the two links stand before them. */
-export const MENU: readonly Slug[] = ['russia', 'b2b', 'about', 'roadmap'];
+export const MENU: readonly Slug[] = ['connect', 'russia', 'law', 'b2b', 'about', 'roadmap'];
 /** The footer: every page of the site, in four named groups; the two legal papers stand on the last line, beside the publisher. */
 export const FOOTER: readonly { id: string; ru: string; en: string; links: readonly Slug[] }[] = [
-  { id: 'start', ru: 'Начать', en: 'Start', links: ['install', 'russia', 'support'] },
-  { id: 'learn', ru: 'Разобраться', en: 'Learn', links: ['how', 'rules', 'ai-text'] },
-  { id: 'project', ru: 'Проект', en: 'Project', links: ['about', 'roadmap', 'changelog'] },
+  { id: 'start', ru: 'Начать', en: 'Start', links: ['install', 'connect', 'russia', 'support'] },
+  { id: 'learn', ru: 'Разобраться', en: 'Learn', links: ['how', 'rules', 'ai-text', 'law'] },
+  { id: 'project', ru: 'Проект', en: 'Project', links: ['about', 'new', 'roadmap', 'changelog'] },
   { id: 'companies', ru: 'Для компаний', en: 'For companies', links: ['b2b', 'security'] },
 ];
-/** The footer calls /b2b/ by what one does there. */
+/** The footer calls /b2b/ by what one does there, */
 export const ORDER: Record<Locale, string> = { ru: 'Заказать интеграцию', en: 'Request an integration' };
+/** and /new/ by a short name: four columns of whole names have to stand on one line. */
+export const NEWS: Record<Locale, string> = { ru: 'Что нового в\u00A03.0', en: 'What is new in 3.0' };
+export const inFooter = (slug: Slug, locale: Locale): string => (slug === 'b2b' ? ORDER[locale] : slug === 'new' ? NEWS[locale] : title(slug, locale));
 export const LEGAL: readonly Slug[] = ['terms', 'privacy'];
 
 export const PUBLISHER = {

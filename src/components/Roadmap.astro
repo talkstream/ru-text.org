@@ -8,7 +8,7 @@ import Inline from './Inline.astro';
 import Row from './Row.astro';
 import Rows from './Rows.astro';
 import Sec from './Sec.astro';
-import { DISCLAIMER, FLOW, PAIRS, PATH, PLACES, RELEASES, STATIONS, TEXT, USES, WAYS, type Cell, type L } from '../data/roadmap';
+import { DISCLAIMER, FLOW, PAIRS, PATH, PLACES, RELEASES, STATIONS, STARS, TEXT, USES, WAYS, type Cell, type L } from '../data/roadmap';
 import { title } from '../lib/pages';
 import { facts, fill, grouped, longDate, state, type Locale } from '../lib/roadmap';
 
@@ -24,7 +24,7 @@ const cellText = (c: Cell) => typeof c === 'string' ? t(TEXT[c]) : t(c);
 const numbers = [
   { over: t(TEXT.over), n: grouped(facts.rulesOver, locale), text: t(TEXT.rules) },
   { n: String(facts.places.length), text: t(TEXT.places) },
-  { n: String(facts.stars), text: t(TEXT.stars) },
+  { n: String(facts.stars), text: t(STARS[new Intl.PluralRules(locale).select(facts.stars) as 'one' | 'few'] ?? STARS.other) },
 ];
 ---
 <Sec id="roadmap" heading={title('roadmap', locale)} level={1}>

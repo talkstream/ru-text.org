@@ -8,6 +8,7 @@ import Go from '../components/Go.astro';
 import Row from '../components/Row.astro';
 import Rows from '../components/Rows.astro';
 import Sec from '../components/Sec.astro';
+import PicBack from '../components/pic/PicBack.astro';
 import { GROUPS } from '../data/ai-text';
 import { FINDING, TRIED } from '../data/company';
 import { TOKENS } from '../data/install-checks';
@@ -41,9 +42,9 @@ const SKILLS = [
   <Sec id="ask" heading="Что попросить">
     <div class="stack">
       <Rows layout="three">
-        <Row name="«Вычитай этот текст»"><p>Вернётся исправленный текст и&nbsp;список правок: что было, что стало и&nbsp;почему. Номер правила&nbsp;— по&nbsp;просьбе.</p></Row>
-        <Row name='«Прогони <span class="nw">ru-text</span> по&nbsp;этому письму»'><p>Полная проверка: находки по&nbsp;всем правилам, у&nbsp;каждой&nbsp;— правило и&nbsp;его номер. Сам текст не&nbsp;меняется.</p></Row>
-        <Row name="«Оцени текст от&nbsp;0 до&nbsp;10»"><p>Балл по&nbsp;пяти шкалам и&nbsp;замечания, к&nbsp;каждому приведена цитата.</p></Row>
+        <Row name="«Вычитай этот текст»"><PicBack kind="edit" /><p>Исправленный текст и&nbsp;список правок с&nbsp;объяснениями. Номер правила&nbsp;— по&nbsp;просьбе.</p></Row>
+        <Row name='«Прогони <span class="nw">ru-text</span> по&nbsp;этому письму»'><PicBack kind="check" /><p>Находки по&nbsp;всем правилам, у&nbsp;каждой номер правила. Сам&nbsp;текст не&nbsp;меняется.</p></Row>
+        <Row name="«Оцени текст от&nbsp;0 до&nbsp;10»"><PicBack kind="score" /><p>Балл по&nbsp;пяти шкалам и&nbsp;замечания с&nbsp;цитатами.</p></Row>
       </Rows>
       <p>Если ИИ не&nbsp;узнаёт второй и&nbsp;третий запрос, попросите поставить ещё <span class="nw">ru-check</span> (проверку) и&nbsp;<span class="nw">ru-score</span> (оценку).</p>
     </div>
@@ -103,6 +104,8 @@ const SKILLS = [
       </Row>
       <Row id="nbsp" name="Поставит&nbsp;ли он неразрывные пробелы?">
         <p>В&nbsp;чате&nbsp;— нет: полная проверка только перечисляет в&nbsp;списке «Не&nbsp;проверено», где они нужны. В&nbsp;файле они могут появиться, если вы попросили править сам файл. Не&nbsp;нужны&nbsp;— скажите «без неразрывных пробелов».</p>
+        <p>Сервер ставит их точно: это программа, и&nbsp;она видит каждый знак. Но&nbsp;ответ в&nbsp;чат переписывает ваш&nbsp;ИИ, и&nbsp;пробелы могут пропасть. Проверьте в&nbsp;редакторе, где видны скрытые знаки.</p>
+        <Go page="connect" />
       </Row>
       <Row id="word" name="А&nbsp;если у&nbsp;меня файл Word или большой текст?">
         <p>Файл откроет ваш ИИ, если умеет. Не&nbsp;умеет&nbsp;— вставьте текст в&nbsp;чат, а&nbsp;правки перенесите сами. Большой текст отдавайте по&nbsp;частям, например по&nbsp;главам: предел объёма у&nbsp;каждого ИИ свой.</p>

@@ -1,0 +1,12 @@
+---
+// A living word in its place: the text round it is bars, the word «ну» is letters, and the caret of the mark holds the place where it stands. The letters are the
+// outlines of Golos Text 600 at 104: a drawing asks for no size of type of its own, and stands the same before the font has come.
+import Pic from './Pic.astro';
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<Pic box="0 0 640 184" label={label}>
+  <path class="p-line" d="M0 0H176V16H0ZM192 0H256V16H192ZM272 0H448V16H272ZM464 0H568V16H464ZM176 88H272V104H176ZM288 88H336V104H288ZM352 88H528V104H352ZM0 168H128V184H0ZM144 168H336V184H144Z" />
+  <path d="M0 104V31H16V60H47V31H62V104H47V73H16V104ZM86 126Q85 126 83 126V114Q85 114 86 114Q88 114 90 113Q91 112 92 110Q94 108 95 104L72 49H87L102 87L116 49H130L109 104Q106 112 103 117Q100 121 96 124Q93 126 86 126Z" />
+  <path class="p-red" d="M24 120H48V152H24Z" />
+</Pic>

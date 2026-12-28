@@ -32,7 +32,7 @@ import { markRussian, ruParts } from '../src/lib/ru-in-en.ts';
 const same = (a, b, what) => assert.deepEqual([...a].sort(), [...b].sort(), what);
 
 test('every page has an English file of its own, and none is a stub', () => {
-  // Off the map of pages: the two papers of the service. The page of consent leads to them, and nothing on the site does.
+  // Off the map of pages: the two papers of the service, to which the page of consent and /connect/ lead.
   const closed = ['service'];
   same(readdirSync('src/pages/en'), ['index.astro', ...PAGES.map((p) => `${p.slug}.astro`), ...closed]);
   for (const f of closed) assert.ok(readdirSync('src/pages').includes(f), f);

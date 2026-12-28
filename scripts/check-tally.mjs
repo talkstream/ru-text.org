@@ -4,18 +4,23 @@
 //      beginnings of the links it counts (LEAVING);
 //   3. the address stands on every page the contract names (src/data/tally.json), or, in a build for showing and in a preview, on none; it is the
 //      address of the counter and no other;
-//   4. the policy of a page (connect-src) lets out exactly that address, or nothing.
+//   4. the policy of a page (connect-src) lets out exactly that address, or nothing, and it has every line of NEVER;
+//   5. the markup itself sends nothing: no form with an address, no `ping`, no handler in an attribute, no page that leaves by itself.
+// ⚠ It reads what we write by mistake. An address in pieces of a string it does not see: such a request is stopped by the policy, all but one — a page that
+// goes to another address itself (`location`), for which a policy has no word.
 // Usage: node scripts/check-tally.mjs [--root DIR]
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { walk } from './check-html.mjs';
 import { rootOf } from './lib-safe.mjs';
 import { LEAVING } from '../src/lib/tally-client.ts';
-import { TALLY, TALLY_ADDRESS, connectSrc } from '../src/lib/tally.ts';
+import { NEVER, TALLY, TALLY_ADDRESS, connectSrc } from '../src/lib/tally.ts';
 
 const OUTSIDE = /^\s*(?:[a-z][a-z0-9+.-]*:)?\/\//i;
 const LOADS = /^(?:stylesheet|icon|shortcut|apple-touch-icon|mask-icon|preload|modulepreload|prefetch|prerender|preconnect|dns-prefetch|manifest)$/i;
 const attr = (attrs, name) => new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(attrs)?.slice(1).find((v) => v !== undefined);
+
+const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 
 /** What a script must not hold: a way to open a connection, a script fetched while it runs, an address. */
 export function scriptProblems(js) {
@@ -30,14 +35,20 @@ export function scriptProblems(js) {
 
 export function pageProblems(html) {
   const out = [];
-  for (const [, name, attrs] of html.matchAll(/<([a-z][a-z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)) {
+  // Tags are looked for in the markup alone: in a script `i<n;` begins one too.
+  const markup = html.replace(/<!--[\s\S]*?-->/g, '').replace(SCRIPT, '<script$1></script>');
+  for (const [, name, attrs] of markup.matchAll(/<([a-z][a-z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)) {
     const urls = [];
     if (/^link$/i.test(name)) { if ((attr(attrs, 'rel') ?? '').split(/\s+/).some((r) => LOADS.test(r))) urls.push(attr(attrs, 'href')); }
     else if (!/^(a|area|meta|base)$/i.test(name)) urls.push(attr(attrs, 'src'), attr(attrs, 'poster'), attr(attrs, 'data'), attr(attrs, 'href'), ...(attr(attrs, 'srcset') ?? '').split(','));
+    for (const sends of ['action', 'formaction', 'ping']) if (attr(attrs, sends) !== undefined) out.push(`<${name.toLowerCase()}> sends by itself: ${sends}`);
+    const handler = /\s(on[a-z]+)\s*=/i.exec(attrs.replace(/"[^"]*"|'[^']*'/g, '""'))?.[1];
+    if (handler) out.push(`<${name.toLowerCase()}> has a handler in the markup: ${handler}`);
+    if (/^meta$/i.test(name) && /^refresh$/i.test(attr(attrs, 'http-equiv') ?? '')) out.push('the page leaves by itself: meta refresh');
     for (const url of urls) if (url && OUTSIDE.test(url)) out.push(`<${name.toLowerCase()}> is loaded from another site: ${url.trim().slice(0, 80)}`);
   }
   for (const [, , css] of html.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi)) out.push(...cssProblems(css));
-  for (const [, attrs, js] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) if (attr(attrs, 'type') !== 'application/ld+json') out.push(...scriptProblems(js));
+  for (const [, attrs, js] of html.matchAll(SCRIPT)) if (attr(attrs, 'type') !== 'application/ld+json') out.push(...scriptProblems(js));
   return out;
 }
 const cssProblems = (css) => [...css.matchAll(/url\(\s*["']?([^"')]+)|@import\s+["']([^"']+)/gi)].map((m) => m[1] ?? m[2]).filter((u) => OUTSIDE.test(u)).map((u) => `a style is loaded from another site: ${u}`);
@@ -54,7 +65,9 @@ export function checkTally(dist) {
   for (const { file, html, address } of pages) {
     const wanted = on && TALLY.page.includes(pageOf(file)) ? TALLY_ADDRESS : undefined;
     if (address !== wanted) out.push(`${file}: the address of the counter is ${address ?? 'missing'}, expected ${wanted ?? 'none'}`);
-    const policy = /http-equiv="content-security-policy" content="([^"]*)"/i.exec(html)?.[1].split(';').map((d) => d.trim()).filter((d) => d.startsWith('connect-src')) ?? [];
+    const lines = /http-equiv="content-security-policy" content="([^"]*)"/i.exec(html)?.[1].split(';').map((d) => d.trim()) ?? [];
+    const policy = lines.filter((d) => d.startsWith('connect-src'));
+    for (const never of NEVER) if (!lines.includes(never)) out.push(`${file}: the policy of the page lacks «${never}»`);
     if (policy.join('; ') !== connectSrc(wanted)) out.push(`${file}: the policy of the page says «${policy.join('; ') || 'nothing of connections'}», expected «${connectSrc(wanted)}»`);
     for (const p of pageProblems(html)) out.push(`${file}: ${p}`);
   }

@@ -1,0 +1,34 @@
+---
+// What comes back on each of the three requests of /how/: `edit` a text with a place mended and the list of edits beside it; `check` the same text untouched, with
+// a mark at every finding; `score` five scales. The words are under it, so a screen reader passes by.
+import Pic from './Pic.astro';
+interface Props { kind: 'edit' | 'check' | 'score' }
+const { kind } = Astro.props;
+---
+<Pic box="0 0 256 72" class="pic-back">
+  {kind === 'edit' && (
+    <>
+      <path class="p-line" d="M0 0H144V8H0ZM0 16H40V24H0ZM96 16H136V24H96ZM0 32H144V40H0ZM0 48H120V56H0ZM0 64H72V72H0Z" />
+      <path class="p-red" d="M48 16H88V24H48Z" />
+      <path d="M176 0H184V8H176ZM176 32H184V40H176ZM176 64H184V72H176ZM192 0H256V8H192ZM192 32H240V40H192ZM192 64H248V72H192Z" />
+    </>
+  )}
+  {kind === 'check' && (
+    <>
+      <path class="p-line" d="M24 0H168V8H24ZM24 16H160V24H24ZM24 32H168V40H24ZM24 48H144V56H24ZM24 64H96V72H24Z" />
+      <path d="M0 0H8V8H0ZM0 48H8V56H0ZM0 64H8V72H0Z" />
+      <path class="p-red" d="M0 16H8V24H0Z" />
+    </>
+  )}
+  {kind === 'score' && (
+    <>
+      <path class="p-line" d="M0 0H160V8H0ZM0 16H160V24H0ZM0 32H160V40H0ZM0 48H160V56H0ZM0 64H160V72H0Z" />
+      <path d="M0 0H144V8H0ZM0 16H112V24H0ZM0 32H152V40H0ZM0 64H128V72H0Z" />
+      <path class="p-red" d="M0 48H64V56H0Z" />
+    </>
+  )}
+</Pic>
+
+<style is:global>
+  .pic-back { max-width: 256px; margin-block: var(--space-step-1); }
+</style>
