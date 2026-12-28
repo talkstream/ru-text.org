@@ -111,7 +111,7 @@
 @media (forced-colors: active) and (prefers-color-scheme: light) { html:root:root img.when-light { display: block; } html:root:root img.when-dark { display: none; } }
 /* «More contrast» of the system: a caption is as bright as a text, a line is seen. */
 @media (prefers-contrast: more) {
-  html:root:root { --fg: var(--head); --fg-soft: var(--head); --fg-faint: var(--head); --edge: var(--head); --rule: var(--dash); }
+  html:root:root { --fg: var(--head); --fg-soft: var(--head); --fg-faint: var(--head); --edge: var(--head); --on-plate: var(--head); --rule: var(--dash); }
 }
 /* What only one theme shows: the two files of the mark, the two names of the switch. */
 .when-light, .when-dark { display: flex; align-items: center; gap: 12px; }

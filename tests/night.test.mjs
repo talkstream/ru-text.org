@@ -75,8 +75,8 @@ const problemsOf = (roles, colours) => {
     if (r < ratio) out.push(`${what}: ${r.toFixed(2)}:1, at least ${ratio}`);
   }
   for (const [a, b, least] of APART) if (wcag(at(a), at(b)) < least) out.push(`${a} and ${b} run together: ${wcag(at(a), at(b)).toFixed(2)}, at least ${least}`);
-  // A sign that may hang is seen before the one that must not: by day the first is black, so by night the second goes nearer to the page.
-  if (wcag(at('plate'), at('bg')) >= wcag(at('mass'), at('bg'))) out.push('a sign that must not hang is seen better than the one that may');
+  // A sign that may hang is seen before the one that must not: by day the first is black, so by night the second stands out less than half as much.
+  if (2 * (wcag(at('plate'), at('bg')) - 1) > wcag(at('mass'), at('bg')) - 1) out.push('a sign that must not hang is seen better than the one that may');
   const lum = (hex) => channels(hex).reduce((s, c) => s + c, 0);
   for (const role of DARKER) if (lum(at(role)) >= lum(at('bg'))) out.push(`--${role} is not darker than the page`);
   return out;
@@ -111,6 +111,23 @@ test('the night before 28.12.2026 is red here: all that is light was one white, 
   const was = { ...tokens, night: '#18181b', 'night-2': '#232326', 'line-night': '#38383d', 'pale-night': '#38383d', 'night-deep': '#f4f3ee', 'on-deep-night': '#18181b', 'on-night': '#f4f3ee', 'on-night-head': '#f4f3ee', 'on-night-soft': '#b9b5ad', 'dash-night': '#b9b5ad', 'figure-night': '#f4f3ee', 'action-night': '#f0564a', 'on-action-night': '#18181b' };
   const found = problemsOf(chosen, was);
   for (const what of ['the running text: Lc 98.8, 75 to 90', 'a heading, up to 56 px and bold: Lc 98.8, 80 to 92', 'the words of the red button: Lc 41.8, 65 to 90', 'figure and dash run together: 1.84, at least 2.4', '--mass is not darker than the page']) assert.ok(found.includes(what), `${what}\n${found.join('\n')}`);
+});
+
+test('a sign that must not hang, as bright as it was refused, is red', () => {
+  const found = problemsOf(chosen, { ...tokens, 'plate-night': '#383633', 'on-plate-night': '#a8a29a' });
+  assert.ok(found.includes('a sign that must not hang is seen better than the one that may'), found.join('\n'));
+});
+
+/** What a finger leaves: the ink of a touch over the ground of a press. By night they go opposite ways, and a thin touch put the press out: 1.01 to 1. */
+const touch = (tap) => {
+  const mix = (a, b) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * tap + parseInt(b.slice(i, i + 2), 16) * (1 - tap)).toString(16).padStart(2, '0')).join('')}`;
+  const at = (role) => tokens[chosen[role]];
+  return Math.min(...['bg', 'over'].map((ground) => wcag(mix(at('fg'), at('press')), at(ground))));
+};
+test('a touch is seen by night on the page and in the menu', () => {
+  const tap = Number(/--tap: (\d+)%/.exec(block(":root[data-theme='dark'] {"))[1]) / 100;
+  assert.ok(touch(tap) >= 1.4, `${touch(tap).toFixed(2)}`);
+  assert.ok(touch(0.12) < 1.1, 'the touch of the day would be seen by night too, so this test holds nothing');
 });
 
 test('no two greys of the page are of a cold and of a warm light: the night is of one hue', () => {
