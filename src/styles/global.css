@@ -174,7 +174,7 @@ nav a, .legal a, .go, .btn, .choice, .spot, .skip { text-decoration-line: none; 
 .btn .icon--out { display: inline-block; vertical-align: -5px; margin-left: 4px; }
 /* Paper on the red of the day 5.56:1, on the one of the night 4.70:1. */
 .btn--primary { background: var(--action); border-color: transparent; color: var(--on-action); }
-.copy, html:not(.js) .nav-menu__theme { display: none; }
+.copy, html:not(.js) :is(.nav-menu__theme, .legal button) { display: none; }
 html.js .copy { display: inline-flex; }
 html.js .nojs { display: none; }
 .copy .icon { display: inline-block; vertical-align: -5px; margin-right: var(--space-step-1); }
@@ -192,14 +192,14 @@ html { -webkit-tap-highlight-color: color-mix(in srgb, var(--fg) var(--tap), tra
 :is(nav, .legal) :is(a, button, summary):focus-visible, .fold > summary:focus-visible { outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) {
   a:hover { text-decoration-color: var(--fg); text-decoration-thickness: 2px; }
-  nav a:hover, .legal a:hover, .nav-menu :is(summary, button):hover, .choice:hover, .spot:hover, .fold > summary:hover, .btn:hover { background: var(--hover); }
+  nav a:hover, .legal :is(a, button):hover, .nav-menu :is(summary, button):hover, .choice:hover, .spot:hover, .fold > summary:hover, .btn:hover { background: var(--hover); }
   .go:hover .icon { transform: translateX(2px); }
   /* 0.95 keeps the label above 4.5:1 on the red of either theme. */
   .btn--primary:hover { background: var(--action); opacity: 0.95; }
   .codebox .btn:hover { background: var(--on-panel); }
-  .nav-menu__list :is(a, button):hover, .site-footer nav a:hover, .site-footer .legal a:hover { background: var(--lift); }
+  .nav-menu__list :is(a, button):hover, .site-footer nav a:hover, .site-footer .legal :is(a, button):hover { background: var(--lift); }
 }
-nav a:active, .legal a:active, .nav-menu :is(summary, button):active, .nav-menu__list :is(a, button):active, .site-footer nav a:active, .site-footer .legal a:active, .choice:active, .spot:active, .fold > summary:active, .btn:active, .codebox .btn:active { background: var(--press); }
+nav a:active, .legal :is(a, button):active, .nav-menu :is(summary, button):active, .nav-menu__list :is(a, button):active, .site-footer nav a:active, .site-footer .legal :is(a, button):active, .choice:active, .spot:active, .fold > summary:active, .btn:active, .codebox .btn:active { background: var(--press); }
 /* Darker in either theme: the words of the red button only gain contrast. */
 .btn--primary:active { background: color-mix(in srgb, var(--action) 85%, var(--color-ink)); opacity: 1; }
 [aria-current='page'] { font-weight: var(--name-weight); }
@@ -210,11 +210,11 @@ nav [aria-current='page'] { color: var(--head); }
    the trace of a jump. Only a curtain changes the layout. It all stands inside this query: whoever asked for less motion has the end at once. ---------- */
 @media (prefers-reduced-motion: no-preference) {
   /* The ground of a press comes at once and fades after it, so a short tap is seen too. */
-  nav a, .legal a, .nav-menu :is(summary, button), .choice, .spot, .fold > summary { transition: background-color var(--t); }
+  nav a, .legal :is(a, button), .nav-menu :is(summary, button), .choice, .spot, .fold > summary { transition: background-color var(--t); }
   .btn { transition: background-color var(--t), opacity var(--t); }
   .site-header { transition: border-color var(--t); }
   .icon { transition: transform var(--t); }
-  html.js .spot[aria-current], :is(nav a, .legal a, .nav-menu :is(summary, button), .choice, .spot, .fold > summary, .btn):active { transition-duration: 0s; }
+  html.js .spot[aria-current], :is(nav a, .legal :is(a, button), .nav-menu :is(summary, button), .choice, .spot, .fold > summary, .btn):active { transition-duration: 0s; }
 
   /* A line opens as a curtain: its text stands in its place, and the lines under it go down. It leaves faster than it came. */
   .fold::details-content { display: grid; grid-template: minmax(0, 0fr) / minmax(0, 1fr); overflow-y: clip; transition: grid-template-rows var(--t), content-visibility var(--t) allow-discrete; }
@@ -626,11 +626,15 @@ main:has(.end) + .site-footer .site-footer__thought { display: none; }
 .order { color: var(--accent-word); }
 .legal { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-step-2); color: var(--fg-soft); font-size: var(--type-label-md-size); }
 .legal > * { display: inline-flex; align-items: center; min-height: 48px; }
-.legal a { margin-inline: -8px; padding-inline: 8px; }
+.legal :is(a, button) { margin-inline: -8px; padding-inline: 8px; }
+/* The switch of the theme stands at the other end of the line; where the line is full, it opens the next one from its edge. */
+.legal button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.legal button > span { gap: var(--space-step-1); }
 @media (max-width: 600px) { .site-footer__nav { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1120px) {
   .site-footer__grid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
   .site-footer__brand { grid-column: 1 / span 3; }
   .site-footer__nav { grid-column: 4 / -1; grid-template-columns: repeat(4, auto); justify-content: space-between; }
   .site-footer .legal { grid-column: 1 / -1; }
+  .legal button { margin-left: auto; }
 }

@@ -333,9 +333,9 @@ test('2. the theme turns in one frame: the red button does not come after the pa
     const w = window as unknown as Seen;
     w.said = [];
     const look = () => { w.said.push(['.btn--primary', '.nav-menu__list', 'html'].map((q) => getComputedStyle(document.querySelector(q)!).backgroundColor).join(' ')); if (w.said.length < 5) requestAnimationFrame(look); };
-    document.querySelector('[data-theme-button]')!.addEventListener('click', () => requestAnimationFrame(look));
+    document.querySelector('.nav-menu [data-theme-button]')!.addEventListener('click', () => requestAnimationFrame(look));
   });
-  await page.locator('[data-theme-button]').click();
+  await page.locator('.nav-menu [data-theme-button]').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as Seen).said.length)).toBe(5);
   expect(await heard(page)).toEqual([['action', 'over', 'bg'].map((role) => colour('dark', role)).join(' ')]);
 });

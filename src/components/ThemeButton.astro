@@ -1,0 +1,10 @@
+---
+// The switch of the theme, in the menu and in the footer. It names what a press gives, as the other lines do, so it needs no tick and no pressed state.
+// Header.astro has its script; without JavaScript it is not shown.
+import Icon from './Icon.astro';
+import type { Locale } from '../lib/pages';
+
+interface Props { locale: Locale }
+const ru = Astro.props.locale === 'ru';
+---
+<button type="button" data-theme-button><span class="when-light"><Icon name="moon" />{ru ? 'Тёмная тема' : 'Dark theme'}</span><span class="when-dark"><Icon name="sun" />{ru ? 'Светлая тема' : 'Light theme'}</span></button>

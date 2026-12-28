@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Name from './Name.astro';
+import ThemeButton from './ThemeButton.astro';
 import { FOOTER, LEGAL, PUBLISHER, THOUGHT, inFooter, title, type Locale, type Slug } from '../lib/pages';
 import { href } from '../lib/url';
 
@@ -32,6 +33,6 @@ const link = (slug: Slug) => ({ href: getRelativeLocaleUrl(locale, `${slug}/`), 
         </div>
       ))}
     </nav>
-    <p class="legal"><span>{PUBLISHER[locale]}</span>{LEGAL.map((slug) => <>{' '}<a {...link(slug)}>{title(slug, locale)}</a></>)}</p>
+    <p class="legal"><span>{PUBLISHER[locale]}</span>{LEGAL.map((slug) => <>{' '}<a {...link(slug)}>{title(slug, locale)}</a></>)}{' '}<ThemeButton locale={locale} /></p>
   </div>
 </footer>

@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Icon from './Icon.astro';
+import ThemeButton from './ThemeButton.astro';
 import { OUTSIDE } from '../lib/links';
 import { MENU, NAV, title, type Locale, type Slug } from '../lib/pages';
 import { href } from '../lib/url';
@@ -38,11 +39,7 @@ const [act, ...more] = title('install', locale).split(' ');
           <ul>
             <li><a href={REPO} {...OUTSIDE} aria-label={ru ? 'ru-text на GitHub' : 'ru-text on GitHub'}><Icon name="github" />GitHub</a></li>
             <li><a href={switchHref} hreflang={ru ? 'en' : 'ru'} lang={ru ? 'en' : 'ru'}><Icon name="globe" />{ru ? 'English' : 'Русский'}</a></li>
-            {/* The line names what a press gives, as the other lines do, so it needs no tick and no pressed state. */}
-            <li class="nav-menu__theme"><button type="button" data-theme-button>
-              <span class="when-light"><Icon name="moon" />{ru ? 'Тёмная тема' : 'Dark theme'}</span>
-              <span class="when-dark"><Icon name="sun" />{ru ? 'Светлая тема' : 'Light theme'}</span>
-            </button></li>
+            <li class="nav-menu__theme"><ThemeButton locale={locale} /></li>
           </ul>
         </div>
       </details>
@@ -52,9 +49,9 @@ const [act, ...more] = title('install', locale).split(' ');
 </header>
 <script>
   import { THEME_KEY } from '../lib/theme-key';
-  // The theme entry of the menu shows only when JavaScript runs (CSS keys it on html.js, set by the boot script).
+  // The two switches of the theme, of the menu and of the footer, show only when JavaScript runs (CSS keys them on html.js, set by the boot script).
   // A press stores the opposite of the theme now on screen; until then the system setting rules.
-  document.querySelector('[data-theme-button]')?.addEventListener('click', () => {
+  for (const b of document.querySelectorAll('[data-theme-button]')) b.addEventListener('click', () => {
     const next = getComputedStyle(document.documentElement).colorScheme === 'dark' ? 'light' : 'dark';
     dispatchEvent(new CustomEvent('storage', { detail: next })); // the boot script puts it on the page
     document.getAnimations().forEach((a) => a.finish()); // the whole page turns in one frame, the red button does not come after it

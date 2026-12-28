@@ -57,7 +57,7 @@ test('the line of the menu switches the theme and keeps the choice; it names wha
   const button = page.locator('.nav-menu__theme button');
   const menu = page.locator('.nav-menu summary');
   await menu.click();
-  await expect(page.getByRole('button', { name: 'Тёмная тема', exact: true })).toBeVisible();
+  await expect(page.locator('.nav-menu').getByRole('button', { name: 'Тёмная тема', exact: true })).toBeVisible();
   await expect(button.locator('.icon--moon')).toBeVisible();
   await expect(button.locator('.icon--sun')).toBeHidden();
   await button.click();
@@ -65,12 +65,36 @@ test('the line of the menu switches the theme and keeps the choice; it names wha
   await page.reload();
   await expect.poll(() => bg(page)).toBe(NIGHT); // that it is so before the first paint is the case above
   await menu.click();
-  await expect(page.getByRole('button', { name: 'Светлая тема', exact: true })).toBeVisible();
+  await expect(page.locator('.nav-menu').getByRole('button', { name: 'Светлая тема', exact: true })).toBeVisible();
   await expect(button.locator('.icon--sun')).toBeVisible();
   await button.click();
   await expect.poll(() => bg(page)).toBe(PAPER);
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('light');
 });
+
+for (const [path, dark, light] of [['/how/', 'Тёмная тема', 'Светлая тема'], ['/en/how/', 'Dark theme', 'Light theme']] as const) {
+  test(`${path}: the footer has the switch of the menu, by the same name, and a press leaves the reader where he was`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(path);
+    const button = page.locator('.site-footer [data-theme-button]');
+    await expect(page.locator('[data-theme-button]')).toHaveCount(2);
+    await button.scrollIntoViewIfNeeded();
+    await expect(button).toHaveAccessibleName(dark);
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    const before = (await button.boundingBox())!;
+    await button.click();
+    await expect.poll(() => bg(page)).toBe(NIGHT);
+    await expect(button).toHaveAccessibleName(light);
+    const after = (await button.boundingBox())!;
+    expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+    await page.locator('.nav-menu summary').click();
+    await expect(page.locator('.nav-menu').getByRole('button', { name: light, exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await button.click();
+    await expect.poll(() => bg(page)).toBe(PAPER);
+    expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('light');
+  });
+}
 
 /** The colour the bar of the browser takes: of the meta whose condition holds. */
 const bar = (page: Page) => page.evaluate(() => {
@@ -200,8 +224,8 @@ test('the switch names the other theme when the system chose the one on screen',
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/how/');
   await page.locator('.nav-menu summary').click();
-  await expect(page.getByRole('button', { name: 'Светлая тема', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Светлая тема', exact: true }).click();
+  await expect(page.locator('.nav-menu').getByRole('button', { name: 'Светлая тема', exact: true })).toBeVisible();
+  await page.locator('.nav-menu').getByRole('button', { name: 'Светлая тема', exact: true }).click();
   await expect.poll(() => bg(page)).toBe(PAPER);
 });
 
@@ -212,7 +236,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/');
     await page.locator('.nav-menu summary').click();
     await expect(page.locator('.nav-menu__list a').first()).toBeAttached();
-    await expect(page.locator('.nav-menu__theme')).toBeHidden();
+    for (const b of await page.locator('[data-theme-button]').all()) await expect(b).toBeHidden();
     expect(await bg(page)).toBe(NIGHT);
   });
 });
