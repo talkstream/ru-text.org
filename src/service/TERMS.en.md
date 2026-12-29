@@ -4,7 +4,7 @@
 
 **Who is responsible for the service:** Individual Entrepreneur Arseniy Sergeevich Kamyshev, INN 667115871065, OGRNIP 321665800125595 (registration numbers in Russia). Mail: support@ru-text.org.
 
-By pressing “Continue”, “Connect with the key” or “Sign in” on the connection page you accept these terms and the [privacy policy](https://ru-text.org/en/service/privacy/).
+By pressing “Continue”, “Connect with the key” or “Sign in” on the connection page you accept these terms and the [privacy policy](https://ru-text.org/en/service/privacy/). The same terms hold when you check a text on the page [ru-text.org/en/check/](https://ru-text.org/en/check/).
 
 ## What the service does
 
@@ -20,7 +20,7 @@ What to correct and what to publish is for you to decide.
 
 ## The free limit
 
-A guest, that is, a person who has connected without a key or a login, has 50 checks a day. A day begins at 00:00 UTC. With a valid key or login there is no daily limit.
+A guest, that is, a person who has connected without a key or a login, has 50 checks a day. A day begins at 00:00 UTC. With a valid key or login there is no daily limit; the limits of a company are named in its contract.
 
 One check takes up to 20,000 characters, for everybody, and up to 1,500 on the page ru-text.org/en/check/. On that page one IP address has up to 100 checks a day. One person can have up to 50 connections: the next one closes one of the earlier ones.
 
@@ -40,7 +40,7 @@ We may close a connection for this.
 
 ## Keys and logins
 
-A key or a login is given to you and works until the date stated. At present we give them free of charge and for a time: to those who review the service for catalogues and to companies on trial. Do not publish the key or the password: whoever sees it can use it. If you have lost it, write to support@ru-text.org and name the login or the number of the key: we will close the old one and give you a new one.
+A key or a login is given to you and works until the date stated. A company gets them under a contract, for its term. Free of charge and for a time we give them to those who review the service for catalogues and to companies on trial. Do not publish the key or the password: whoever sees it can use it. If you have lost it, write to support@ru-text.org and name the login or the number of the key: we will close the old one and give you a new one.
 
 ## Liability
 

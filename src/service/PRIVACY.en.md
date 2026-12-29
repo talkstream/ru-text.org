@@ -30,7 +30,7 @@ The connection page leaves one more cookie in the browser, for 10 minutes: it ke
 
 **A check on the site.** On ru-text.org/en/check/ you can paste a text and check it without connecting the server to your AI. When you touch the field, the page asks the ru-text server for a pass that is good once; there is no text in that request. When you press “Check”, the text goes to the server. The server checks it, answers and does not keep it. Each of the two requests leaves a line in the log: the time, the response code, the reason of a refusal, the number of characters and the duration. There is no guest number and no cookie in that line. So that there are enough checks for everybody, the server counts the requests of one address and of one network: it keeps hashes of both for up to two days and does not write the addresses themselves down. The number of a used pass is kept for five minutes, so that it cannot be shown twice; there is no address in that record.
 
-**The log.** Every request of a program leaves a line in the log: the time, the name and version of the program, the kind of request and its number, the response code, the duration, the number of bytes in the request and the answer, and a mark of who has come: a guest, the owner of a key or the owner of a login. A connection leaves lines of its own: the page was shown, the connection was opened, renewed or closed, what was refused and why. The log holds no text, no address and no number of a guest. In place of the number of the guest, the key or the login, and in place of the number of the connection, there are eight characters of a hash. If a program comes with a key and not through the connection page, the line holds the number of the key; there is no name in it.
+**The log.** Every request of a program leaves a line in the log: the time, the name and version of the program, the kind of request and its number, the response code, the duration, the number of bytes in the request and the answer, and a mark of who has come: a guest, the owner of a key or the owner of a login. A connection leaves lines of its own: the page was shown, the connection was opened, renewed or closed, what was refused and why. The log holds no text, no address and no number of a guest. In place of the number of the guest, the key or the login, and in place of the number of the connection, there are eight characters of a hash. One case is different: if a program comes with a key and not through the connection page, the line holds the number of the key; there is no name in it.
 
 The exception is our own keys, made for testing the service: for them the text and the address are written to the log.
 
@@ -60,7 +60,7 @@ Your AI tool sees both the text and the answer. What happens to them next is dec
 
 Letters to support@ru-text.org also pass through Cloudflare and then arrive in our mailbox. The mail provider of that mailbox sees them too. Ask us, and we will delete the letters.
 
-We pass data to nobody else, except where the law requires it. There are no ads and no analytics, and we do not sell data.
+We pass data to nobody else, except where the law requires it. There are no ads and no analytics on the server, and we do not sell data. The counter on the pages of ru-text.org is described in the [policy of the site](https://ru-text.org/en/privacy/).
 
 ## Other people's data in a text
 

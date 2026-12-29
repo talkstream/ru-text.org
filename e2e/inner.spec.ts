@@ -528,7 +528,7 @@ test('/how/: where it errs is said, in a line that opens; both skills of the sec
   await expect(fold).toContainText(/Вредное\s— это правка, которая портит верный текст/);
   await expect(fold).toContainText(/вместо «мы так\sже обсудили сроки» предложено «мы\sтакже обсудили сроки»/);
   await expect(fold).toContainText('пропустил 3 ошибки из 4');
-  await expect(fold).toContainText('30 лишних замечаний против 14 без правил, вредных — 10 против 2');
+  await expect(fold).toContainText('лишних замечаний 24 против 14 без правил, вредных — 4 против 2');
   await expect(page.locator('section[aria-labelledby="ask"]')).toContainText('Если ИИ не узнаёт второй и третий запрос, попросите поставить ещё ru-check (проверку) и ru-score (оценку).');
   await expect(page.locator('section[aria-labelledby="modes"]')).toContainText('в других агентах — файл правил или настройки');
 });
