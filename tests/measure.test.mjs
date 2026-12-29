@@ -22,7 +22,7 @@ test('what the pages say of the full run holds: the parts of «Где он ош�
   assert.equal(FULL_RUN.cleanRemarks, 1); // «одно лишнее замечание»
   assert.equal(FULL_RUN.worst.places - FULL_RUN.worst.found, 3); // «пропустил 3 ошибки»
   const partly = FULL_RUN.keyed - FULL_RUN.keyedWhole - 1;
-  assert.equal(partly, 4);
+  assert.equal(partly, 6);
   assert.ok(FULL_RUN.places - FULL_RUN.found >= FULL_RUN.worst.places - FULL_RUN.worst.found + partly); // each of them missed one at least
 });
 

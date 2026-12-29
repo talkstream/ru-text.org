@@ -33,17 +33,17 @@ export function companyPending(facts: Record<string, Fact> = COMPANY): Pending[]
 }
 
 /** What the skill was tried on, as the page tells it to a technical director. */
-export const TRIED = { model: 'Claude Sonnet 5.6', version: '3.0.0', cases: 35, on: '2026-12-26' } as const;
+export const TRIED = { model: 'Claude Sonnet 5.6', version: '3.1.0', cases: 35, on: '2026-12-29' } as const;
 /** The day this was still true: no measurement for YandexGPT and GigaChat (the names stand in the genitive case). Step 5.5 of the plan replaces it with the result. */
-export const NOT_TRIED = { models: 'YandexGPT и\u00A0ГигаЧата', on: '2026-12-26' } as const;
+export const NOT_TRIED = { models: 'YandexGPT и\u00A0ГигаЧата', on: '2026-12-29' } as const;
 
 /** One finding of a recorded answer of the full check (TRIED, case 11 of the open set), word for word, its own column «Правило» included: the rule
- * is named by its number, its name and the reason. The no-break spaces are set here by hand, «Было» keeps its spaces as they were. */
+ * is named by its name, the reason and its number. The no-break spaces are set here by hand, «Было» keeps its spaces as they were. */
 export const FINDING = {
   file: 'tools/golden/11-neuroslop-dashes-explain-rebut/text.md',
   before: 'Скорость — не главное. Главное — стабильность',
   after: 'Главное\u00A0— стабильность',
   rule: 'AD-6',
-  why: 'AD-6: ложная антитеза, о\u00A0скорости до\u00A0этого никто не\u00A0говорил',
+  why: 'ложная антитеза: о\u00A0скорости до\u00A0этого никто не\u00A0говорил, AD-6',
   ref: { file: 'skills/ru-text/references/addenda-constructions.md', quote: 'ложная антитеза' },
 } as const;

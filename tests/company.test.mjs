@@ -31,7 +31,7 @@ test('the line about the author stands in the words written on 25.12.2026; the m
 test('the finding: the text and the rule it names are in the plugin, word for word', () => {
   assert.ok(read(FINDING.file).includes(FINDING.before));
   assert.ok(FINDING.before.includes(FINDING.after.replace(/\u00A0/g, ' '))); // the edit takes a phantom out and leaves the words of the author
-  assert.ok(FINDING.why.startsWith(`${FINDING.rule}: ${FINDING.ref.quote}`));
+  assert.ok(FINDING.why.startsWith(`${FINDING.ref.quote}: `) && FINDING.why.endsWith(`, ${FINDING.rule}`));
   assert.match(read(FINDING.ref.file), new RegExp(`## ${FINDING.rule}\\. [^#(]*\\(${FINDING.ref.quote}\\)`));
 });
 
