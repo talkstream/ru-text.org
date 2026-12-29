@@ -18,7 +18,7 @@ const settled = (page: Page) => expect.poll(() => page.evaluate(() => history.st
 
 test('the names say what is inside: the shortened ones are gone', () => {
   expect(ROW).toEqual(['Как это работает', 'Правила русского текста']);
-  expect(LINES).toEqual(['Подключить сервер ru-text', 'Какие ИИ работают в России', 'Закон о русском языке', 'Для компаний', 'О проекте', 'Дорожная карта']);
+  expect(LINES).toEqual(['Проверьте абзац', 'Подключить сервер ru-text', 'Какие ИИ работают в России', 'Закон о русском языке', 'Для компаний', 'О проекте', 'Дорожная карта']);
 });
 
 for (const faces of ['web font', 'fallback face'] as const) {
@@ -160,7 +160,7 @@ test('every line of the menu answers alike to the pointer, to a press and to the
   const rest = await look(0);
   const [hover, press, focus] = [new Set<string>(), new Set<string>(), new Set<string>()];
   const n = await lines.count();
-  expect(n).toBe(11);
+  expect(n).toBe(12);
   for (let i = 0; i < n; i++) {
     expect(await look(i)).toBe(rest);
     await lines.nth(i).hover();

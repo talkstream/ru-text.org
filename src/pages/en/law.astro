@@ -140,9 +140,11 @@ const seo = SEO.law.en;
     </table>
     <div class="stack">
       <p>The replacements are our suggestions. The dictionary is the file of <time datetime={DICTIONARY_OF}>{longDate(DICTIONARY_OF, 'en')}</time> from the site of the Russian Language Institute.</p>
-      <p>If a recent word is not in the dictionary, replace it: Rospotrebnadzor treats it as a breach. Old borrowings are not there either, but they may stay: the dictionary is short and leaves out words that came before the 18th century.</p>
-      <Go to={FACTS.guide.url} text="Rospotrebnadzor’s guide (in Russian)" />
-      <Go to={FACTS.dictionary.url} text="Dictionary of Foreign Words, PDF, 16 MB (in Russian)" />
+      <div class="tight">
+        <p>If a recent word is not in the dictionary, replace it: Rospotrebnadzor treats it as a breach. Old borrowings are not there either, but they may stay: the dictionary is short and leaves out words that came before the 18th century.</p>
+        <Go to={FACTS.guide.url} text="Rospotrebnadzor’s guide (in Russian)" />
+        <Go to={FACTS.dictionary.url} text="Dictionary of Foreign Words, PDF, 16 MB (in Russian)" />
+      </div>
     </div>
   </Sec>
 
@@ -159,9 +161,11 @@ const seo = SEO.law.en;
 
   <Sec id="h-state" heading="State bodies and the media" layout="aside">
     <div class="stack">
-      <p>The law on the state language covers state bodies, the media, advertising and information for customers. It allows a foreign word when Russian has no common word for the same thing and the normative dictionaries list it.</p>
-      <Go to={FACTS.spheres.url} text="Where Russian is required: law 53-FZ, article 3 (in Russian)" />
-      <Go to={FACTS.state.url} text="Which words are allowed: law 53-FZ, article 1 (in Russian)" />
+      <div class="tight">
+        <p>The law on the state language covers state bodies, the media, advertising and information for customers. It allows a foreign word when Russian has no common word for the same thing and the normative dictionaries list it.</p>
+        <Go to={FACTS.spheres.url} text="Where Russian is required: law 53-FZ, article 3 (in Russian)" />
+        <Go to={FACTS.state.url} text="Which words are allowed: law 53-FZ, article 1 (in Russian)" />
+      </div>
       <p>The law and the explanations are retold as of <time datetime={READ_ON}>{longDate(READ_ON, 'en')}</time>. This is not legal advice.</p>
     </div>
   </Sec>

@@ -33,7 +33,7 @@ export const PATTERNS = [
   ['scratch folder', /_scratch|scratchpad/i],
   ['system temporary path', /\/private\/(tmp|var)\//],
   // The papers of the closed repository: once a comment has named one of them, a step before the push.
-  ['path of the closed repository', /\b(?:paneli|zamery|podachi|otchety)\/|private repository/i],
+  ['path of the closed repository', /\b(?:paneli|zamery|podachi|otchety)\/|private repository|\bapps\/[a-z-]+\/|\bADR-\d/i],
 ];
 
 export const EXCLUDED = new Set(['scripts/check-private.mjs', 'tests/gates.test.mjs']);

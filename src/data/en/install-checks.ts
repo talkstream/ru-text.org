@@ -15,6 +15,6 @@ export const CHECKS_EN: Record<(typeof INSTALL_ANCHORS)[number], { terms: string
   continue: { terms: `${FREE} Continue.dev is no longer being developed: Cursor has bought it.`, named: 'an issue on GitHub' },
   cline: { terms: FREE },
   junie: { terms: FREE },
-  openclaw: { terms: FREE, note: 'The ClawHub catalogue has version 2.12.2.' },
+  openclaw: { terms: FREE },
   notion: { terms: 'Notion\u00A0AI is part of the Business and Enterprise plans. On Free and Plus, Notion gives a small number of trial responses. The way through Claude Code works on any Notion plan.' },
 };

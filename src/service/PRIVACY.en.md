@@ -1,6 +1,6 @@
 # Privacy policy of the ru-text service
 
-**In force since 27 December 2026.**
+**In force since 29 December 2026.**
 
 **Who is responsible for the service:** Individual Entrepreneur Arseniy Sergeevich Kamyshev, INN 667115871065, OGRNIP 321665800125595 (registration numbers in Russia). Mail: support@ru-text.org.
 
@@ -10,7 +10,7 @@
 - The service asks for no name, no email and no phone number. It knows a guest, that is, a person who has connected without a key or a login, by a random number.
 - The service does not write down IP addresses. To count requests it keeps a hash of the address, that is, a short fingerprint. The hash is deleted within two days and stays in the history of the storage for up to 30 days more.
 
-This policy is about the server you connect to with a button, a key or a login. The ru-text skill, which is installed in an AI tool and has no server, has [a policy of its own](https://ru-text.org/en/privacy/).
+This policy is about the server you connect to with a button, a key or a login, and about the check on the page [ru-text.org/en/check/](https://ru-text.org/en/check/). The ru-text skill, which is installed in an AI tool and has no server, has [a policy of its own](https://ru-text.org/en/privacy/).
 
 ## What reaches the server
 
@@ -28,6 +28,8 @@ The connection page leaves one more cookie in the browser, for 10 minutes: it ke
 
 **The address.** An IP address comes with every request. We count how many requests come from one address, and for that we keep its hash made with a random addition, which we change every day and delete within two days. Without the addition the address cannot be restored from the hash; in the history of the storage, described below, it stays for up to 30 days more. One more hash, made with another addition, is kept for up to 10 minutes while a program finishes signing in: it tells a program on your computer from a server that ChatGPT, for example, works from.
 
+**A check on the site.** On ru-text.org/en/check/ you can paste a text and check it without connecting the server to your AI. When you touch the field, the page asks the ru-text server for a pass that is good once; there is no text in that request. When you press “Check”, the text goes to the server. The server checks it, answers and does not keep it. Each of the two requests leaves a line in the log: the time, the response code, the reason of a refusal, the number of characters and the duration. There is no guest number and no cookie in that line. So that there are enough checks for everybody, the server counts the requests of one address and of one network: it keeps hashes of both for up to two days and does not write the addresses themselves down. The number of a used pass is kept for five minutes, so that it cannot be shown twice; there is no address in that record.
+
 **The log.** Every request of a program leaves a line in the log: the time, the name and version of the program, the kind of request and its number, the response code, the duration, the number of bytes in the request and the answer, and a mark of who has come: a guest, the owner of a key or the owner of a login. A connection leaves lines of its own: the page was shown, the connection was opened, renewed or closed, what was refused and why. The log holds no text, no address and no number of a guest. In place of the number of the guest, the key or the login, and in place of the number of the connection, there are eight characters of a hash. If a program comes with a key and not through the connection page, the line holds the number of the key; there is no name in it.
 
 The exception is our own keys, made for testing the service: for them the text and the address are written to the log.
@@ -42,7 +44,8 @@ The exception is our own keys, made for testing the service: for them the text a
 | the hash of a key | until the end of its term and 30 days more, to explain why the key was refused; if you connected a program with it, at least 180 days after you last used the service |
 | our list of keys and logins | the hash of a key, up to 30 days after the end of its term; the number and the term, with no time limit |
 | the hash of a password | until the end of its term; the date it ended is kept as long as the counter |
-| the hash of an address | up to two days |
+| the hash of an address and, for the check on the site, of its network | up to two days |
+| the number of a used pass of the page of the check | five minutes |
 | the log | up to 7 days |
 | deleted records in the history of the storage | up to 30 days more |
 | letters between us | until you ask us to delete them |

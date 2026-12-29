@@ -1,4 +1,4 @@
-// The two recorded answers of /how/ (src/data/answer.json): the letter is the one of the open set, and the answers are of the release the site tells of.
+// The two recorded answers of /how/ (src/data/answer.json): the letter is the one of the open set, and the page names the release that gave them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,9 +15,10 @@ test('the letter is the file of the open set, sign for sign, and both answers ar
   }
 });
 
-test('whose the answers are is said by the data: the model, the day, the seconds, and the line of the release', () => {
+test('whose the answers are is said by the data: the model, the day, the seconds, and the release, of the line that is out', () => {
   assert.match(ANSWER.model, /^Claude /);
   assert.match(ANSWER.on, /^\d{4}-\d{2}-\d{2}$/);
   for (const s of Object.values(ANSWER.seconds)) assert.ok(Number.isInteger(s) && s > 0);
-  assert.equal(ANSWER.version.split('.').slice(0, 2).join('.'), RELEASE.split('.').slice(0, 2).join('.'));
+  // The page prints the release over the answer, so a later one of the same line may stand in the commands; a new line asks for a new answer.
+  assert.equal(ANSWER.version.split('.')[0], RELEASE.split('.')[0]);
 });

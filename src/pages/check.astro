@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import CheckForm from '../components/CheckForm.astro';
+import End from '../components/End.astro';
+import Row from '../components/Row.astro';
+import Rows from '../components/Rows.astro';
+import Sec from '../components/Sec.astro';
+import { CHECK_ADDRESS } from '../lib/check';
+import { href } from '../lib/url';
+import { SEO, title } from '../lib/pages';
+
+// One paragraph checked on the page. The policy of the site and the one of the service say what is sent.
+const seo = SEO.check.ru;
+---
+<Base title={seo.title} description={seo.description} locale="ru" path="check/" asks={CHECK_ADDRESS}>
+  <Sec id="h-check" heading={title('check', 'ru')} level={1}>
+    <Fragment slot="lead">Вставьте русский текст, и&nbsp;<span class="nw">ru-text</span> исправит кавычки, тире и&nbsp;пробелы. Ещё он покажет канцелярит и&nbsp;лишние слова. Устанавливать ничего не&nbsp;нужно.</Fragment>
+    <CheckForm
+      label="Ваш текст"
+      count={'Знаков: {n} из\u00A01\u00A0500'}
+      button="Проверить"
+      busy="Проверяем…"
+      sampleButton="Показать на примере"
+      copy="Скопировать текст"
+      sends={'Кнопка отправит текст на\u00A0сервер ru-text. Там он не\u00A0сохранится.'}
+      result="Что получилось"
+      mended={'Исправлено в\u00A0тексте'}
+      advice="Решать вам"
+      clean="Замечаний нет."
+      times="Таких мест: {n}."
+      left={'Показаны не\u00A0все замечания, ещё {n}. Проверьте текст по\u00A0частям.'}
+      noScript={'Для проверки нужен JavaScript. Включите его в\u00A0браузере или обновите браузер.'}
+      troubles={{
+        empty: 'Сначала вставьте текст.',
+        long: 'Текст длиннее 1\u00A0500 знаков. Проверьте его по\u00A0частям.',
+        pass: 'Сервер не\u00A0принял запрос: похоже, у\u00A0вас сменился IP-адрес. Нажмите «Проверить» ещё раз или попробуйте из\u00A0другой сети.',
+        often: 'Слишком много проверок подряд с\u00A0вашего адреса или из\u00A0вашей сети. Подождите минуту.',
+        limit: 'На\u00A0сегодня проверки закончились: их\u00A0100 в\u00A0сутки с\u00A0одного IP-адреса и\u00A0500 с\u00A0одной сети. Адрес бывает общим, например у\u00A0офиса или оператора. Завтра можно продолжить.',
+        crowd: 'Сейчас слишком много проверок. Попробуйте через час.',
+        full: 'На\u00A0сегодня бесплатные проверки на\u00A0сайте закончились для\u00A0всех. Завтра можно продолжить.',
+        paused: 'Проверка на\u00A0сайте остановлена. Попробуйте позже.',
+        later: 'Сервер сейчас занят. Попробуйте через минуту.',
+        offline: 'Сервер не\u00A0отвечает. Попробуйте ещё раз или из\u00A0другой сети.',
+      }}
+    />
+  </Sec>
+
+  <Sec id="h-what" heading="Что здесь проверяется" layout="aside">
+    <Rows>
+      <Row name="Проверяет программа, а&nbsp;не нейросеть">
+        <p>Она следит за&nbsp;кавычками, тире, пробелами и&nbsp;словами из&nbsp;своего списка. Пока не&nbsp;изменились правила, ответ на&nbsp;один и&nbsp;тот&nbsp;же текст одинаковый. Смысла программа не&nbsp;понимает, поэтому слова она только показывает, а&nbsp;менять их или оставить, решаете вы.</p>
+      </Row>
+      <Row name="Чего она не найдёт">
+        <p>Опечаток, пропущенных запятых и&nbsp;ошибок в&nbsp;согласовании. Из&nbsp;признаков ИИ-текста она узнаёт только часть, например фразу «скажу честно». Остальные признаки, стиль и&nbsp;грамматику проверит ваш&nbsp;ИИ, если дать ему правила <span class="nw">ru-text</span>. <a href={href('/how/')}>Как это работает</a></p>
+      </Row>
+      <Row name="Куда уходит текст">
+        <p>На&nbsp;сервер <span class="nw">ru-text</span>. Он&nbsp;работает в&nbsp;сети Cloudflare, поэтому может стоять за&nbsp;пределами России. Он&nbsp;проверяет текст и&nbsp;не&nbsp;сохраняет его, а&nbsp;IP-адрес не&nbsp;записывает. Не&nbsp;вставляйте чужие персональные данные. Подробнее&nbsp;— в&nbsp;<a href={href('/service/privacy/')}>политике сервиса</a>.</p>
+      </Row>
+    </Rows>
+  </Sec>
+
+  <End heading={'Дайте правила своему\u00A0ИИ'} />
+</Base>

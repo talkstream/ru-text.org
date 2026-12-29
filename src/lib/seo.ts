@@ -107,6 +107,7 @@ ${i.phrase}
 - [Install, in English](${u('/en/install/')}): folder paths and commands, platform by platform, each with its source
 - [Установка, по-русски](${u('/install/')}): the same page in Russian
 - [ChatGPT plugin card](${i.chatgptCard}): installing in ChatGPT and Codex needs no sentence
+- [Check a paragraph](${u('/en/check/')}): paste up to 1,500 characters of Russian text and see the edits, nothing to install
 - [Connect the ru-text server](${u('/en/connect/')}): an MCP server without a neural network, for exact typography and dictionaries; how to connect it in each program
 
 ## How it works

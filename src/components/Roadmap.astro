@@ -19,7 +19,7 @@ const t = (l: L, extra: Record<string, string> = {}) => fill(l[locale], { ...slo
 const said = (from: number) => state(from) === 'now' ? t(TEXT.keyNow) : STATIONS[from].release ? `${t(TEXT.since)} ${STATIONS[from].release}` : t(TEXT.later);
 // A release says under its number whether it is out.
 const status = (from: number) => STATIONS[from].release && t(state(from) === 'now' ? TEXT.released : TEXT.keyNext);
-const columns = [['now', TEXT.now, 0], ['v31', TEXT.from31, 3]] as const;
+const columns = [['now', TEXT.now, 0], ['later', TEXT.ahead, 4]] as const;
 const cellText = (c: Cell) => typeof c === 'string' ? t(TEXT[c]) : t(c);
 const numbers = [
   { over: t(TEXT.over), n: grouped(facts.rulesOver, locale), text: t(TEXT.rules) },

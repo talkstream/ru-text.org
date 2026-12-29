@@ -11,8 +11,9 @@
 // the end of a page and the names of what is pressed (pages, choices, lines that open) apart: one thing has one name everywhere. Chromium alone (playwright.config.ts).
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { THOUGHT } from '../src/lib/pages';
+import { SITE } from './pages';
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
+const RU = SITE;
 /** The English pages keep the same budget. Only the words are counted another way: an article and a pronoun are words there and add no thought, so an
  * English text of the same length to a reader has a third more of them, and a sentence of four Russian words is one of five English ones. */
 const BOTH = [...RU, ...RU.map((p) => `en/${p}`)];
@@ -32,10 +33,9 @@ const EXCEPT: Record<string, Partial<Record<Kind, [number, string]>>> = {
   },
   'en/install/': { repeats: [14, 'the button of ChatGPT again: one sentence, and the page has seven before an answer to the question of its third step'] },
   'en/ai-text/': { words: [1950, 'seventeen Russian examples, each with its meaning in English under it: whoever reads Russian goes past the one, whoever does not, past the other'] },
-  'en/privacy/': { lines: [7, 'the document of the plugin, shown as its file has it: one link more than in the Russian file'] },
   'en/about/': { repeats: [27, 'the author’s line again; in English it falls into one sentence more'] },
-  'privacy/': { lines: [6, 'the document of the plugin, shown as its file has it'], decisions: [6, 'the same'] },
-  'terms/': { repeats: [15, 'the two papers name one publisher in one form'] },
+  'privacy/': { lines: [7, 'the document of the plugin, shown as its file has it'], decisions: [6, 'the same'] },
+  'terms/': { repeats: [19, 'the two papers name one publisher in one form and, when they come out together, one day'] },
   'about/': { repeats: [24, 'the author’s line about himself, in his own words, stands here and on the page for companies'] },
   'install/': {
     decisions: [8, 'two lists under the steps, four programs and four chapters: a reader looks for one name and opens that line alone'],
@@ -45,6 +45,15 @@ const EXCEPT: Record<string, Partial<Record<Kind, [number, string]>>> = {
     decisions: [9, 'the contents of the page, seven themes: a reader goes to his own; and the page of the other numbers, named in the lead'],
     styles: [6, 'the command that counts the rules is set as a code'],
   },
+  'check/': { styles: [7, 'a form under the heading: the name of its field, the count of characters two buttons, the red one with white words, and the heading of the next part under them'] },
+  'connect/': {
+    styles: [7, 'the lead, the address of the server under the red button and the names of the programs meet in one screen'],
+    decisions: [7, 'the list of the programs: a reader looks for one name and opens that line alone, as on /install/'],
+  },
+  'law/': {
+    styles: [6, 'the short answer in three columns has names of its own under the lead'],
+  },
+  'en/law/': { decisions: [5, 'the sources of the fines, whose English names take a line each: a reader opens the one he doubts'] },
   'how/': {
     styles: [7, 'an edit and the whole answer stand right under the requests that bring them, and the line to copy right after: captions, bold words, a code and a button in one screen'],
     decisions: [5, 'the last screen: the end of one part, the two lines that open of the next and the way to the installation'],

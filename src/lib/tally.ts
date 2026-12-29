@@ -17,7 +17,7 @@ export const tallyAddress = (site: URL | undefined, env: Record<string, string |
  */
 export const NEVER = ["default-src 'self'", "form-action 'none'", "img-src 'self'", "media-src 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'none'"] as const;
 
-/** The connections a page may open: the counter or none at all. */
+/** The connections a page may open: the counter, what the page itself asks (/check/), or none at all. */
 export const connectSrc = (...addresses: readonly (string | undefined)[]): `connect-src ${string}` =>
   `connect-src ${addresses.filter((a) => a !== undefined).join(' ') || "'none'"}`;
 

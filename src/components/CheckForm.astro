@@ -1,0 +1,166 @@
+---
+// The form of /check/ and what comes back. Without JavaScript there is nothing to press, and the page says so. Everything the server has sent is put in as
+// text, never as markup.
+import Name from './Name.astro';
+import Copy from './Copy.astro';
+import { CHECK_ADDRESS, SAMPLE, type Trouble } from '../lib/check';
+interface Props {
+  label: string;
+  /** «Знаков: {n} из 1 500» under the field. */
+  count: string;
+  button: string;
+  busy: string;
+  sampleButton: string;
+  copy: string;
+  result: string;
+  mended: string;
+  advice: string;
+  clean: string;
+  /** Said after a remark that has several places; {n} is their number. */
+  times: string;
+  left: string;
+  noScript: string;
+  sends: string;
+  troubles: Record<Trouble, string>;
+}
+const { label, count, button, busy, sampleButton, copy, result, mended, advice, clean, times, left, noScript, sends, troubles } = Astro.props;
+---
+<div class="stack">
+  <form class="tryout" data-check={CHECK_ADDRESS} data-busy={busy} data-times={times} data-left={left} data-troubles={JSON.stringify(troubles)}>
+    <label class="title" for="paragraph">{label}</label>
+    <textarea id="paragraph" class="tryout__text" lang="ru" rows="7" spellcheck="false" aria-describedby="count" data-sample={SAMPLE}></textarea>
+    <p id="count" class="label" data-said={count}>{count.replace('{n}', '0')}</p>
+    <p id="sends" class="label"><Name text={sends} /></p>
+    <div class="tryout__row">
+      <button class="btn btn--primary" type="submit" aria-describedby="sends">{button}</button>
+      <button class="btn" type="button" id="sample">{sampleButton}</button>
+    </div>
+    <p id="says" class="tryout__says" role="status"></p>
+  </form>
+  <noscript><p>{noScript}</p></noscript>
+</div>
+<div class="stack" id="result" hidden>
+  <h2 class="headline" tabindex="-1">{result}</h2>
+  <div class="codebox"><p id="corrected" class="tryout__out" lang="ru"></p><Copy label={copy} from="corrected" /></div>
+  <p id="clean" hidden>{clean}</p>
+  <div id="advice" class="tryout__list" hidden><h3 class="title">{advice}</h3><ul class="list" lang="ru"></ul></div>
+  <div id="mended" class="tryout__list" hidden><h3 class="title">{mended}</h3><ul class="list" lang="ru"></ul></div>
+  <p id="left" class="label" hidden></p>
+</div>
+<script>
+  import { MOST, TICKET_MS, WAIT_MS, answerOf, passFor, ticketOf, wordsFor, type Remark, type Trouble } from '../lib/check';
+
+  const form = document.querySelector<HTMLFormElement>('form.tryout')!;
+  const at = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const text = at<HTMLTextAreaElement>('paragraph');
+  const sample = at<HTMLButtonElement>('sample');
+  const result = at('result');
+  const says = at('says');
+  const troubles: Record<Trouble, string> = JSON.parse(form.dataset.troubles!);
+  const trouble = (why: Trouble) => { says.textContent = troubles[why]; };
+
+  /** After every change of the text. A long one is not cut: the reader would copy a mended text without its end. The example gives way to a text of his own. */
+  const look = () => {
+    at('count').textContent = at('count').dataset.said!.replace('{n}', text.value.length.toLocaleString(document.documentElement.lang));
+    sample.hidden = text.value !== '' && text.value !== text.dataset.sample;
+    says.textContent = '';
+    if (text.value.length > MOST) { result.hidden = true; trouble('long'); }
+  };
+  /** One check at a time: a field that cannot be written in says that one runs.
+   *  A button that is `disabled` drops the focus, and a reader who goes by the keyboard is at the top of the page again. */
+  const hold = (on: boolean) => {
+    text.readOnly = on;
+    for (const b of form.querySelectorAll('button')) b.setAttribute('aria-disabled', String(on));
+  };
+
+  const fill = (id: string, remarks: readonly Remark[]) => {
+    at(id).hidden = remarks.length === 0;
+    at(id).querySelector('ul')!.replaceChildren(...remarks.map((r) => {
+      const li = document.createElement('li');
+      const said = /[.?!]$/.test(r.message) ? r.message : `${r.message}.`;
+      li.textContent = r.count > 1 ? `${said} ${form.dataset.times!.replace('{n}', String(r.count))}` : said;
+      return li;
+    }));
+  };
+  /** One way to the server: a bare text and no header of ours, so that a request goes at once and the browser does not ask the server first. The wait is of
+   *  the line and not of the work: a phone that has made many checks may think over a pass longer than that. */
+  const ask = async (body?: string) => {
+    const late = new AbortController();
+    const timer = setTimeout(() => late.abort(), WAIT_MS);
+    try {
+      const res = await fetch(form.dataset.check!, { method: body === undefined ? 'GET' : 'POST', body, credentials: 'omit', referrerPolicy: 'no-referrer', signal: late.signal });
+      const said: unknown = await res.json().catch((e: unknown) => { if (!(e instanceof SyntaxError)) throw e; });
+      return { ok: res.ok, said };
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  /** The pass for the next check, made or being made. It is begun when the field is touched: by the time the button is pressed it is ready. */
+  let next: { born: number; pass: Promise<{ pass?: string; said?: unknown }> } | undefined;
+  const prepare = () => {
+    if (next && Date.now() - next.born < TICKET_MS) return next.pass;
+    const mine = { born: Date.now(), pass: ask().then(async ({ ok, said }) => {
+      const ticket = ok ? ticketOf(said) : undefined;
+      return ticket ? { pass: await passFor(ticket) } : { said };
+    }) };
+    next = mine;
+    // What failed while nobody waited is not a trouble yet: the press of the button asks again.
+    const drop = () => { if (next === mine) next = undefined; };
+    mine.pass.then((p) => { if (!p.pass) drop(); }, drop);
+    return mine.pass;
+  };
+  /** A pass is good once. One that the server does not take is made anew, and once only. */
+  const send = async (again = true): Promise<{ ok: boolean; said: unknown }> => {
+    const { pass, said } = await prepare();
+    next = undefined;
+    if (!pass) return { ok: false, said };
+    const got = await ask(`${pass}\n${text.value}`);
+    return again && (got.said as { error?: string } | undefined)?.error === 'pass' ? send(false) : got;
+  };
+  async function check() {
+    if (text.readOnly) return;
+    // What stands below is of another text from now on.
+    result.hidden = true;
+    if (text.value.trim() === '') return trouble('empty');
+    if (text.value.length > MOST) return trouble('long');
+    hold(true);
+    says.textContent = form.dataset.busy!;
+    try {
+      const { ok, said } = await send();
+      const answer = ok ? answerOf(said) : undefined;
+      if (!answer) { says.textContent = wordsFor(said, troubles); return; }
+      at('corrected').textContent = answer.corrected;
+      // The typography is mended by itself; the rest is for the reader to judge.
+      fill('advice', answer.findings.filter((f) => f.category !== 'typography'));
+      fill('mended', answer.findings.filter((f) => f.category === 'typography'));
+      at('clean').hidden = answer.findingsTotal > 0;
+      at('left').hidden = !answer.left;
+      at('left').textContent = form.dataset.left!.replace('{n}', String(answer.left ?? 0));
+      says.textContent = '';
+      result.hidden = false;
+      result.querySelector<HTMLElement>('h2')!.focus();
+    } catch {
+      trouble('offline');
+    } finally {
+      hold(false);
+    }
+  }
+
+  /** Refused or cut off, a pass is not asked for again at every letter: the button asks. */
+  let quiet = 0;
+  const early = () => {
+    if (Date.now() < quiet) return;
+    const rest = () => { quiet = Date.now() + 10_000; };
+    prepare().then(({ pass }) => { if (!pass) rest(); }, rest);
+  };
+  form.addEventListener('focusin', early);
+  text.addEventListener('input', () => { look(); early(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); void check(); });
+  sample.addEventListener('click', () => {
+    if (text.readOnly) return;
+    text.value = text.dataset.sample!;
+    look();
+    void check();
+  });
+  look();
+</script>

@@ -29,7 +29,7 @@ for (const slug of SLUGS) {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
       expect(strayRed(await accentCensus(page, ACCENT[scheme]), slug === 'roadmap' ? ROADMAP_MARKS : [])).toEqual([]);
-      const red = slug === '' || slug === 'b2b' ? 2 : slug === 'install' || slug === 'connect' || slug === 'dashboard' || ENDS.includes(`${slug}/`) ? 1 : 0;
+      const red = slug === '' || slug === 'b2b' || slug === 'check' ? 2 : slug === 'install' || slug === 'connect' || slug === 'dashboard' || ENDS.includes(`${slug}/`) ? 1 : 0;
       await expect(page.locator('main .btn--primary:visible')).toHaveCount(red);
     });
   }

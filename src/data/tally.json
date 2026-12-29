@@ -13,6 +13,6 @@
   "way": ["chatgpt", "claude", "chat", "agent", "other", "none"],
   "how": ["mail", "telegram"],
   "reason": ["no-card", "no-menu", "old-program", "mismatch", "other"],
-  "page": ["home", "install", "connect", "how", "rules", "ai-text", "russia", "b2b", "about", "roadmap", "new", "law", "changelog", "support", "security", "privacy", "terms", "404"],
+  "page": ["home", "install", "check", "connect", "how", "rules", "ai-text", "russia", "b2b", "about", "roadmap", "new", "law", "changelog", "support", "security", "privacy", "terms", "404"],
   "language": ["ru", "en"]
 }

@@ -1,0 +1,62 @@
+---
+// One paragraph checked on the page, in English (src/pages/check.astro). The text is Russian, and so are the remarks: they stand under lang="ru".
+import Base from '../../layouts/Base.astro';
+import CheckForm from '../../components/CheckForm.astro';
+import End from '../../components/End.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Sec from '../../components/Sec.astro';
+import { CHECK_ADDRESS } from '../../lib/check';
+import { href } from '../../lib/url';
+import { SEO, title } from '../../lib/pages';
+const seo = SEO.check.en;
+---
+<Base title={seo.title} description={seo.description} locale="en" path="check/" asks={CHECK_ADDRESS}>
+  <Sec id="h-check" heading={title('check', 'en')} level={1}>
+    <Fragment slot="lead">Paste a Russian text: <span class="nw">ru-text</span> mends its quotes, dashes and spaces, and points at officialese and empty words. Nothing to install.</Fragment>
+    <CheckForm
+      label="Your text, in Russian"
+      count="Characters: {n} of 1,500"
+      button="Check"
+      busy="Checking…"
+      sampleButton="Show an example"
+      copy="Copy the text"
+      sends="The button sends the text to the ru-text server. It is not kept."
+      result="What came out"
+      mended="Mended"
+      advice="For you to judge"
+      clean="No remarks."
+      times="Таких мест: {n}."
+      left="Remarks that did not fit: {n}. Check the text in parts."
+      noScript="The check needs JavaScript. Turn it on in the browser, or update the browser."
+      troubles={{
+        empty: 'Paste a text first.',
+        long: 'The text is longer than 1,500 characters. Check it in parts.',
+        pass: 'The server did not take the request: your IP address seems to have changed. Press “Check” again, or try from another network.',
+        often: 'Too many checks in a row from your address or network. Wait a minute.',
+        limit: 'The checks of today are used up: one IP address has 100 a day, one network 500. An office or an operator may share one address. Come back tomorrow.',
+        crowd: 'Too many checks right now. Try again in an hour.',
+        full: 'The free checks of today on the site are used up for everybody. Come back tomorrow.',
+        paused: 'The check on the site is stopped. Try again later.',
+        later: 'The server is busy. Try again in a minute.',
+        offline: 'The server does not answer. Try again, or from another network.',
+      }}
+    />
+  </Sec>
+
+  <Sec id="h-what" heading="What is checked here" layout="aside">
+    <Rows>
+      <Row name="A program checks, not a neural network">
+        <p>It looks at quotes, dashes, spaces and the words of its own list. Until the rules change, the same text gets the same answer. It does not understand the meaning, so it mends typography alone. The words are for you to judge. Its remarks are in Russian.</p>
+      </Row>
+      <Row name="What it will not find">
+        <p>Typos, missing commas, wrong agreement. Of the tells of AI-written text it knows only some, such as <span lang="ru">«скажу честно»</span> (“to be honest”). The other tells, style and grammar are checked by your own AI, once it has the rules of <span class="nw">ru-text</span>. <a href={href('/en/how/')}>How it works</a></p>
+      </Row>
+      <Row name="Where the text goes">
+        <p>To the <span class="nw">ru-text</span> server. It runs on the network of Cloudflare, so it may stand outside Russia. It checks the text and does not keep it, nor does it write down your IP address. Do not paste the personal data of others. More in the <a href={href('/en/service/privacy/')}>policy of the service</a>.</p>
+      </Row>
+    </Rows>
+  </Sec>
+
+  <End heading="Give the rules to your own AI" />
+</Base>

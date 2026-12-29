@@ -3,8 +3,9 @@
 // and the words «плагин», «репозиторий», «скрипт» explained where they first stand.
 import { test, expect, type Page } from '@playwright/test';
 import { INSTALL_ANCHORS } from '../src/lib/anchors';
+import { SITE } from './pages';
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/'];
+const RU = SITE;
 /** Both versions of the site: the laws of a page do not know its language. */
 const BOTH = [...RU, ...RU.map((p) => `en/${p}`)];
 const open = async (page: Page, path: string) => {

@@ -18,7 +18,7 @@ import { updatedDate } from '../src/lib/seo';
 import { LEAD, LEGENDS, LOCAL, MARKS, PLATFORMS, RUSSIA_APPROVED } from '../src/data/russia';
 import { colour } from './colours';
 
-const RU = ['install', 'connect', 'how', 'rules', 'ai-text', 'russia', 'law', 'about', 'roadmap', 'new', 'changelog', 'privacy', 'terms', 'security', 'support'] as const;
+const RU = ['install', 'check', 'connect', 'how', 'rules', 'ai-text', 'russia', 'law', 'about', 'roadmap', 'new', 'changelog', 'privacy', 'terms', 'security', 'support'] as const;
 const EN_ALL = [...RU, 'b2b'] as const;
 /** The platforms of /install/ are folded (step 4.8): what is inside is measured open, or a check would pass over most of the page. */
 const unfold = (page: Page) => page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('main details').forEach((d) => { d.open = true; }));
@@ -61,7 +61,7 @@ for (const slug of RU) {
         expect(strayRed(await accentCensus(page, ACCENT[scheme]), slug === 'roadmap' ? ROADMAP_MARKS : [])).toEqual([]);
         // /install/ has a main action, the red button of the chosen way; the pages that explain, and /security/, end with the way to it.
         const ends = ENDS.includes(`${slug}/`);
-        await expect(page.locator('.btn--primary:visible')).toHaveCount(slug === 'install' || slug === 'connect' || ends ? 1 : 0);
+        await expect(page.locator('.btn--primary:visible')).toHaveCount(slug === 'check' ? 2 : slug === 'install' || slug === 'connect' || ends ? 1 : 0);
       });
     }
   }
@@ -218,9 +218,9 @@ test('/changelog/: one row for every version of CHANGELOG.md; the lead says once
 
 test('/privacy/, /terms/, /security/, /support/ carry the text of the plugin file; the papers and /security/ say where the file is', async ({ page }) => {
   await page.goto('/privacy/');
-  await expect(page.locator('main')).toContainText('У него нет сервера, учётных записей и аналитики');
+  await expect(page.locator('main')).toContainText(/У\sнавыка нет сервера, учётных\sзаписей и\sаналитики/);
   await page.goto('/terms/');
-  await expect(page.locator('main')).toContainText('Сервера, учётных записей и платы нет');
+  await expect(page.locator('main')).toContainText(/У\sнавыка нет сервера, учётных записей и\sплаты/);
   await page.goto('/security/');
   await expect(page.locator('main')).toContainText('security@ru-text.org');
   await page.goto('/support/');

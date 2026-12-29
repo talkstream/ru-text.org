@@ -74,7 +74,7 @@ test('check-nbsp: reads the built pages, so a one-letter word before a tag or a 
 // ---------- check-private ----------
 test('check-private: red on each marker shape, green when clean', () => {
   const markers = ['x.ru-text.org', '10.0.0.1', 'talkstream/ru-text-foo', 'ru-text-zzz', 'ЮKassa', 'Selectel', 'ADMIN_TOKEN',
-    'a.XYZ', '12345678901.xyz', '/Users/someone/work/x', '~/Projects/a', '~/.claude/rules', 'a/_scratch/b', 'Scratchpad dir', '/private/tmp/x', 'zamery/3.8/a.md', 'a file of the private repository'];
+    'a.XYZ', '12345678901.xyz', '/Users/someone/work/x', '~/Projects/a', '~/.claude/rules', 'a/_scratch/b', 'Scratchpad dir', '/private/tmp/x', 'zamery/3.8/a.md', 'a file of the private repository', 'apps/worker/src/page.ts', 'ADR-6'];
   for (const m of markers) {
     const root = tmp();
     writeFileSync(join(root, 'page.html'), `<p>${m}</p>\n`);
@@ -175,6 +175,22 @@ test('check-budget: every built page is measured, not only the RU home', () => {
   const r = run('check-budget.mjs', ['--root', fakeSite({ heavyPage: true })]);
   assert.equal(r.status, 1);
   assert.match(r.stdout, /worst: en\/index\.html/);
+});
+
+test('check-budget: /check/ alone may carry more script, up to its own limit, and does not hide another page over the common one', () => {
+  const site = (scripts) => {
+    const root = fakeSite();
+    for (const [page, bytes] of Object.entries(scripts)) {
+      mkdirSync(join(root, 'dist', page), { recursive: true });
+      writeFileSync(join(root, 'dist', page, 'index.html'), `<!doctype html><html lang="en"><head><title>t</title></head><body><h1>x</h1><script>/*${randomBytes(bytes).toString('base64')}*/</script></body></html>`);
+    }
+    return run('check-budget.mjs', ['--root', root]);
+  };
+  assert.equal(site({ check: 3_200, 'en/check': 3_200 }).status, 0);
+  assert.equal(site({ check: 4_000 }).status, 1);
+  const other = site({ check: 3_400, how: 3_200 });
+  assert.equal(other.status, 1);
+  assert.match(other.stdout, /JS gzip, bytes \[worst: how\/index\.html\]/);
 });
 
 // ---------- check-html ----------
@@ -591,11 +607,13 @@ test('check-copy: English that answers the reader is no talk of the author', asy
 /** A site of the pages the contract names and one it does not; `on`: a release build. */
 async function tallyFixture(on, change = {}) {
   const { NEVER, TALLY, TALLY_ADDRESS, connectSrc } = await import('../src/lib/tally.ts');
+  const { CHECK_ADDRESS, CHECK_PAGE } = await import('../src/lib/check.ts');
   const root = tmp();
   for (const lang of ['', 'en/']) for (const name of [...TALLY.page.filter((p) => !lang || p !== '404'), 'dashboard']) {
     const file = name === 'home' ? `${lang}index.html` : name === '404' ? '404.html' : `${lang}${name}/index.html`;
     const address = on && name !== 'dashboard' ? TALLY_ADDRESS : undefined;
-    const html = `<!doctype html><html><head><meta http-equiv="content-security-policy" content="font-src 'self'; ${NEVER.join('; ')}; ${connectSrc(address)}; script-src 'self'"><link rel="canonical" href="https://ru-text.org/"><link rel="preload" href="/_astro/a.woff2"></head><body${name === 'dashboard' ? '' : ` data-page="${name}"`}${address ? ` data-tally="${address}"` : ''}><main><a href="https://github.com/talkstream/ru-text">x</a><img src="/a.png" alt=""></main><script type="application/ld+json">{"@context":"https://schema.org"}</script><script type="module">navigator.sendBeacon(t,'x');a.startsWith("https://t.me/")</script></body></html>`;
+    const asks = name === CHECK_PAGE ? CHECK_ADDRESS : undefined; // the one page with a form that asks
+    const html = `<!doctype html><html><head><meta http-equiv="content-security-policy" content="font-src 'self'; ${NEVER.join('; ')}; ${connectSrc(address, asks)}; script-src 'self'"><link rel="canonical" href="https://ru-text.org/"><link rel="preload" href="/_astro/a.woff2"></head><body${name === 'dashboard' ? '' : ` data-page="${name}"`}${address ? ` data-tally="${address}"` : ''}><main><a href="https://github.com/talkstream/ru-text">x</a><img src="/a.png" alt=""></main><script type="application/ld+json">{"@context":"https://schema.org"}</script><script type="module">navigator.sendBeacon(t,'x');a.startsWith("https://t.me/")</script>${asks ? `<form data-check="${asks}"></form>` : ''}</body></html>`;
     mkdirSync(join(root, 'dist', file, '..'), { recursive: true });
     writeFileSync(join(root, 'dist', file), change[file] ? change[file](html) : html);
   }
@@ -607,7 +625,7 @@ async function tallyFixture(on, change = {}) {
 test('check-tally: green on a release with the counter and on a build for showing without it', async () => {
   const release = await tallyFixture(true);
   assert.equal(release.status, 0, release.stderr);
-  assert.match(release.stdout, /37 pages, the counter on 35/);
+  assert.match(release.stdout, /39 pages, the counter on 37/);
   const show = await tallyFixture(false);
   assert.equal(show.status, 0, show.stderr);
   assert.match(show.stdout, /no counter: not a release build/);
@@ -660,6 +678,45 @@ test('check-tally: the address and the policy stand on every page the contract n
     assert.equal(r.status, 1, String(says));
     assert.match(r.stderr, says);
     assert.equal(r.stderr.trim().split('\n').length, 1, r.stderr);
+  }
+});
+
+test('check-tally: /check/ alone may ask, once, and only the address on its form', async () => {
+  const { CHECK_ADDRESS } = await import('../src/lib/check.ts');
+  const { NEVER, TALLY_ADDRESS, connectSrc } = await import('../src/lib/tally.ts');
+  const { checkTally } = await import('../scripts/check-tally.mjs');
+  const site = (change = {}) => {
+    const root = tmp();
+    const page = ({ policy = connectSrc(CHECK_ADDRESS), form = CHECK_ADDRESS, script = 'fetch(form.dataset.check)', loads = '' } = {}) =>
+      `<!doctype html><html><head><meta http-equiv="content-security-policy" content="${[...NEVER, policy].join('; ')}"></head><body><form class="check" data-check="${form}"></form><script>${script}</script>${loads}</body></html>`;
+    const plain = `<!doctype html><html><head><meta http-equiv="content-security-policy" content="${[...NEVER, connectSrc()].join('; ')}"></head><body>${change.other ?? ''}</body></html>`;
+    for (const [file, html] of [['check/index.html', page(change.check)], ['en/check/index.html', page()], ['dashboard/index.html', plain]]) {
+      mkdirSync(join(root, file, '..'), { recursive: true });
+      writeFileSync(join(root, file), html);
+    }
+    if (change.js) { mkdirSync(join(root, '_astro'), { recursive: true }); writeFileSync(join(root, '_astro/c.js'), change.js); }
+    if (change.home) writeFileSync(join(root, '_astro/home.js'), change.home);
+    return checkTally(root).problems;
+  };
+  assert.deepEqual(site(), []);
+  assert.deepEqual(site({ check: { script: '', loads: '<script src="/_astro/c.js"></script>' }, js: 'fetch(a)' }), []);
+  for (const [change, says] of [
+    [{ check: { script: 'fetch(a);fetch(b)' } }, /check\/index\.html: 2 calls of fetch; the page has one/],
+    [{ check: { loads: '<script>fetch(b)</script>' } }, /check\/index\.html: 2 calls of fetch; the page has one/],
+    [{ check: { loads: '<script src="/_astro/c.js"></script>' }, js: 'fetch(b)' }, /check\/index\.html: 2 calls of fetch; the page has one/],
+    [{ check: { script: '', loads: '<script src="/_astro/c.js"></script>' }, js: 'fetch(a)', home: 'import{a}from"./c.js"', other: '<script src="/_astro/home.js"></script>' }, /_astro\/c\.js: a script opens a connection: fetch/],
+    [{ check: { script: 'fetch("https://x.example/a")' } }, /an address in a script: https:\/\/x\.example\/a/],
+    [{ check: { script: 'new WebSocket(u)' } }, /a script opens a connection: WebSocket/],
+    [{ check: { form: 'https://x.example/check' } }, /a form asks https:\/\/x\.example\/check, expected https:\/\/mcp\.ru-text\.org\/page\/check/],
+    [{ check: { policy: connectSrc() } }, /the policy of the page says «connect-src 'none'», expected «connect-src https:\/\/mcp/],
+    [{ check: { policy: connectSrc(CHECK_ADDRESS, TALLY_ADDRESS) } }, /the policy of the page says/],
+    [{ other: '<script>fetch(a)</script>' }, /dashboard\/index\.html: a script opens a connection: fetch/],
+    [{ other: `<form data-check="${CHECK_ADDRESS}"></form>` }, /dashboard\/index\.html: a form asks https:\/\/mcp\.ru-text\.org\/page\/check, expected nothing/],
+    [{ other: '<script src="/_astro/c.js"></script>', check: { loads: '<script src="/_astro/c.js"></script>' }, js: 'fetch(a)' }, /_astro\/c\.js: a script opens a connection: fetch/],
+    [{ js: 'fetch(a)' }, /_astro\/c\.js: a script opens a connection: fetch/],
+  ]) {
+    const problems = site(change);
+    assert.ok(problems.some((p) => says.test(p)), `${says}: ${problems.join(' | ') || 'green'}`);
   }
 });
 

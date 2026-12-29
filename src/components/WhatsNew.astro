@@ -51,12 +51,13 @@ const release = (version: string) => {
 const wave = en ? 'error' : 'ошибка';
 const bars = [barsOf(LETTER.before, FIRST.mark), barsOf(LETTER.after)];
 const lines = Math.max(...bars.map(linesOf));
-// What is to come is told by the roadmap: its stations that are not reached, with its words about them.
+// What is to come is told by the roadmap, with its words; a release that came after the one of this page stands in the way of the first screen.
+const here = STATIONS.findIndex((s) => s.release === WAY.find((w) => w.now)!.release);
 const ahead = RELEASES.filter((r) => state(r.from) === 'will');
 const named = (from: number) => STATIONS[from].release ?? t(NEW.later);
 const steps = [
   ...WAY.map((w) => ({ name: w.release, text: t(w.text), is: w.now ? 'now' as const : 'done' as const })),
-  ...PATH.filter((p) => state(p.from) === 'will').map((p) => ({ name: named(p.from), text: t(p.text), is: 'next' as const })),
+  ...PATH.filter((p) => p.from > here).map((p) => ({ name: named(p.from), text: t(p.text), is: state(p.from) === 'will' ? 'next' as const : 'done' as const })),
 ];
 ---
 <Sec id="h-new" heading={title('new', locale).replace('ru-text', '<span class="nw">ru-text</span>')} level={1}>

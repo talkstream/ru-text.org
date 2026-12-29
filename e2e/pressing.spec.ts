@@ -7,22 +7,23 @@
 //   ↓                    only in the contents of /rules/ and /ai-text/
 // Every place of every page that can be pressed, in both languages, is read here: its look, the side of its mark and what it does.
 import { test, expect, type Page } from '@playwright/test';
+import { SITE } from './pages';
 
-const RU = ['', 'install/', 'how/', 'rules/', 'ai-text/', 'russia/', 'about/', 'roadmap/', 'new/', 'changelog/', 'privacy/', 'terms/', 'security/', 'support/', 'b2b/', 'dashboard/', '404.html'];
+const RU = [...SITE, 'dashboard/', '404.html'];
 /** Both versions of the site: the law does not know the language of a page. */
 const BOTH = [...RU, ...RU.filter((p) => p !== '404.html').map((p) => `en/${p}`)];
 const go = async (page: Page, path: string) => { await page.goto(`/${path}`); await page.evaluate(() => document.fonts.ready); };
 /** Everything a page has is laid open: the ways that are not chosen, the lines that are shut. */
 const unfold = (page: Page) => page.evaluate(() => {
   document.querySelectorAll<HTMLDetailsElement>('main details').forEach((d) => { d.open = true; });
-  document.querySelectorAll<HTMLElement>('[data-for]').forEach((e) => { e.hidden = false; });
+  document.querySelectorAll<HTMLElement>('[data-for], #result').forEach((e) => { e.hidden = false; });
 });
 
 interface Place { name: string; act: string; sign: string; side: string; line: boolean; wrong: string }
-const places = (page: Page): Promise<Place[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('main :is(a[href], button, summary, input, select, [role="button"], [tabindex])')].filter((e) => e.getClientRects().length).map((e) => {
+const places = (page: Page): Promise<Place[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('main :is(a[href], button, summary, input, select, [role="button"], [tabindex]:not([tabindex="-1"]))')].filter((e) => e.getClientRects().length).map((e) => {
   const a = e as HTMLAnchorElement;
   const url = e.matches('a') ? new URL(a.href) : null;
-  const act = !url ? (e.matches('summary') ? 'open' : e.matches('.copy') ? 'copy' : e.matches('[data-way], [data-answer]') ? 'choose' : 'unknown')
+  const act = !url ? (e.matches('summary') ? 'open' : e.matches('.copy') ? 'copy' : e.matches('[data-way], [data-answer]') ? 'choose' : e.matches('form button') ? 'run' : 'unknown')
     : url.protocol === 'mailto:' ? 'mail' : url.origin !== location.origin ? 'site' : url.pathname !== location.pathname ? 'page' : 'here';
   const icons = [...e.querySelectorAll('svg.icon')];
   const ring = parseFloat(getComputedStyle(e, '::before').width) === 20 && getComputedStyle(e, '::before').borderTopLeftRadius === '50%';
@@ -50,7 +51,10 @@ const places = (page: Page): Promise<Place[]> => page.evaluate(() => [...documen
     mail: () => (sign !== 'none' ? 'an address of mail has no mark' : !same ? 'mail opens no tab' : button ? (/^(Написать на|Write to) \S+@\S+$/.test(text) ? '' : 'the button of mail has a verb') : line ? '' : 'an address of mail has the line'),
     site: () => (!tab ? 'another site: a new tab, noopener, and the words about the tab' : button ? (red && sign === 'out' && side === 'after' ? '' : 'a red button that leaves has ↗ after its words') : line ? (sign === 'none' ? (alone ? 'alone on its line a link has ↗, not a line' : '') : 'a line and an arrow together') : sign === 'out' && side === 'after' ? '' : 'another site has ↗ after the words'),
     page: () => (!same ? 'a page of the site opens in this tab' : button ? (red && sign === 'none' ? '' : 'a button to a page is red and has no mark') : e.matches('.choice') ? '' : line ? (sign === 'none' ? (alone ? 'alone on its line a link has →, not a line' : '') : 'a line and an arrow together') : sign === 'on' && side === 'after' ? '' : 'another page has → after the words'),
-    here: () => (e.matches('.choice, .spot') ? '' : contents && sign === 'down' && side === 'after' ? '' : 'only the contents of a long page lead down the same page'),
+    // The two buttons of a form act on the page itself: no mark, and only the one that sends is red.
+    run: () => (sign === 'none' && button && red === ((e as HTMLButtonElement).type === 'submit') ? '' : 'a button of a form has no mark, and the one that sends is red'),
+    here: () => (e.matches('.choice, .spot') || (e.matches('[href="#h-fines"]') && line && !alone) ? // on /law/ the short answer names two sums, the table below has them all
+      '' : contents && sign === 'down' && side === 'after' ? '' : 'only the contents of a long page lead down the same page'),
     unknown: () => 'nobody knows what this does',
   };
   return { name: text.slice(0, 60), act, sign, side, line, wrong: law[act]() || (sign === 'down' && !contents ? '↓ out of the contents' : '') };
@@ -76,7 +80,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     expect(wrong).toEqual([]);
     // The one page of many links and the one of many lines are among the counted: the law is not read on an empty page.
     expect([...count.values()].reduce((a, n) => a + n, 0)).toBeGreaterThan(250);
-    for (const key of ['open · fold', 'choose · ring', 'copy · copy', 'page · on', 'page · line', 'site · out', 'site · line', 'mail · line', 'mail · none', 'here · down']) expect(count.get(key) ?? 0, key).toBeGreaterThan(0);
+    for (const key of ['open · fold', 'choose · ring', 'copy · copy', 'page · on', 'page · line', 'site · out', 'site · line', 'mail · line', 'mail · none', 'here · down', 'run · none']) expect(count.get(key) ?? 0, key).toBeGreaterThan(0);
   });
 }
 

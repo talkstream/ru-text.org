@@ -8,7 +8,7 @@ import type { INSTALL_ANCHORS } from '../lib/anchors.ts';
 import { COMMANDS } from '../lib/install-facts.ts';
 
 /** The release the runs installed; the pinned commands name its tag. */
-export const RELEASE = '3.0.0';
+export const RELEASE = '3.1.0';
 export const CHECKED_ON = '2026-12-25';
 /** What `claude plugin details ru-text` counts for that release with empty settings, in tokens: the three skills before a call, what «вычитай» adds,
  * what a full check adds; the reference files come on top (fullCheckTokens of src/lib/plugin-facts.ts). /install/ and /how/ both say it. */
@@ -61,10 +61,7 @@ export const CHECKS: Record<(typeof INSTALL_ANCHORS)[number], Check> = {
   continue: { terms: `${FREE} Continue.dev больше не\u00A0развивают: его купил Cursor.`, sources: ['https://github.com/continuedev/continue/issues/11758'], named: 'задача на\u00A0GitHub' },
   cline: { terms: FREE, sources: ['https://docs.cline.bot/customization/skills.md'] },
   junie: { terms: FREE, sources: ['https://junie.jetbrains.com/docs/agent-skills.html'] },
-  openclaw: {
-    note: 'В\u00A0каталоге ClawHub\u00A0— версия 2.12.2.', // clawhub inspect, the same day
-    terms: FREE, sources: ['https://docs.openclaw.ai/cli/skills.md'],
-  },
+  openclaw: { terms: FREE, sources: ['https://docs.openclaw.ai/cli/skills.md'] },
   notion: {
     terms: 'Notion AI входит в\u00A0тарифы Business и\u00A0Enterprise. На\u00A0Free и\u00A0Plus Notion даёт небольшое число пробных ответов. Путь через Claude Code работает на\u00A0любом тарифе Notion.',
     sources: ['https://www.notion.com/help/create-and-manage-skills', 'https://www.notion.com/help/notion-ai-faqs', 'https://developers.notion.com/guides/mcp/get-started-with-mcp'],

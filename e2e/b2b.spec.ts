@@ -189,13 +189,13 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     expect(seen).toBe(width === 1440 ? 3 : 1);
     await expect(page.locator('section[aria-labelledby="h-b2b"]')).toContainText('Договор и счёт — от ИП');
     await expect(page.locator('section[aria-labelledby="h-b2b"]')).toContainText('Все цены без НДС.');
-    // What is asked before a letter is answered under the services, a phrase each: the texts, the end of the project, the licence, which begins with 3.1.
+    // What is asked before a letter is answered under the services, a phrase each: the texts, the end of the project, the licence.
     // Nothing leads down the page for it; the whole answers stand under «Перед договором» and «Встроить в свой продукт».
     const said = page.locator('section[aria-labelledby="h-b2b"] .rows--side .tight > p');
     await expect(said).toHaveText([
       /^Тексты читает ваша модель, я\sвижу только ваши примеры\.$/,
       /^Если я\sостановлю проект, навык и\sфайл с\sвашим стилем останутся у\sвас\.$/,
-      /^Свой продукт\? Навык можно встроить бесплатно, по\sлицензии MIT\. Лицензия на\sдвижок\s— от\s120\s000\s₽ в\sгод, с\sверсии\s3\.1\.$/,
+      /^Свой продукт\? Навык можно встроить бесплатно, по\sлицензии MIT\. Лицензия на\sдвижок\s— от\s120\s000\s₽ в\sгод, по\sдоговору\.$/,
     ]);
     await expect(page.locator('section[aria-labelledby="h-b2b"] .go')).toHaveCount(0);
   });

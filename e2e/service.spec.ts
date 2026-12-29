@@ -25,3 +25,13 @@ test('/connect/: the button brings the name and the address of the server along,
   expect(Object.fromEntries(to.searchParams)).toEqual({ modal: 'add-custom-connector', connectorName: 'ru-text', connectorUrl: 'https://mcp.ru-text.org/mcp' });
   for (const way of await page.locator('main details').all()) await expect(way.locator('h4', { hasText: 'Отключить' })).toHaveCount(1);
 });
+
+test('/check/ is open: the menu and the footer lead to it, and the index has it', async ({ page }) => {
+  for (const [home, path] of [['/', '/check/'], ['/en/', '/en/check/']]) {
+    await page.goto(home);
+    for (const place of ['.nav-menu__list', '.site-footer']) await expect(page.locator(`${place} a[href="${path}"]`)).toHaveCount(1);
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  }
+});
+

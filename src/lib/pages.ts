@@ -6,6 +6,7 @@ export type Locale = 'ru' | 'en';
 
 export const PAGES = [
   { slug: 'install', ru: 'Подключить ru-text', en: 'Install ru-text' },
+  { slug: 'check', ru: 'Проверьте абзац', en: 'Check a paragraph' },
   { slug: 'connect', ru: 'Подключить сервер ru-text', en: 'Connect the ru-text server' },
   { slug: 'how', ru: 'Как это работает', en: 'How it works' },
   { slug: 'rules', ru: 'Правила русского текста', en: 'Rules for Russian text' },
@@ -149,11 +150,11 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
   privacy: {
     ru: {
       title: 'Политика конфиденциальности\u00A0— ru-text',
-      description: 'У\u00A0навыка ru-text нет сервера, учётных записей и\u00A0аналитики, издатель не\u00A0получает ваших данных. Какие данные участвуют в\u00A0запросе, что считает сайт и\u00A0как отказаться.',
+      description: 'У\u00A0навыка ru-text нет сервера, учётных записей и\u00A0аналитики, через него издатель не\u00A0получает ваших данных. Что считает сайт, что отправляет проверка абзаца и\u00A0как отказаться.',
     },
     en: {
       title: 'Privacy policy — ru-text',
-      description: 'The ru-text skill has no server, accounts or analytics, and the publisher receives none of your data. What takes part in a request, what the site counts and how to refuse.',
+      description: 'The ru-text skill has no server, accounts or analytics, and through it the publisher receives none of your data. What the site counts, what the check sends and how to refuse.',
     },
   },
   terms: {
@@ -184,6 +185,16 @@ export const SEO: Record<Exclude<Slug, 'dashboard'> | 'home', Record<Locale, Seo
     en: {
       title: 'ru-text support: where to write',
       description: 'Where to write about ru-text: questions, a wrong rule, a new rule, a vulnerability and anything else. One person maintains the project.',
+    },
+  },
+  check: {
+    ru: {
+      title: 'Проверить русский текст онлайн без\u00A0установки | ru-text',
+      description: 'Вставьте абзац до\u00A01\u00A0500 знаков: программа исправит кавычки, тире и\u00A0пробелы и\u00A0покажет канцелярит. Без установки и\u00A0регистрации. Текст не\u00A0сохраняется.',
+    },
+    en: {
+      title: 'Check a paragraph of Russian text online | ru-text',
+      description: 'Paste a Russian paragraph of up to 1,500 characters: the program mends quotes, dashes and spaces and points at officialese. No installation, no account. The text is not kept.',
     },
   },
   law: {
@@ -224,10 +235,10 @@ export const THOUGHT: Record<Locale, string> = {
  * The installation is not among them: it is the button that closes the header. */
 export const NAV: readonly Slug[] = ['how', 'rules'];
 /** The rest of the sections, behind the menu of the header; under 1024 px the two links stand before them. */
-export const MENU: readonly Slug[] = ['connect', 'russia', 'law', 'b2b', 'about', 'roadmap'];
+export const MENU: readonly Slug[] = ['check', 'connect', 'russia', 'law', 'b2b', 'about', 'roadmap'];
 /** The footer: every page of the site, in four named groups; the two legal papers stand on the last line, beside the publisher. */
 export const FOOTER: readonly { id: string; ru: string; en: string; links: readonly Slug[] }[] = [
-  { id: 'start', ru: 'Начать', en: 'Start', links: ['install', 'connect', 'russia', 'support'] },
+  { id: 'start', ru: 'Начать', en: 'Start', links: ['install', 'check', 'connect', 'russia', 'support'] },
   { id: 'learn', ru: 'Разобраться', en: 'Learn', links: ['how', 'rules', 'ai-text', 'law'] },
   { id: 'project', ru: 'Проект', en: 'Project', links: ['about', 'new', 'roadmap', 'changelog'] },
   { id: 'companies', ru: 'Для компаний', en: 'For companies', links: ['b2b', 'security'] },

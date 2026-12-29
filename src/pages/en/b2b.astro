@@ -50,7 +50,7 @@ const exact = (price: string) => price.replace('from ', '');
           <div class="tight">
             <p>Your own model reads the texts; I see only the examples you send me.</p>
             <p>If I stop the project, the skill and the file with your style stay with you.</p>
-            <p>A product of your own? The skill can be built in free of charge, under the MIT licence. A licence for the engine is {licence} a year, from version 3.1.</p>
+            <p>A product of your own? The skill can be built in free of charge, under the MIT licence. A licence for the engine is {licence} a year, under a contract.</p>
           </div>
         </div>
       </div>
@@ -122,7 +122,7 @@ const exact = (price: string) => price.replace('from ', '');
         </li>
         <li>
           <h3 class="title">The <span class="nw">ru-text</span> engine</h3>
-          <p class="label">works on the server, licences from version 3.1</p>
+          <p class="label">works on the server, licences under a contract</p>
           <p>A program without a neural network. It sees every character, checks words against dictionaries and gives the same answer to the same text every time.</p>
           <p class="ways2__price">A licence for a year: {licence}</p>
           <p class="ways2__price">A pilot project: {pilot}</p>
@@ -130,7 +130,7 @@ const exact = (price: string) => price.replace('from ', '');
         </li>
       </ul>
       <Rows layout="side">
-        <Row name="What a pilot project includes"><p>For {exact(pilot)} I will run the engine over up to 50 pages of your texts (90,000 characters with spaces) and look at every finding myself. Within 10 working days you will get a table: the place in the text, the rule, the replacement and whether the finding is right. Under the table there will be the share of wrong findings and my conclusion on whether the engine suits you. If you buy a licence within 90 days after that, I will deduct the cost of the pilot from its price. I will start when version 3.1 is out.</p></Row>
+        <Row name="What a pilot project includes"><p>For {exact(pilot)} I will run the engine over up to 50 pages of your texts (90,000 characters with spaces) and look at every finding myself. Within 10 working days you will get a table: the place in the text, the rule, the replacement and whether the finding is right. Under the table there will be the share of wrong findings and my conclusion on whether the engine suits you. If you buy a licence within 90 days after that, I will deduct the cost of the pilot from its price.</p></Row>
         <Row name="What a licence includes"><p>For {exact(licence)} a year one company will get access to the <span class="nw">ru-text</span> server: up to 30,000 checks a month, up to 20,000 characters in each. Updates that come out during that year and answers to questions within 2 working days are included in the price. For a larger volume I will quote separately. The engine will check words against normative dictionaries, the reference books that set the standard for Russian, but it does not check spelling or grammar and does not place commas. Later the engine will also run on a server of yours, with no internet.</p></Row>
       </Rows>
     </div>

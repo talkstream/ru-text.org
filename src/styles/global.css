@@ -638,3 +638,14 @@ main:has(.end) + .site-footer .site-footer__thought { display: none; }
   .site-footer .legal { grid-column: 1 / -1; }
   .legal button { margin-left: auto; }
 }
+
+/* The form of /check/ and what comes back. */
+.tryout { display: flex; flex-direction: column; gap: var(--space-step-1); max-width: var(--measure); }
+.tryout__text { width: 100%; padding: var(--space-step-1); border: 1px solid var(--edge); border-radius: 0; background: var(--bg); color: var(--fg); font: inherit; resize: vertical; }
+.tryout__row { display: flex; flex-wrap: wrap; gap: var(--space-step-1); }
+.tryout .btn[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.tryout__says:empty { display: none; }
+.tryout__out { white-space: pre-wrap; overflow-wrap: anywhere; }
+#result .codebox { flex-direction: column; align-items: flex-start; }
+.tryout__list { display: grid; gap: var(--space-step-1); }
+#result { max-width: var(--measure); }

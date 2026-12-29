@@ -21,7 +21,7 @@ const nl = (xs: readonly string[]) => xs.join('\n');
     <Fragment slot="lead">Сервер&nbsp;— это программа, которая проверяет русский текст без нейросети. Ваш&nbsp;ИИ отправляет ей текст и&nbsp;получает правки и&nbsp;замечания. Это бесплатно. Имя и&nbsp;почту сервер не&nbsp;спрашивает.</Fragment>
     <div class="stack">
       <p>Быстрее всего подключить Claude: кнопка откроет окно, где имя и&nbsp;адрес сервера уже вписаны.</p>
-      <p><ButtonOut to={CLAUDE_ADD} text={'Подключить к\u00A0Claude'} /></p>
+      <div><ButtonOut to={CLAUDE_ADD} text={'Подключить к\u00A0Claude'} /></div>
       <p>Для остальных программ понадобится адрес:</p>
       <CodeBox text={SERVER} label="Скопировать адрес" />
     </div>
@@ -61,7 +61,7 @@ const nl = (xs: readonly string[]) => xs.join('\n');
       <ConnectWay id="chatgpt" name="ChatGPT" way={'для Business, Enterprise и\u00A0Edu'}>
         <p>Такой сервер добавляют на&nbsp;тарифах Business, Enterprise и&nbsp;Edu, в&nbsp;браузере. В&nbsp;Business это делает администратор. Для личных тарифов есть <a href={href('/install/#way-chatgpt')}>навык</a>.</p>
         <ol class="list">
-          <li>Откройте <a href="https://chatgpt.com/plugins" {...OUTSIDE}>страницу плагинов</a>, нажмите «+» и&nbsp;выберите «Add custom MCP server».</li>
+          <li>Откройте <a href="https://chatgpt.com/plugins" {...OUTSIDE}>страницу плагинов</a>, то&nbsp;есть дополнений к&nbsp;ChatGPT, нажмите «+» и&nbsp;выберите «Add custom MCP server».</li>
           <li>Впишите имя <span class="nw">ru-text</span>, а&nbsp;в&nbsp;поле «Server URL»&nbsp;— адрес сервера. Способ входа&nbsp;— OAuth. Предложат выбрать регистрацию&nbsp;— возьмите CIMD.</li>
           <li>Прочитайте предупреждение, нажмите «I understand and want to continue», потом «Create as a&nbsp;plugin».</li>
           <li>Установите получившийся плагин. На&nbsp;странице <span class="nw">ru-text</span> нажмите «Продолжить».</li>

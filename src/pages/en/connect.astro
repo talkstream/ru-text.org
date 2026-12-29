@@ -21,7 +21,7 @@ const nl = (xs: readonly string[]) => xs.join('\n');
     <Fragment slot="lead">The server is a program that checks Russian text without a neural network. Your AI sends it a text and gets corrections and remarks back. It is free, and it does not ask for your name or email.</Fragment>
     <div class="stack">
       <p>Claude is the quickest to connect: the button opens a window with the name and the address of the server already filled in.</p>
-      <p><ButtonOut to={CLAUDE_ADD} text="Add to Claude" /></p>
+      <div><ButtonOut to={CLAUDE_ADD} text="Add to Claude" /></div>
       <p>Other programs need the address:</p>
       <CodeBox text={SERVER} label="Copy the address" />
     </div>
@@ -61,7 +61,7 @@ const nl = (xs: readonly string[]) => xs.join('\n');
       <ConnectWay id="chatgpt" name="ChatGPT" way="for Business, Enterprise and Edu">
         <p>A server of this kind can be added on Business, Enterprise and Edu, in a browser. On Business an administrator does it. For personal plans there is <a href={href('/en/install/#way-chatgpt')}>the skill</a>.</p>
         <ol class="list">
-          <li>Open <a href="https://chatgpt.com/plugins" {...OUTSIDE}>the page of plugins</a>, press “+” and choose “Add custom MCP server”.</li>
+          <li>Open <a href="https://chatgpt.com/plugins" {...OUTSIDE}>the page of plugins</a>, the add-ons of ChatGPT, press “+” and choose “Add custom MCP server”.</li>
           <li>Enter the name <span class="nw">ru-text</span>, and the address of the server under “Server URL”. The way to sign in is OAuth. If you are asked to choose a registration, take CIMD.</li>
           <li>Read the warning, press “I understand and want to continue”, then “Create as a plugin”.</li>
           <li>Install the plugin you have made. On the <span class="nw">ru-text</span> page press “Continue”.</li>

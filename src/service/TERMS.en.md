@@ -1,6 +1,6 @@
 # Terms of the ru-text service
 
-**In force since 27 December 2026.**
+**In force since 29 December 2026.**
 
 **Who is responsible for the service:** Individual Entrepreneur Arseniy Sergeevich Kamyshev, INN 667115871065, OGRNIP 321665800125595 (registration numbers in Russia). Mail: support@ru-text.org.
 
@@ -8,7 +8,7 @@ By pressing “Continue”, “Connect with the key” or “Sign in” on the c
 
 ## What the service does
 
-It checks a Russian text by rules: typography, officialese, part of the grammar, the tells of AI-written text. It returns a corrected version and remarks. A separate tool checks words against normative dictionaries. Inside is a program and not an AI model: until the rules change, the same text gets the same answer.
+It checks the typography of a Russian text by rules and finds officialese, the tells of AI-written text and redundant words, such as «месяце» in «в январе месяце» (“in January month”). It returns a corrected version and remarks. A separate tool checks words against normative dictionaries. Inside is a program and not an AI model: until the rules change, the same text gets the same answer.
 
 ## What the service does not do
 
@@ -22,7 +22,7 @@ What to correct and what to publish is for you to decide.
 
 A guest, that is, a person who has connected without a key or a login, has 50 checks a day. A day begins at 00:00 UTC. With a valid key or login there is no daily limit.
 
-One check takes up to 20,000 characters, for everybody. One person can have up to 50 connections: the next one closes one of the earlier ones.
+One check takes up to 20,000 characters, for everybody, and up to 1,500 on the page ru-text.org/en/check/. On that page one IP address has up to 100 checks a day. One person can have up to 50 connections: the next one closes one of the earlier ones.
 
 Guests from one IP address, from one office for example, also have common limits: up to 300 checks a day from programs that run on their computers, and up to 100 new guests a day.
 

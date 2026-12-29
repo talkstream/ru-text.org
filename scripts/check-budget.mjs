@@ -21,6 +21,8 @@ export const LIMITS = {
   dependencies: 1, devDependencies: 5, totalDependencies: 6,
   transfer: 150_000, fonts: 64_000, htmlCss: 40_000, js: 3_000, requests: 12,
 };
+/** /check/ alone talks to a server: a ticket, the work for it, the answer and the words for nine refusals. The other pages keep the limit above. 3600 until 28.12.2026: the theme now answers «back» and a tab beside. */
+const jsLimit = (page) => (/^(?:en\/)?check\/index\.html$/.test(page) ? 3_650 : LIMITS.js);
 const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 
@@ -89,7 +91,7 @@ export function checkDist(dist, pageName = 'index.html') {
     ['transfer, bytes', transfer, LIMITS.transfer],
     ['of it fonts, bytes', fontBytes, LIMITS.fonts],
     ['HTML + CSS gzip, bytes', htmlGz + extCss, LIMITS.htmlCss],
-    ['JS gzip, bytes', jsGz, LIMITS.js],
+    ['JS gzip, bytes', jsGz, jsLimit(pageName)],
     ['requests', requests, LIMITS.requests],
   ];
   return { rows, notes: [`font files counted: ${fontFiles.length}, of ${ranges(css).length} @font-face rules`] };
